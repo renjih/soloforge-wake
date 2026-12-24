@@ -1,0 +1,2345 @@
+{
+  "schema": "wake-fast-1",
+  "date": "2024-06-13",
+  "scopeVerified": true,
+  "threadTurns": 10,
+  "sent": 10,
+  "received": 10,
+  "messages": 20,
+  "events": 10,
+  "saved": 10,
+  "provenance": "Redacted internal observation, not provider-signed. Queue status is not delivery. First-party timeline joined by IDs before replacement. A local scheduler reads the dedicated thread. Model time, end-user presence, quota and provider costs unknown.",
+  "rows": [
+    {
+      "n": 1,
+      "slot": 1,
+      "created": "2024-06-13T17:26:35.422Z",
+      "askAttempt": "2024-06-13T17:26:45.040Z",
+      "ask": "2024-06-13T17:26:48.000Z",
+      "askResponse": "2024-06-13T17:26:49.288Z",
+      "askVerified": "2024-06-13T17:26:52.300Z",
+      "askQueue": "queued_offline",
+      "askMissingRecipient": false,
+      "mailAttempt": "2024-06-13T17:26:56.758Z",
+      "sent": "2024-06-13T17:26:57.000Z",
+      "inbox": "2024-06-13T17:26:57.000Z",
+      "mailVerified": "2024-06-13T17:27:00.670Z",
+      "result": "2024-06-13T17:28:03.000Z",
+      "resultQueue": "queued_unconfirmed",
+      "started": "2024-06-13T17:28:33.000Z",
+      "ack": "2024-06-13T17:29:28.000Z",
+      "observed": "2024-06-13T17:29:41.478Z",
+      "saved": "2024-06-13T17:29:46.748Z",
+      "storageReturned": "2024-06-13T17:29:46.850Z",
+      "askValue": 17,
+      "value": 34,
+      "finalValue": 34,
+      "senderMatched": true,
+      "eventMatched": true,
+      "originalMatched": true,
+      "cloudOnlyReads": true,
+      "committed": true,
+      "revision": 5,
+      "acceptedRound": 1,
+      "turnCompleted": true,
+      "trigger": "relay.message",
+      "recovery": false,
+      "assistedLocal": false,
+      "compactions": 0,
+      "readFailures": 0,
+      "turn": "turn1",
+      "event": "event2",
+      "dmAsk": "ask3",
+      "dmResult": "result4",
+      "original": "mail5",
+      "eventResult": "result4",
+      "turnEvent": "event2",
+      "inboxOriginal": "mail5",
+      "reads": 8,
+      "polls": [
+        "2024-06-13T17:28:06.307Z",
+        "2024-06-13T17:28:19.842Z",
+        "2024-06-13T17:28:33.309Z",
+        "2024-06-13T17:28:46.716Z",
+        "2024-06-13T17:29:00.186Z",
+        "2024-06-13T17:29:13.738Z",
+        "2024-06-13T17:29:27.226Z",
+        "2024-06-13T17:29:40.649Z"
+      ],
+      "gemini": [
+        [
+          "list_relay_agents",
+          "2024-06-13T17:27:15.488Z",
+          "2024-06-13T17:27:15.984Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:27:15.869Z",
+          "2024-06-13T17:27:18.268Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T17:28:00.988Z",
+          "2024-06-13T17:28:04.412Z",
+          "ok"
+        ]
+      ],
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T17:29:14.921Z",
+          "2024-06-13T17:29:16.239Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T17:29:17.351Z",
+          "2024-06-13T17:29:18.192Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:29:19.149Z",
+          "2024-06-13T17:29:23.784Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T17:29:24.703Z",
+          "2024-06-13T17:29:26.165Z",
+          "ok"
+        ]
+      ],
+      "hostCalls": [
+        [
+          "scope",
+          "2024-06-13T17:26:35.422Z"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T17:26:38.638Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:26:38.638Z"
+        ],
+        [
+          "mail_absent",
+          "2024-06-13T17:26:43.494Z"
+        ],
+        [
+          "sql_reserve",
+          "2024-06-13T17:26:43.749Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:26:44.411Z"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T17:26:45.040Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:26:49.288Z"
+        ],
+        [
+          "sql_verify",
+          "2024-06-13T17:26:51.639Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:26:52.300Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:26:52.946Z"
+        ],
+        [
+          "mail_absent",
+          "2024-06-13T17:26:55.214Z"
+        ],
+        [
+          "sql_reserve",
+          "2024-06-13T17:26:55.453Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:26:56.135Z"
+        ],
+        [
+          "mail_send",
+          "2024-06-13T17:26:56.758Z"
+        ],
+        [
+          "mail_verifySent",
+          "2024-06-13T17:26:57.214Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:26:57.754Z"
+        ],
+        [
+          "sql_verify",
+          "2024-06-13T17:26:59.998Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:28:05.685Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:28:06.307Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:28:19.216Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:28:19.842Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:28:32.687Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:28:33.309Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:28:46.070Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:28:46.716Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:28:59.519Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:29:00.186Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:29:13.073Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:29:13.738Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:29:26.560Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:29:27.226Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:29:39.995Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:29:40.649Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:29:41.478Z"
+        ],
+        [
+          "get_event",
+          "2024-06-13T17:29:42.103Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:29:42.103Z"
+        ],
+        [
+          "mail_verifyInbox",
+          "2024-06-13T17:29:42.103Z"
+        ],
+        [
+          "sql_event",
+          "2024-06-13T17:29:46.168Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:29:46.850Z"
+        ]
+      ]
+    },
+    {
+      "n": 2,
+      "slot": 2,
+      "created": "2024-06-13T17:29:47.540Z",
+      "askAttempt": "2024-06-13T17:29:58.421Z",
+      "ask": "2024-06-13T17:30:02.000Z",
+      "askResponse": "2024-06-13T17:30:02.861Z",
+      "askVerified": "2024-06-13T17:30:06.090Z",
+      "askQueue": "queued_unconfirmed",
+      "askMissingRecipient": false,
+      "mailAttempt": "2024-06-13T17:30:10.504Z",
+      "sent": "2024-06-13T17:30:10.000Z",
+      "inbox": "2024-06-13T17:30:10.000Z",
+      "mailVerified": "2024-06-13T17:30:14.852Z",
+      "result": "2024-06-13T17:30:51.000Z",
+      "resultQueue": "queued_unconfirmed",
+      "started": "2024-06-13T17:31:16.000Z",
+      "ack": "2024-06-13T17:32:02.000Z",
+      "observed": "2024-06-13T17:32:15.247Z",
+      "saved": "2024-06-13T17:32:19.868Z",
+      "storageReturned": "2024-06-13T17:32:19.969Z",
+      "askValue": 35,
+      "value": 70,
+      "finalValue": 70,
+      "senderMatched": true,
+      "eventMatched": true,
+      "originalMatched": true,
+      "cloudOnlyReads": true,
+      "committed": true,
+      "revision": 10,
+      "acceptedRound": 2,
+      "turnCompleted": true,
+      "trigger": "relay.message",
+      "recovery": false,
+      "assistedLocal": false,
+      "compactions": 0,
+      "readFailures": 0,
+      "turn": "turn6",
+      "event": "event7",
+      "dmAsk": "ask8",
+      "dmResult": "result9",
+      "original": "mail10",
+      "eventResult": "result9",
+      "turnEvent": "event7",
+      "inboxOriginal": "mail10",
+      "reads": 5,
+      "polls": [
+        "2024-06-13T17:31:20.529Z",
+        "2024-06-13T17:31:34.141Z",
+        "2024-06-13T17:31:47.534Z",
+        "2024-06-13T17:32:00.956Z",
+        "2024-06-13T17:32:14.436Z"
+      ],
+      "gemini": [
+        [
+          "list_relay_agents",
+          "2024-06-13T17:30:33.958Z",
+          "2024-06-13T17:30:34.487Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:30:33.963Z",
+          "2024-06-13T17:30:35.538Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T17:30:49.123Z",
+          "2024-06-13T17:30:52.471Z",
+          "ok"
+        ]
+      ],
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T17:31:47.408Z",
+          "2024-06-13T17:31:48.654Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T17:31:49.648Z",
+          "2024-06-13T17:31:50.892Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T17:31:50.649Z",
+          "2024-06-13T17:31:51.382Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:31:53.902Z",
+          "2024-06-13T17:31:58.626Z",
+          "ok"
+        ]
+      ],
+      "hostCalls": [
+        [
+          "scope",
+          "2024-06-13T17:29:47.540Z"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T17:29:53.049Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:29:53.049Z"
+        ],
+        [
+          "mail_absent",
+          "2024-06-13T17:29:56.785Z"
+        ],
+        [
+          "sql_reserve",
+          "2024-06-13T17:29:57.067Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:29:57.790Z"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T17:29:58.422Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:30:02.861Z"
+        ],
+        [
+          "sql_verify",
+          "2024-06-13T17:30:05.443Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:30:06.090Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:30:06.737Z"
+        ],
+        [
+          "mail_absent",
+          "2024-06-13T17:30:08.963Z"
+        ],
+        [
+          "sql_reserve",
+          "2024-06-13T17:30:09.225Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:30:09.877Z"
+        ],
+        [
+          "mail_send",
+          "2024-06-13T17:30:10.504Z"
+        ],
+        [
+          "mail_verifySent",
+          "2024-06-13T17:30:10.983Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:30:11.534Z"
+        ],
+        [
+          "sql_verify",
+          "2024-06-13T17:30:14.171Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:31:19.858Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:31:20.529Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:31:33.508Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:31:34.141Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:31:46.891Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:31:47.534Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:32:00.284Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:32:00.956Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:32:13.793Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:32:14.436Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:32:15.247Z"
+        ],
+        [
+          "get_event",
+          "2024-06-13T17:32:15.876Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:32:15.876Z"
+        ],
+        [
+          "mail_verifyInbox",
+          "2024-06-13T17:32:15.876Z"
+        ],
+        [
+          "sql_event",
+          "2024-06-13T17:32:19.325Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:32:19.969Z"
+        ]
+      ]
+    },
+    {
+      "n": 3,
+      "slot": 3,
+      "created": "2024-06-13T17:32:20.649Z",
+      "askAttempt": "2024-06-13T17:32:30.370Z",
+      "ask": "2024-06-13T17:32:34.000Z",
+      "askResponse": "2024-06-13T17:32:35.047Z",
+      "askVerified": "2024-06-13T17:32:38.278Z",
+      "askQueue": "queued_unconfirmed",
+      "askMissingRecipient": false,
+      "mailAttempt": "2024-06-13T17:32:42.529Z",
+      "sent": "2024-06-13T17:32:42.000Z",
+      "inbox": "2024-06-13T17:32:42.000Z",
+      "mailVerified": "2024-06-13T17:32:46.220Z",
+      "result": "2024-06-13T17:33:17.000Z",
+      "resultQueue": "queued_unconfirmed",
+      "started": "2024-06-13T17:33:43.000Z",
+      "ack": "2024-06-13T17:34:26.000Z",
+      "observed": "2024-06-13T17:34:32.936Z",
+      "saved": "2024-06-13T17:34:38.188Z",
+      "storageReturned": "2024-06-13T17:34:38.291Z",
+      "askValue": 71,
+      "value": 142,
+      "finalValue": 142,
+      "senderMatched": true,
+      "eventMatched": true,
+      "originalMatched": true,
+      "cloudOnlyReads": true,
+      "committed": true,
+      "revision": 15,
+      "acceptedRound": 3,
+      "turnCompleted": true,
+      "trigger": "relay.message",
+      "recovery": false,
+      "assistedLocal": false,
+      "compactions": 0,
+      "readFailures": 0,
+      "turn": "turn11",
+      "event": "event12",
+      "dmAsk": "ask13",
+      "dmResult": "result14",
+      "original": "mail15",
+      "eventResult": "result14",
+      "turnEvent": "event12",
+      "inboxOriginal": "mail15",
+      "reads": 4,
+      "polls": [
+        "2024-06-13T17:33:51.891Z",
+        "2024-06-13T17:34:05.310Z",
+        "2024-06-13T17:34:18.738Z",
+        "2024-06-13T17:34:32.145Z"
+      ],
+      "gemini": [
+        [
+          "list_relay_agents",
+          "2024-06-13T17:33:01.079Z",
+          "2024-06-13T17:33:01.595Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:33:02.681Z",
+          "2024-06-13T17:33:04.245Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T17:33:14.947Z",
+          "2024-06-13T17:33:18.253Z",
+          "ok"
+        ]
+      ],
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T17:34:14.059Z",
+          "2024-06-13T17:34:15.316Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T17:34:16.108Z",
+          "2024-06-13T17:34:16.769Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T17:34:16.198Z",
+          "2024-06-13T17:34:17.903Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:34:18.828Z",
+          "2024-06-13T17:34:23.018Z",
+          "ok"
+        ]
+      ],
+      "hostCalls": [
+        [
+          "scope",
+          "2024-06-13T17:32:20.649Z"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T17:32:24.375Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:32:24.375Z"
+        ],
+        [
+          "mail_absent",
+          "2024-06-13T17:32:28.325Z"
+        ],
+        [
+          "sql_reserve",
+          "2024-06-13T17:32:28.935Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:32:29.684Z"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T17:32:30.370Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:32:35.047Z"
+        ],
+        [
+          "sql_verify",
+          "2024-06-13T17:32:37.584Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:32:38.278Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:32:38.915Z"
+        ],
+        [
+          "mail_absent",
+          "2024-06-13T17:32:40.952Z"
+        ],
+        [
+          "sql_reserve",
+          "2024-06-13T17:32:41.233Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:32:41.883Z"
+        ],
+        [
+          "mail_send",
+          "2024-06-13T17:32:42.529Z"
+        ],
+        [
+          "mail_verifySent",
+          "2024-06-13T17:32:43.018Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:32:43.436Z"
+        ],
+        [
+          "sql_verify",
+          "2024-06-13T17:32:45.487Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:33:51.235Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:33:51.891Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:34:04.673Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:34:05.310Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:34:18.107Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:34:18.738Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:34:31.501Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:34:32.145Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:34:32.936Z"
+        ],
+        [
+          "get_event",
+          "2024-06-13T17:34:33.601Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:34:33.601Z"
+        ],
+        [
+          "mail_verifyInbox",
+          "2024-06-13T17:34:33.601Z"
+        ],
+        [
+          "sql_event",
+          "2024-06-13T17:34:37.610Z"
+        ]
+      ]
+    },
+    {
+      "n": 4,
+      "slot": 4,
+      "created": "2024-06-13T17:34:38.932Z",
+      "askAttempt": "2024-06-13T17:34:48.487Z",
+      "ask": "2024-06-13T17:34:52.000Z",
+      "askResponse": "2024-06-13T17:34:52.829Z",
+      "askVerified": "2024-06-13T17:34:57.461Z",
+      "askQueue": "queued_unconfirmed",
+      "askMissingRecipient": false,
+      "mailAttempt": "2024-06-13T17:35:02.318Z",
+      "sent": "2024-06-13T17:35:02.000Z",
+      "inbox": "2024-06-13T17:35:02.000Z",
+      "mailVerified": "2024-06-13T17:35:06.180Z",
+      "result": "2024-06-13T17:35:32.000Z",
+      "resultQueue": "queued_unconfirmed",
+      "started": "2024-06-13T17:36:16.000Z",
+      "ack": "2024-06-13T17:37:01.000Z",
+      "observed": "2024-06-13T17:37:06.589Z",
+      "saved": "2024-06-13T17:37:11.025Z",
+      "storageReturned": "2024-06-13T17:37:11.130Z",
+      "askValue": 143,
+      "value": 286,
+      "finalValue": 286,
+      "senderMatched": true,
+      "eventMatched": true,
+      "originalMatched": true,
+      "cloudOnlyReads": true,
+      "committed": true,
+      "revision": 20,
+      "acceptedRound": 4,
+      "turnCompleted": true,
+      "trigger": "relay.message",
+      "recovery": false,
+      "assistedLocal": false,
+      "compactions": 0,
+      "readFailures": 0,
+      "turn": "turn16",
+      "event": "event17",
+      "dmAsk": "ask18",
+      "dmResult": "result19",
+      "original": "mail20",
+      "eventResult": "result19",
+      "turnEvent": "event17",
+      "inboxOriginal": "mail20",
+      "reads": 5,
+      "polls": [
+        "2024-06-13T17:36:11.922Z",
+        "2024-06-13T17:36:25.448Z",
+        "2024-06-13T17:36:38.922Z",
+        "2024-06-13T17:36:52.329Z",
+        "2024-06-13T17:37:05.718Z"
+      ],
+      "gemini": [
+        [
+          "list_relay_agents",
+          "2024-06-13T17:35:17.637Z",
+          "2024-06-13T17:35:18.163Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:35:17.846Z",
+          "2024-06-13T17:35:19.236Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T17:35:29.609Z",
+          "2024-06-13T17:35:33.010Z",
+          "ok"
+        ]
+      ],
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T17:36:47.099Z",
+          "2024-06-13T17:36:48.373Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T17:36:49.222Z",
+          "2024-06-13T17:36:50.583Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:36:51.684Z",
+          "2024-06-13T17:36:56.148Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T17:36:57.594Z",
+          "2024-06-13T17:36:58.250Z",
+          "ok"
+        ]
+      ],
+      "hostCalls": [
+        [
+          "scope",
+          "2024-06-13T17:34:38.932Z"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T17:34:42.624Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:34:42.624Z"
+        ],
+        [
+          "mail_absent",
+          "2024-06-13T17:34:46.971Z"
+        ],
+        [
+          "sql_reserve",
+          "2024-06-13T17:34:47.207Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:34:47.851Z"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T17:34:48.487Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:34:52.829Z"
+        ],
+        [
+          "sql_verify",
+          "2024-06-13T17:34:56.810Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:34:57.461Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:34:58.128Z"
+        ],
+        [
+          "mail_absent",
+          "2024-06-13T17:35:00.659Z"
+        ],
+        [
+          "sql_reserve",
+          "2024-06-13T17:35:00.976Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:35:01.669Z"
+        ],
+        [
+          "mail_send",
+          "2024-06-13T17:35:02.318Z"
+        ],
+        [
+          "mail_verifySent",
+          "2024-06-13T17:35:02.845Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:35:03.358Z"
+        ],
+        [
+          "sql_verify",
+          "2024-06-13T17:35:05.521Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:36:11.186Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:36:11.922Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:36:24.779Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:36:25.448Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:36:38.253Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:36:38.922Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:36:51.704Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:36:52.329Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:37:05.094Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:37:05.718Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:37:06.589Z"
+        ],
+        [
+          "get_event",
+          "2024-06-13T17:37:07.228Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:37:07.228Z"
+        ],
+        [
+          "mail_verifyInbox",
+          "2024-06-13T17:37:07.228Z"
+        ],
+        [
+          "sql_event",
+          "2024-06-13T17:37:10.470Z"
+        ]
+      ]
+    },
+    {
+      "n": 5,
+      "slot": 5,
+      "created": "2024-06-13T17:37:11.789Z",
+      "askAttempt": "2024-06-13T17:37:20.669Z",
+      "ask": "2024-06-13T17:37:23.000Z",
+      "askResponse": "2024-06-13T17:37:24.760Z",
+      "askVerified": "2024-06-13T17:37:27.727Z",
+      "askQueue": "queued_unconfirmed",
+      "askMissingRecipient": false,
+      "mailAttempt": "2024-06-13T17:37:32.963Z",
+      "sent": "2024-06-13T17:37:33.000Z",
+      "inbox": "2024-06-13T17:37:33.000Z",
+      "mailVerified": "2024-06-13T17:37:36.653Z",
+      "result": "2024-06-13T17:38:09.000Z",
+      "resultQueue": "queued_unconfirmed",
+      "started": "2024-06-13T17:38:40.000Z",
+      "ack": "2024-06-13T17:39:25.000Z",
+      "observed": "2024-06-13T17:39:38.433Z",
+      "saved": "2024-06-13T17:39:44.592Z",
+      "storageReturned": "2024-06-13T17:39:44.693Z",
+      "askValue": 287,
+      "value": 574,
+      "finalValue": 574,
+      "senderMatched": true,
+      "eventMatched": true,
+      "originalMatched": true,
+      "cloudOnlyReads": true,
+      "committed": true,
+      "revision": 25,
+      "acceptedRound": 5,
+      "turnCompleted": true,
+      "trigger": "relay.message",
+      "recovery": false,
+      "assistedLocal": false,
+      "compactions": 0,
+      "readFailures": 0,
+      "turn": "turn21",
+      "event": "event22",
+      "dmAsk": "ask23",
+      "dmResult": "result24",
+      "original": "mail25",
+      "eventResult": "result24",
+      "turnEvent": "event22",
+      "inboxOriginal": "mail25",
+      "reads": 5,
+      "polls": [
+        "2024-06-13T17:38:42.306Z",
+        "2024-06-13T17:38:56.273Z",
+        "2024-06-13T17:39:09.843Z",
+        "2024-06-13T17:39:23.469Z",
+        "2024-06-13T17:39:37.302Z"
+      ],
+      "gemini": [
+        [
+          "list_relay_agents",
+          "2024-06-13T17:37:49.173Z",
+          "2024-06-13T17:37:54.598Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:37:49.214Z",
+          "2024-06-13T17:37:56.342Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T17:38:06.669Z",
+          "2024-06-13T17:38:09.907Z",
+          "ok"
+        ]
+      ],
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T17:39:11.577Z",
+          "2024-06-13T17:39:12.864Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T17:39:13.707Z",
+          "2024-06-13T17:39:15.230Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:39:16.052Z",
+          "2024-06-13T17:39:20.135Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T17:39:21.036Z",
+          "2024-06-13T17:39:21.733Z",
+          "ok"
+        ]
+      ],
+      "hostCalls": [
+        [
+          "scope",
+          "2024-06-13T17:37:11.789Z"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T17:37:15.836Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:37:15.836Z"
+        ],
+        [
+          "mail_absent",
+          "2024-06-13T17:37:19.134Z"
+        ],
+        [
+          "sql_reserve",
+          "2024-06-13T17:37:19.350Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:37:20.023Z"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T17:37:20.669Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:37:24.760Z"
+        ],
+        [
+          "sql_verify",
+          "2024-06-13T17:37:27.042Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:37:27.727Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:37:28.369Z"
+        ],
+        [
+          "mail_absent",
+          "2024-06-13T17:37:31.285Z"
+        ],
+        [
+          "sql_reserve",
+          "2024-06-13T17:37:31.659Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:37:32.334Z"
+        ],
+        [
+          "mail_send",
+          "2024-06-13T17:37:32.963Z"
+        ],
+        [
+          "mail_verifySent",
+          "2024-06-13T17:37:33.569Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:37:34.115Z"
+        ],
+        [
+          "sql_verify",
+          "2024-06-13T17:37:36.004Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:38:41.664Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:38:42.306Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:38:55.609Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:38:56.273Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:39:09.220Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:39:09.843Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:39:22.842Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:39:23.469Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:39:36.640Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:39:37.302Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:39:38.433Z"
+        ],
+        [
+          "get_event",
+          "2024-06-13T17:39:39.082Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:39:39.082Z"
+        ],
+        [
+          "mail_verifyInbox",
+          "2024-06-13T17:39:39.082Z"
+        ],
+        [
+          "sql_event",
+          "2024-06-13T17:39:44.019Z"
+        ]
+      ]
+    },
+    {
+      "n": 6,
+      "slot": 6,
+      "created": "2024-06-13T17:39:45.383Z",
+      "askAttempt": "2024-06-13T17:39:55.662Z",
+      "ask": "2024-06-13T17:39:59.000Z",
+      "askResponse": "2024-06-13T17:40:00.883Z",
+      "askVerified": "2024-06-13T17:40:04.305Z",
+      "askQueue": "queued_unconfirmed",
+      "askMissingRecipient": false,
+      "mailAttempt": "2024-06-13T17:40:09.251Z",
+      "sent": "2024-06-13T17:40:09.000Z",
+      "inbox": "2024-06-13T17:40:09.000Z",
+      "mailVerified": "2024-06-13T17:40:13.531Z",
+      "result": "2024-06-13T17:40:47.000Z",
+      "resultQueue": "queued_unconfirmed",
+      "started": "2024-06-13T17:41:29.000Z",
+      "ack": "2024-06-13T17:42:12.000Z",
+      "observed": "2024-06-13T17:42:27.392Z",
+      "saved": "2024-06-13T17:42:32.906Z",
+      "storageReturned": "2024-06-13T17:42:33.007Z",
+      "askValue": 575,
+      "value": 1150,
+      "finalValue": 1150,
+      "senderMatched": true,
+      "eventMatched": true,
+      "originalMatched": true,
+      "cloudOnlyReads": true,
+      "committed": true,
+      "revision": 30,
+      "acceptedRound": 6,
+      "turnCompleted": true,
+      "trigger": "relay.message",
+      "recovery": false,
+      "assistedLocal": false,
+      "compactions": 0,
+      "readFailures": 0,
+      "turn": "turn26",
+      "event": "event27",
+      "dmAsk": "ask28",
+      "dmResult": "result29",
+      "original": "mail30",
+      "eventResult": "result29",
+      "turnEvent": "event27",
+      "inboxOriginal": "mail30",
+      "reads": 6,
+      "polls": [
+        "2024-06-13T17:41:19.195Z",
+        "2024-06-13T17:41:32.665Z",
+        "2024-06-13T17:41:46.299Z",
+        "2024-06-13T17:41:59.799Z",
+        "2024-06-13T17:42:13.234Z",
+        "2024-06-13T17:42:26.626Z"
+      ],
+      "gemini": [
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:40:29.205Z",
+          "2024-06-13T17:40:30.820Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T17:40:30.370Z",
+          "2024-06-13T17:40:31.095Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T17:40:44.312Z",
+          "2024-06-13T17:40:48.351Z",
+          "ok"
+        ]
+      ],
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T17:42:01.203Z",
+          "2024-06-13T17:42:02.491Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T17:42:03.351Z",
+          "2024-06-13T17:42:04.665Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T17:42:03.362Z",
+          "2024-06-13T17:42:04.070Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:42:05.606Z",
+          "2024-06-13T17:42:09.923Z",
+          "ok"
+        ]
+      ],
+      "hostCalls": [
+        [
+          "scope",
+          "2024-06-13T17:39:45.383Z"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T17:39:49.409Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:39:49.409Z"
+        ],
+        [
+          "mail_absent",
+          "2024-06-13T17:39:54.026Z"
+        ],
+        [
+          "sql_reserve",
+          "2024-06-13T17:39:54.344Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:39:55.013Z"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T17:39:55.662Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:40:00.883Z"
+        ],
+        [
+          "sql_verify",
+          "2024-06-13T17:40:03.619Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:40:04.305Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:40:04.964Z"
+        ],
+        [
+          "mail_absent",
+          "2024-06-13T17:40:07.604Z"
+        ],
+        [
+          "sql_reserve",
+          "2024-06-13T17:40:07.887Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:40:08.596Z"
+        ],
+        [
+          "mail_send",
+          "2024-06-13T17:40:09.251Z"
+        ],
+        [
+          "mail_verifySent",
+          "2024-06-13T17:40:09.844Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:40:10.386Z"
+        ],
+        [
+          "sql_verify",
+          "2024-06-13T17:40:12.835Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:41:18.534Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:41:19.195Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:41:32.016Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:41:32.665Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:41:45.652Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:41:46.299Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:41:59.148Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:41:59.799Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:42:12.611Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:42:13.234Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:42:26.011Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:42:26.626Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:42:27.392Z"
+        ],
+        [
+          "get_event",
+          "2024-06-13T17:42:28.016Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:42:28.016Z"
+        ],
+        [
+          "mail_verifyInbox",
+          "2024-06-13T17:42:28.016Z"
+        ],
+        [
+          "sql_event",
+          "2024-06-13T17:42:32.346Z"
+        ]
+      ]
+    },
+    {
+      "n": 7,
+      "slot": 7,
+      "created": "2024-06-13T17:42:33.648Z",
+      "askAttempt": "2024-06-13T17:42:43.170Z",
+      "ask": "2024-06-13T17:42:48.000Z",
+      "askResponse": "2024-06-13T17:42:49.074Z",
+      "askVerified": "2024-06-13T17:42:57.178Z",
+      "askQueue": "queued_unconfirmed",
+      "askMissingRecipient": false,
+      "mailAttempt": "2024-06-13T17:43:02.008Z",
+      "sent": "2024-06-13T17:43:02.000Z",
+      "inbox": "2024-06-13T17:43:02.000Z",
+      "mailVerified": "2024-06-13T17:43:07.057Z",
+      "result": "2024-06-13T17:43:28.000Z",
+      "resultQueue": "queued_unconfirmed",
+      "started": "2024-06-13T17:43:47.000Z",
+      "ack": "2024-06-13T17:44:29.000Z",
+      "observed": "2024-06-13T17:44:40.290Z",
+      "saved": "2024-06-13T17:44:44.791Z",
+      "storageReturned": "2024-06-13T17:44:44.893Z",
+      "askValue": 1151,
+      "value": 2302,
+      "finalValue": 2302,
+      "senderMatched": true,
+      "eventMatched": true,
+      "originalMatched": true,
+      "cloudOnlyReads": true,
+      "committed": true,
+      "revision": 35,
+      "acceptedRound": 7,
+      "turnCompleted": true,
+      "trigger": "relay.message",
+      "recovery": false,
+      "assistedLocal": false,
+      "compactions": 0,
+      "readFailures": 0,
+      "turn": "turn31",
+      "event": "event32",
+      "dmAsk": "ask33",
+      "dmResult": "result34",
+      "original": "mail35",
+      "eventResult": "result34",
+      "turnEvent": "event32",
+      "inboxOriginal": "mail35",
+      "reads": 3,
+      "polls": [
+        "2024-06-13T17:44:12.727Z",
+        "2024-06-13T17:44:26.118Z",
+        "2024-06-13T17:44:39.530Z"
+      ],
+      "gemini": [
+        [
+          "list_relay_agents",
+          "2024-06-13T17:43:14.908Z",
+          "2024-06-13T17:43:15.508Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:43:15.015Z",
+          "2024-06-13T17:43:16.628Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T17:43:26.140Z",
+          "2024-06-13T17:43:29.248Z",
+          "ok"
+        ]
+      ],
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T17:44:18.176Z",
+          "2024-06-13T17:44:19.362Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:44:20.271Z",
+          "2024-06-13T17:44:24.638Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T17:44:25.395Z",
+          "2024-06-13T17:44:26.902Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T17:44:25.564Z",
+          "2024-06-13T17:44:26.264Z",
+          "ok"
+        ]
+      ],
+      "hostCalls": [
+        [
+          "scope",
+          "2024-06-13T17:42:33.648Z"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T17:42:37.171Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:42:37.171Z"
+        ],
+        [
+          "mail_absent",
+          "2024-06-13T17:42:41.561Z"
+        ],
+        [
+          "sql_reserve",
+          "2024-06-13T17:42:41.831Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:42:42.497Z"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T17:42:43.170Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:42:49.074Z"
+        ],
+        [
+          "sql_verify",
+          "2024-06-13T17:42:54.208Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:42:57.178Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:42:57.804Z"
+        ],
+        [
+          "mail_absent",
+          "2024-06-13T17:43:00.391Z"
+        ],
+        [
+          "sql_reserve",
+          "2024-06-13T17:43:00.669Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:43:01.345Z"
+        ],
+        [
+          "mail_send",
+          "2024-06-13T17:43:02.008Z"
+        ],
+        [
+          "mail_verifySent",
+          "2024-06-13T17:43:02.446Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:43:03.559Z"
+        ],
+        [
+          "sql_verify",
+          "2024-06-13T17:43:06.387Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:44:12.065Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:44:12.727Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:44:25.499Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:44:26.118Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:44:38.901Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:44:39.530Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:44:40.290Z"
+        ],
+        [
+          "get_event",
+          "2024-06-13T17:44:40.920Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:44:40.920Z"
+        ],
+        [
+          "mail_verifyInbox",
+          "2024-06-13T17:44:40.920Z"
+        ],
+        [
+          "sql_event",
+          "2024-06-13T17:44:44.183Z"
+        ]
+      ]
+    },
+    {
+      "n": 8,
+      "slot": 8,
+      "created": "2024-06-13T17:44:45.556Z",
+      "askAttempt": "2024-06-13T17:44:54.001Z",
+      "ask": "2024-06-13T17:44:57.000Z",
+      "askResponse": "2024-06-13T17:44:58.153Z",
+      "askVerified": "2024-06-13T17:45:02.489Z",
+      "askQueue": "queued_unconfirmed",
+      "askMissingRecipient": false,
+      "mailAttempt": "2024-06-13T17:45:09.025Z",
+      "sent": "2024-06-13T17:45:09.000Z",
+      "inbox": "2024-06-13T17:45:09.000Z",
+      "mailVerified": "2024-06-13T17:45:13.448Z",
+      "result": "2024-06-13T17:45:41.000Z",
+      "resultQueue": "queued_unconfirmed",
+      "started": "2024-06-13T17:46:14.000Z",
+      "ack": "2024-06-13T17:47:00.000Z",
+      "observed": "2024-06-13T17:47:14.097Z",
+      "saved": "2024-06-13T17:47:18.461Z",
+      "storageReturned": "2024-06-13T17:47:18.566Z",
+      "askValue": 2303,
+      "value": 4606,
+      "finalValue": 4606,
+      "senderMatched": true,
+      "eventMatched": true,
+      "originalMatched": true,
+      "cloudOnlyReads": true,
+      "committed": true,
+      "revision": 40,
+      "acceptedRound": 8,
+      "turnCompleted": true,
+      "trigger": "relay.message",
+      "recovery": false,
+      "assistedLocal": false,
+      "compactions": 0,
+      "readFailures": 0,
+      "turn": "turn36",
+      "event": "event37",
+      "dmAsk": "ask38",
+      "dmResult": "result39",
+      "original": "mail40",
+      "eventResult": "result39",
+      "turnEvent": "event37",
+      "inboxOriginal": "mail40",
+      "reads": 5,
+      "polls": [
+        "2024-06-13T17:46:19.118Z",
+        "2024-06-13T17:46:32.903Z",
+        "2024-06-13T17:46:46.373Z",
+        "2024-06-13T17:46:59.818Z",
+        "2024-06-13T17:47:13.313Z"
+      ],
+      "gemini": [
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:45:26.270Z",
+          "2024-06-13T17:45:28.622Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T17:45:27.972Z",
+          "2024-06-13T17:45:28.769Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T17:45:38.920Z",
+          "2024-06-13T17:45:42.037Z",
+          "ok"
+        ]
+      ],
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T17:46:45.689Z",
+          "2024-06-13T17:46:46.938Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T17:46:47.839Z",
+          "2024-06-13T17:46:48.516Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:46:50.096Z",
+          "2024-06-13T17:46:54.197Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T17:46:55.061Z",
+          "2024-06-13T17:46:56.526Z",
+          "ok"
+        ]
+      ],
+      "hostCalls": [
+        [
+          "scope",
+          "2024-06-13T17:44:45.556Z"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T17:44:48.836Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:44:48.836Z"
+        ],
+        [
+          "mail_absent",
+          "2024-06-13T17:44:52.385Z"
+        ],
+        [
+          "sql_reserve",
+          "2024-06-13T17:44:52.638Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:44:53.340Z"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T17:44:54.001Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:44:58.153Z"
+        ],
+        [
+          "sql_verify",
+          "2024-06-13T17:45:01.828Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:45:02.489Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:45:03.161Z"
+        ],
+        [
+          "mail_absent",
+          "2024-06-13T17:45:07.184Z"
+        ],
+        [
+          "sql_reserve",
+          "2024-06-13T17:45:07.683Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:45:08.359Z"
+        ],
+        [
+          "mail_send",
+          "2024-06-13T17:45:09.025Z"
+        ],
+        [
+          "mail_verifySent",
+          "2024-06-13T17:45:09.499Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:45:10.050Z"
+        ],
+        [
+          "sql_verify",
+          "2024-06-13T17:45:12.788Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:46:18.458Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:46:19.118Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:46:32.242Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:46:32.903Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:46:45.732Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:46:46.373Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:46:59.192Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:46:59.818Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:47:12.665Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:47:13.313Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:47:14.097Z"
+        ],
+        [
+          "get_event",
+          "2024-06-13T17:47:14.766Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:47:14.766Z"
+        ],
+        [
+          "mail_verifyInbox",
+          "2024-06-13T17:47:14.766Z"
+        ],
+        [
+          "sql_event",
+          "2024-06-13T17:47:17.882Z"
+        ]
+      ]
+    },
+    {
+      "n": 9,
+      "slot": 9,
+      "created": "2024-06-13T17:47:19.253Z",
+      "askAttempt": "2024-06-13T17:47:27.450Z",
+      "ask": "2024-06-13T17:47:30.000Z",
+      "askResponse": "2024-06-13T17:47:31.238Z",
+      "askVerified": "2024-06-13T17:47:34.125Z",
+      "askQueue": "queued_unconfirmed",
+      "askMissingRecipient": false,
+      "mailAttempt": "2024-06-13T17:47:38.298Z",
+      "sent": "2024-06-13T17:47:38.000Z",
+      "inbox": "2024-06-13T17:47:38.000Z",
+      "mailVerified": "2024-06-13T17:47:42.436Z",
+      "result": "2024-06-13T17:48:10.000Z",
+      "resultQueue": "queued_unconfirmed",
+      "started": "2024-06-13T17:48:31.000Z",
+      "ack": "2024-06-13T17:49:15.000Z",
+      "observed": "2024-06-13T17:49:29.384Z",
+      "saved": "2024-06-13T17:49:42.958Z",
+      "storageReturned": "2024-06-13T17:49:43.060Z",
+      "askValue": 4607,
+      "value": 9214,
+      "finalValue": 9214,
+      "senderMatched": true,
+      "eventMatched": true,
+      "originalMatched": true,
+      "cloudOnlyReads": true,
+      "committed": true,
+      "revision": 45,
+      "acceptedRound": 9,
+      "turnCompleted": true,
+      "trigger": "relay.message",
+      "recovery": false,
+      "assistedLocal": false,
+      "compactions": 0,
+      "readFailures": 0,
+      "turn": "turn41",
+      "event": "event42",
+      "dmAsk": "ask43",
+      "dmResult": "result44",
+      "original": "mail45",
+      "eventResult": "result44",
+      "turnEvent": "event42",
+      "inboxOriginal": "mail45",
+      "reads": 4,
+      "polls": [
+        "2024-06-13T17:48:48.119Z",
+        "2024-06-13T17:49:01.593Z",
+        "2024-06-13T17:49:15.186Z",
+        "2024-06-13T17:49:28.587Z"
+      ],
+      "gemini": [
+        [
+          "list_relay_agents",
+          "2024-06-13T17:47:52.958Z",
+          "2024-06-13T17:47:53.533Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:47:53.049Z",
+          "2024-06-13T17:47:54.539Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T17:48:07.128Z",
+          "2024-06-13T17:48:11.131Z",
+          "ok"
+        ]
+      ],
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T17:49:03.859Z",
+          "2024-06-13T17:49:05.277Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T17:49:06.105Z",
+          "2024-06-13T17:49:07.292Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T17:49:06.170Z",
+          "2024-06-13T17:49:06.850Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:49:08.158Z",
+          "2024-06-13T17:49:12.303Z",
+          "ok"
+        ]
+      ],
+      "hostCalls": [
+        [
+          "scope",
+          "2024-06-13T17:47:19.253Z"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T17:47:22.571Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:47:22.571Z"
+        ],
+        [
+          "mail_absent",
+          "2024-06-13T17:47:25.854Z"
+        ],
+        [
+          "sql_reserve",
+          "2024-06-13T17:47:26.108Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:47:26.794Z"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T17:47:27.450Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:47:31.238Z"
+        ],
+        [
+          "sql_verify",
+          "2024-06-13T17:47:33.445Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:47:34.125Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:47:34.751Z"
+        ],
+        [
+          "mail_absent",
+          "2024-06-13T17:47:36.690Z"
+        ],
+        [
+          "sql_reserve",
+          "2024-06-13T17:47:36.946Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:47:37.627Z"
+        ],
+        [
+          "mail_send",
+          "2024-06-13T17:47:38.298Z"
+        ],
+        [
+          "mail_verifySent",
+          "2024-06-13T17:47:38.830Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:47:39.474Z"
+        ],
+        [
+          "sql_verify",
+          "2024-06-13T17:47:41.724Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:48:47.446Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:48:48.119Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:49:00.939Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:49:01.593Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:49:14.544Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:49:15.186Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:49:27.964Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:49:28.587Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:49:29.384Z"
+        ],
+        [
+          "get_event",
+          "2024-06-13T17:49:30.018Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:49:30.018Z"
+        ],
+        [
+          "mail_verifyInbox",
+          "2024-06-13T17:49:30.018Z"
+        ],
+        [
+          "sql_event",
+          "2024-06-13T17:49:42.338Z"
+        ]
+      ]
+    },
+    {
+      "n": 10,
+      "slot": 10,
+      "created": "2024-06-13T17:49:43.721Z",
+      "askAttempt": "2024-06-13T17:49:52.748Z",
+      "ask": "2024-06-13T17:49:59.000Z",
+      "askResponse": "2024-06-13T17:50:00.038Z",
+      "askVerified": "2024-06-13T17:50:02.889Z",
+      "askQueue": "queued_unconfirmed",
+      "askMissingRecipient": false,
+      "mailAttempt": "2024-06-13T17:50:07.389Z",
+      "sent": "2024-06-13T17:50:07.000Z",
+      "inbox": "2024-06-13T17:50:07.000Z",
+      "mailVerified": "2024-06-13T17:50:11.431Z",
+      "result": "2024-06-13T17:50:37.000Z",
+      "resultQueue": "queued_unconfirmed",
+      "started": "2024-06-13T17:50:50.000Z",
+      "ack": "2024-06-13T17:51:38.000Z",
+      "observed": "2024-06-13T17:51:44.787Z",
+      "saved": "2024-06-13T17:51:49.389Z",
+      "storageReturned": "2024-06-13T17:51:49.491Z",
+      "askValue": 9215,
+      "value": 18430,
+      "finalValue": 18430,
+      "senderMatched": true,
+      "eventMatched": true,
+      "originalMatched": true,
+      "cloudOnlyReads": true,
+      "committed": true,
+      "revision": 50,
+      "acceptedRound": 10,
+      "turnCompleted": true,
+      "trigger": "relay.message",
+      "recovery": false,
+      "assistedLocal": false,
+      "compactions": 0,
+      "readFailures": 0,
+      "turn": "turn46",
+      "event": "event47",
+      "dmAsk": "ask48",
+      "dmResult": "result49",
+      "original": "mail50",
+      "eventResult": "result49",
+      "turnEvent": "event47",
+      "inboxOriginal": "mail50",
+      "reads": 3,
+      "polls": [
+        "2024-06-13T17:51:17.070Z",
+        "2024-06-13T17:51:30.520Z",
+        "2024-06-13T17:51:43.952Z"
+      ],
+      "gemini": [
+        [
+          "list_relay_agents",
+          "2024-06-13T17:50:20.201Z",
+          "2024-06-13T17:50:20.835Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:50:20.592Z",
+          "2024-06-13T17:50:22.455Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T17:50:35.365Z",
+          "2024-06-13T17:50:38.438Z",
+          "ok"
+        ]
+      ],
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T17:51:23.985Z",
+          "2024-06-13T17:51:25.761Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T17:51:26.803Z",
+          "2024-06-13T17:51:27.434Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:51:28.270Z",
+          "2024-06-13T17:51:32.416Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T17:51:33.368Z",
+          "2024-06-13T17:51:34.614Z",
+          "ok"
+        ]
+      ],
+      "hostCalls": [
+        [
+          "scope",
+          "2024-06-13T17:49:43.721Z"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T17:49:47.060Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:49:47.060Z"
+        ],
+        [
+          "mail_absent",
+          "2024-06-13T17:49:51.117Z"
+        ],
+        [
+          "sql_reserve",
+          "2024-06-13T17:49:51.383Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:49:52.084Z"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T17:49:52.748Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:50:00.038Z"
+        ],
+        [
+          "sql_verify",
+          "2024-06-13T17:50:02.236Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:50:02.889Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:50:03.520Z"
+        ],
+        [
+          "mail_absent",
+          "2024-06-13T17:50:05.836Z"
+        ],
+        [
+          "sql_reserve",
+          "2024-06-13T17:50:06.096Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:50:06.747Z"
+        ],
+        [
+          "mail_send",
+          "2024-06-13T17:50:07.389Z"
+        ],
+        [
+          "mail_verifySent",
+          "2024-06-13T17:50:07.885Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:50:08.315Z"
+        ],
+        [
+          "sql_verify",
+          "2024-06-13T17:50:10.779Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:51:16.444Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:51:17.070Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:51:29.871Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:51:30.520Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:51:43.273Z"
+        ],
+        [
+          "thread",
+          "2024-06-13T17:51:43.952Z"
+        ],
+        [
+          "sql_state",
+          "2024-06-13T17:51:44.787Z"
+        ],
+        [
+          "get_event",
+          "2024-06-13T17:51:45.438Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T17:51:45.438Z"
+        ],
+        [
+          "mail_verifyInbox",
+          "2024-06-13T17:51:45.438Z"
+        ],
+        [
+          "sql_event",
+          "2024-06-13T17:51:48.837Z"
+        ]
+      ]
+    }
+  ],
+  "variant": "automatic"
+}

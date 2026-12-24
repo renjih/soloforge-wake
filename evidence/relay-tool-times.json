@@ -1,0 +1,399 @@
+{
+  "source": "Private task durationMs and paired Relay call windows. Normalized names. Ordered as recorded in each worker turn.",
+  "rows": [
+    {
+      "n": 1,
+      "workerSeconds": 90,
+      "toolMs": [
+        [
+          "use_relay_identity",
+          1556
+        ],
+        [
+          "get_event",
+          748
+        ],
+        [
+          "list_relay_agents",
+          1886
+        ],
+        [
+          "read_relay_conversation",
+          2842
+        ],
+        [
+          "search_emails",
+          185
+        ],
+        [
+          "send_relay_message",
+          9455
+        ],
+        [
+          "read_relay_conversation",
+          2384
+        ],
+        [
+          "send_email",
+          470
+        ]
+      ],
+      "sumMs": 19526,
+      "beforeFirstRelayMs": 11865,
+      "bindingToFirstCheckMs": 23539
+    },
+    {
+      "n": 2,
+      "workerSeconds": 81,
+      "toolMs": [
+        [
+          "use_relay_identity",
+          812
+        ],
+        [
+          "read_relay_conversation",
+          2328
+        ],
+        [
+          "get_event",
+          734
+        ],
+        [
+          "list_relay_agents",
+          1088
+        ],
+        [
+          "search_emails",
+          203
+        ],
+        [
+          "send_relay_message",
+          4581
+        ],
+        [
+          "read_relay_conversation",
+          2528
+        ],
+        [
+          "send_email",
+          505
+        ]
+      ],
+      "sumMs": 12779,
+      "beforeFirstRelayMs": 9699,
+      "bindingToFirstCheckMs": 24501
+    },
+    {
+      "n": 3,
+      "workerSeconds": 81,
+      "toolMs": [
+        [
+          "use_relay_identity",
+          1327
+        ],
+        [
+          "read_relay_conversation",
+          2476
+        ],
+        [
+          "get_event",
+          756
+        ],
+        [
+          "list_relay_agents",
+          1780
+        ],
+        [
+          "search_emails",
+          220
+        ],
+        [
+          "send_relay_message",
+          4475
+        ],
+        [
+          "read_relay_conversation",
+          2612
+        ],
+        [
+          "send_email",
+          537
+        ]
+      ],
+      "sumMs": 14183,
+      "beforeFirstRelayMs": 10283,
+      "bindingToFirstCheckMs": 24212
+    },
+    {
+      "n": 4,
+      "workerSeconds": 80,
+      "toolMs": [
+        [
+          "use_relay_identity",
+          794
+        ],
+        [
+          "read_relay_conversation",
+          3765
+        ],
+        [
+          "get_event",
+          726
+        ],
+        [
+          "list_relay_agents",
+          1344
+        ],
+        [
+          "search_emails",
+          180
+        ],
+        [
+          "send_relay_message",
+          4528
+        ],
+        [
+          "read_relay_conversation",
+          2349
+        ],
+        [
+          "send_email",
+          572
+        ]
+      ],
+      "sumMs": 14258,
+      "beforeFirstRelayMs": 9690,
+      "bindingToFirstCheckMs": 25347
+    },
+    {
+      "n": 5,
+      "workerSeconds": 85,
+      "toolMs": [
+        [
+          "use_relay_identity",
+          892
+        ],
+        [
+          "get_event",
+          773
+        ],
+        [
+          "list_relay_agents",
+          1255
+        ],
+        [
+          "read_relay_conversation",
+          2224
+        ],
+        [
+          "search_emails",
+          230
+        ],
+        [
+          "send_relay_message",
+          5552
+        ],
+        [
+          "read_relay_conversation",
+          6808
+        ],
+        [
+          "send_email",
+          450
+        ]
+      ],
+      "sumMs": 18184,
+      "beforeFirstRelayMs": 10421,
+      "bindingToFirstCheckMs": 23407
+    },
+    {
+      "n": 6,
+      "workerSeconds": 82,
+      "toolMs": [
+        [
+          "use_relay_identity",
+          1008
+        ],
+        [
+          "get_event",
+          721
+        ],
+        [
+          "read_relay_conversation",
+          2069
+        ],
+        [
+          "list_relay_agents",
+          1005
+        ],
+        [
+          "search_emails",
+          204
+        ],
+        [
+          "send_relay_message",
+          3824
+        ],
+        [
+          "read_relay_conversation",
+          2179
+        ],
+        [
+          "send_email",
+          525
+        ]
+      ],
+      "sumMs": 11535,
+      "beforeFirstRelayMs": 12349,
+      "bindingToFirstCheckMs": 23979
+    },
+    {
+      "n": 7,
+      "workerSeconds": 81,
+      "toolMs": [
+        [
+          "use_relay_identity",
+          1358
+        ],
+        [
+          "read_relay_conversation",
+          2249
+        ],
+        [
+          "get_event",
+          789
+        ],
+        [
+          "list_relay_agents",
+          1038
+        ],
+        [
+          "search_emails",
+          236
+        ],
+        [
+          "send_relay_message",
+          4746
+        ],
+        [
+          "read_relay_conversation",
+          3629
+        ],
+        [
+          "send_email",
+          590
+        ]
+      ],
+      "sumMs": 14635,
+      "beforeFirstRelayMs": 11191,
+      "bindingToFirstCheckMs": 23998
+    },
+    {
+      "n": 8,
+      "workerSeconds": 81,
+      "toolMs": [
+        [
+          "use_relay_identity",
+          889
+        ],
+        [
+          "read_relay_conversation",
+          1995
+        ],
+        [
+          "get_event",
+          650
+        ],
+        [
+          "list_relay_agents",
+          1132
+        ],
+        [
+          "search_emails",
+          303
+        ],
+        [
+          "send_relay_message",
+          5789
+        ],
+        [
+          "read_relay_conversation",
+          2235
+        ],
+        [
+          "send_email",
+          587
+        ]
+      ],
+      "sumMs": 13580,
+      "beforeFirstRelayMs": 9525,
+      "bindingToFirstCheckMs": 23455
+    },
+    {
+      "n": 9,
+      "workerSeconds": 81,
+      "toolMs": [
+        [
+          "use_relay_identity",
+          1659
+        ],
+        [
+          "list_relay_agents",
+          1170
+        ],
+        [
+          "read_relay_conversation",
+          2608
+        ],
+        [
+          "get_event",
+          690
+        ],
+        [
+          "search_emails",
+          194
+        ],
+        [
+          "send_relay_message",
+          3953
+        ],
+        [
+          "read_relay_conversation",
+          2556
+        ],
+        [
+          "send_email",
+          578
+        ]
+      ],
+      "sumMs": 13408,
+      "beforeFirstRelayMs": 11106,
+      "bindingToFirstCheckMs": 24265
+    },
+    {
+      "n": 10,
+      "workerSeconds": 39,
+      "toolMs": [
+        [
+          "use_relay_identity",
+          767
+        ],
+        [
+          "read_relay_conversation",
+          2480
+        ],
+        [
+          "get_event",
+          714
+        ],
+        [
+          "list_relay_agents",
+          1251
+        ]
+      ],
+      "sumMs": 5212,
+      "beforeFirstRelayMs": 9862,
+      "bindingToFirstCheckMs": 22823
+    }
+  ]
+}

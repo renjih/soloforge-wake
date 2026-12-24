@@ -1,0 +1,35 @@
+{
+  "mode": "OFFLINE_SYNTHETIC_HISTORY_REPLAY",
+  "node": "v26.13.0",
+  "os": "win32",
+  "unit": "ms",
+  "localReceipt": {
+    "n": 30,
+    "missing": 0,
+    "mean": 3.075,
+    "median": 3.054,
+    "p95": 3.4568,
+    "max": 4.2327
+  },
+  "localRecovery": {
+    "n": 30,
+    "missing": 0,
+    "mean": 5.584,
+    "median": 5.521,
+    "p95": 6.1759,
+    "max": 6.3112
+  },
+  "redelivery": {
+    "n": 60,
+    "missing": 0,
+    "mean": 0.356,
+    "median": 0.338,
+    "p95": 0.5152,
+    "max": 0.9038
+  },
+  "accepted": 60,
+  "rejectedDuplicates": 60,
+  "reopened": 6,
+  "cloudAck": false,
+  "liveRunVerified": false
+}

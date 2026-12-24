@@ -1,0 +1,3022 @@
+{
+  "schema": "wake-continuous-1",
+  "route": "relay-gmail-event",
+  "target": 30,
+  "committed": 30,
+  "monitors": 10,
+  "monitorReadback": true,
+  "onlineHost": true,
+  "rows": [
+    {
+      "n": 1,
+      "slot": 1,
+      "askValue": 17,
+      "value": 34,
+      "finalValue": 34,
+      "committedValue": 34,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": true,
+      "path": "restart",
+      "askId": "a1",
+      "resultId": "b2",
+      "sentResult": "b2",
+      "eventMessage": "b2",
+      "original": "m3",
+      "inboxOriginal": "m3",
+      "turn": "t4",
+      "savedTurn": "t4",
+      "event": "e5",
+      "turnEvent": "e5",
+      "savedEvent": "e5",
+      "created": "2024-06-13T19:43:41.317Z",
+      "attempt": "2024-06-13T19:43:53.587Z",
+      "ask": "2024-06-13T19:43:57.000Z",
+      "readBack": "2024-06-13T19:44:00.658Z",
+      "mailAttempt": "2024-06-13T19:44:02.182Z",
+      "sent": "2024-06-13T19:44:02.000Z",
+      "inbox": "2024-06-13T19:44:02.000Z",
+      "result": "2024-06-13T19:44:47.000Z",
+      "started": "2024-06-13T19:45:17.000Z",
+      "ack": "2024-06-13T19:45:56.000Z",
+      "observed": "2024-06-13T19:46:09.912Z",
+      "committed": "2024-06-13T19:46:14.839Z",
+      "stored": "2024-06-13T19:46:14.937Z",
+      "lookup": null,
+      "reissued": true,
+      "revision": 6,
+      "delivery": "queued_offline",
+      "retries": [
+        {
+          "tool": "send_relay_message",
+          "failed": "2024-06-13T19:41:21.420Z",
+          "retry": "2024-06-13T19:43:53.586Z",
+          "status": 503
+        }
+      ],
+      "polls": [
+        "2024-06-13T19:44:06.516Z",
+        "2024-06-13T19:44:20.195Z",
+        "2024-06-13T19:44:33.773Z",
+        "2024-06-13T19:44:47.701Z",
+        "2024-06-13T19:45:01.645Z",
+        "2024-06-13T19:45:15.145Z",
+        "2024-06-13T19:45:28.647Z",
+        "2024-06-13T19:45:42.127Z",
+        "2024-06-13T19:45:55.659Z",
+        "2024-06-13T19:46:09.165Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T19:45:48.982Z",
+          "2024-06-13T19:45:49.281Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T19:45:49.753Z",
+          "2024-06-13T19:45:49.876Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T19:45:50.421Z",
+          "2024-06-13T19:45:52.032Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T19:45:52.660Z",
+          "2024-06-13T19:45:53.775Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "list_relay_agents",
+          "2024-06-13T19:44:26.836Z",
+          "2024-06-13T19:44:27.477Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T19:44:27.391Z",
+          "2024-06-13T19:44:29.023Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T19:44:45.213Z",
+          "2024-06-13T19:44:48.387Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 2,
+      "slot": 2,
+      "askValue": 35,
+      "value": 70,
+      "finalValue": 70,
+      "committedValue": 70,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a6",
+      "resultId": "b7",
+      "sentResult": "b7",
+      "eventMessage": "b7",
+      "original": "m8",
+      "inboxOriginal": "m8",
+      "turn": "t9",
+      "savedTurn": "t9",
+      "event": "e10",
+      "turnEvent": "e10",
+      "savedEvent": "e10",
+      "created": "2024-06-13T19:46:14.938Z",
+      "attempt": "2024-06-13T19:46:23.895Z",
+      "ask": "2024-06-13T19:46:28.000Z",
+      "readBack": "2024-06-13T19:46:37.248Z",
+      "mailAttempt": "2024-06-13T19:46:38.783Z",
+      "sent": "2024-06-13T19:46:39.000Z",
+      "inbox": "2024-06-13T19:46:39.000Z",
+      "result": "2024-06-13T19:47:19.000Z",
+      "started": "2024-06-13T19:47:43.000Z",
+      "ack": "2024-06-13T19:48:25.000Z",
+      "observed": "2024-06-13T19:48:29.611Z",
+      "committed": "2024-06-13T19:48:33.209Z",
+      "stored": "2024-06-13T19:48:33.308Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 11,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T19:47:48.276Z",
+        "2024-06-13T19:48:01.842Z",
+        "2024-06-13T19:48:15.299Z",
+        "2024-06-13T19:48:28.734Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T19:48:17.080Z",
+          "2024-06-13T19:48:17.504Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T19:48:18.026Z",
+          "2024-06-13T19:48:18.143Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T19:48:18.758Z",
+          "2024-06-13T19:48:20.470Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T19:48:21.002Z",
+          "2024-06-13T19:48:21.683Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "list_relay_agents",
+          "2024-06-13T19:47:02.606Z",
+          "2024-06-13T19:47:03.230Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T19:47:02.808Z",
+          "2024-06-13T19:47:04.317Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T19:47:17.017Z",
+          "2024-06-13T19:47:20.351Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 3,
+      "slot": 3,
+      "askValue": 71,
+      "value": 142,
+      "finalValue": 142,
+      "committedValue": 142,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a11",
+      "resultId": "b12",
+      "sentResult": "b12",
+      "eventMessage": "b12",
+      "original": "m13",
+      "inboxOriginal": "m13",
+      "turn": "t14",
+      "savedTurn": "t14",
+      "event": "e15",
+      "turnEvent": "e15",
+      "savedEvent": "e15",
+      "created": "2024-06-13T19:48:33.308Z",
+      "attempt": "2024-06-13T19:48:41.117Z",
+      "ask": "2024-06-13T19:48:44.000Z",
+      "readBack": "2024-06-13T19:48:47.648Z",
+      "mailAttempt": "2024-06-13T19:48:49.154Z",
+      "sent": "2024-06-13T19:48:49.000Z",
+      "inbox": "2024-06-13T19:48:49.000Z",
+      "result": "2024-06-13T19:49:27.000Z",
+      "started": "2024-06-13T19:50:34.000Z",
+      "ack": "2024-06-13T19:51:16.000Z",
+      "observed": "2024-06-13T19:51:35.687Z",
+      "committed": "2024-06-13T19:51:39.947Z",
+      "stored": "2024-06-13T19:51:40.046Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 16,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T19:49:58.420Z",
+        "2024-06-13T19:50:11.835Z",
+        "2024-06-13T19:50:25.247Z",
+        "2024-06-13T19:50:38.696Z",
+        "2024-06-13T19:50:52.083Z",
+        "2024-06-13T19:51:13.471Z",
+        "2024-06-13T19:51:34.913Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T19:51:07.455Z",
+          "2024-06-13T19:51:07.947Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T19:51:10.446Z",
+          "2024-06-13T19:51:12.529Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T19:51:13.064Z",
+          "2024-06-13T19:51:13.189Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T19:51:13.133Z",
+          "2024-06-13T19:51:13.672Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "list_relay_agents",
+          "2024-06-13T19:49:07.806Z",
+          "2024-06-13T19:49:08.544Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T19:49:07.900Z",
+          "2024-06-13T19:49:10.124Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T19:49:24.674Z",
+          "2024-06-13T19:49:28.524Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 4,
+      "slot": 4,
+      "askValue": 143,
+      "value": 286,
+      "finalValue": 286,
+      "committedValue": 286,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a16",
+      "resultId": "b17",
+      "sentResult": "b17",
+      "eventMessage": "b17",
+      "original": "m18",
+      "inboxOriginal": "m18",
+      "turn": "t19",
+      "savedTurn": "t19",
+      "event": "e20",
+      "turnEvent": "e20",
+      "savedEvent": "e20",
+      "created": "2024-06-13T19:51:40.047Z",
+      "attempt": "2024-06-13T19:51:50.874Z",
+      "ask": "2024-06-13T19:51:56.000Z",
+      "readBack": "2024-06-13T19:52:04.515Z",
+      "mailAttempt": "2024-06-13T19:52:06.004Z",
+      "sent": "2024-06-13T19:52:06.000Z",
+      "inbox": "2024-06-13T19:52:06.000Z",
+      "result": "2024-06-13T19:52:46.000Z",
+      "started": "2024-06-13T19:53:19.000Z",
+      "ack": "2024-06-13T19:54:03.000Z",
+      "observed": "2024-06-13T19:54:10.482Z",
+      "committed": "2024-06-13T19:54:14.444Z",
+      "stored": "2024-06-13T19:54:14.543Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 21,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T19:53:15.856Z",
+        "2024-06-13T19:53:29.282Z",
+        "2024-06-13T19:53:42.755Z",
+        "2024-06-13T19:53:56.239Z",
+        "2024-06-13T19:54:09.611Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T19:53:57.562Z",
+          "2024-06-13T19:53:57.737Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T19:53:58.290Z",
+          "2024-06-13T19:54:00.071Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T19:54:00.529Z",
+          "2024-06-13T19:54:00.673Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T19:54:00.556Z",
+          "2024-06-13T19:54:01.252Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "read_relay_conversation",
+          "2024-06-13T19:52:25.014Z",
+          "2024-06-13T19:52:26.802Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T19:52:25.047Z",
+          "2024-06-13T19:52:25.978Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T19:52:43.723Z",
+          "2024-06-13T19:52:47.381Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 5,
+      "slot": 5,
+      "askValue": 287,
+      "value": 574,
+      "finalValue": 574,
+      "committedValue": 574,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a21",
+      "resultId": "b22",
+      "sentResult": "b22",
+      "eventMessage": "b22",
+      "original": "m23",
+      "inboxOriginal": "m23",
+      "turn": "t24",
+      "savedTurn": "t24",
+      "event": "e25",
+      "turnEvent": "e25",
+      "savedEvent": "e25",
+      "created": "2024-06-13T19:54:14.544Z",
+      "attempt": "2024-06-13T19:54:30.699Z",
+      "ask": "2024-06-13T19:54:33.000Z",
+      "readBack": "2024-06-13T19:54:37.648Z",
+      "mailAttempt": "2024-06-13T19:54:39.223Z",
+      "sent": "2024-06-13T19:54:39.000Z",
+      "inbox": "2024-06-13T19:54:39.000Z",
+      "result": "2024-06-13T19:55:41.000Z",
+      "started": "2024-06-13T19:56:16.000Z",
+      "ack": "2024-06-13T19:56:53.000Z",
+      "observed": "2024-06-13T19:57:04.992Z",
+      "committed": "2024-06-13T19:57:09.021Z",
+      "stored": "2024-06-13T19:57:09.119Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 26,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T19:55:48.695Z",
+        "2024-06-13T19:56:02.316Z",
+        "2024-06-13T19:56:15.806Z",
+        "2024-06-13T19:56:29.286Z",
+        "2024-06-13T19:56:42.779Z",
+        "2024-06-13T19:57:04.210Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T19:56:46.508Z",
+          "2024-06-13T19:56:46.809Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T19:56:47.312Z",
+          "2024-06-13T19:56:48.179Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T19:56:47.351Z",
+          "2024-06-13T19:56:47.439Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T19:56:49.388Z",
+          "2024-06-13T19:56:50.845Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "read_relay_conversation",
+          "2024-06-13T19:54:55.415Z",
+          "2024-06-13T19:54:57.534Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T19:54:56.749Z",
+          "2024-06-13T19:54:57.301Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T19:55:38.483Z",
+          "2024-06-13T19:55:41.709Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 6,
+      "slot": 6,
+      "askValue": 575,
+      "value": 1150,
+      "finalValue": 1150,
+      "committedValue": 1150,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a26",
+      "resultId": "b27",
+      "sentResult": "b27",
+      "eventMessage": "b27",
+      "original": "m28",
+      "inboxOriginal": "m28",
+      "turn": "t29",
+      "savedTurn": "t29",
+      "event": "e30",
+      "turnEvent": "e30",
+      "savedEvent": "e30",
+      "created": "2024-06-13T19:57:09.119Z",
+      "attempt": "2024-06-13T19:57:17.449Z",
+      "ask": "2024-06-13T19:57:20.000Z",
+      "readBack": "2024-06-13T19:57:25.309Z",
+      "mailAttempt": "2024-06-13T19:57:27.105Z",
+      "sent": "2024-06-13T19:57:28.000Z",
+      "inbox": "2024-06-13T19:57:28.000Z",
+      "result": "2024-06-13T19:58:05.000Z",
+      "started": "2024-06-13T19:58:52.000Z",
+      "ack": "2024-06-13T19:59:41.000Z",
+      "observed": "2024-06-13T19:59:57.677Z",
+      "committed": "2024-06-13T20:00:01.957Z",
+      "stored": "2024-06-13T20:00:02.061Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 31,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T19:58:41.529Z",
+        "2024-06-13T19:58:54.950Z",
+        "2024-06-13T19:59:08.463Z",
+        "2024-06-13T19:59:21.896Z",
+        "2024-06-13T19:59:35.399Z",
+        "2024-06-13T19:59:56.831Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T19:59:24.032Z",
+          "2024-06-13T19:59:24.632Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T19:59:26.077Z",
+          "2024-06-13T19:59:26.201Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T19:59:26.089Z",
+          "2024-06-13T19:59:26.821Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T19:59:27.335Z",
+          "2024-06-13T19:59:38.544Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "read_relay_conversation",
+          "2024-06-13T19:57:46.099Z",
+          "2024-06-13T19:57:48.881Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T19:57:46.221Z",
+          "2024-06-13T19:57:46.650Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T19:58:02.625Z",
+          "2024-06-13T19:58:06.203Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 7,
+      "slot": 7,
+      "askValue": 1151,
+      "value": 2302,
+      "finalValue": 2302,
+      "committedValue": 2302,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a31",
+      "resultId": "b32",
+      "sentResult": "b32",
+      "eventMessage": "b32",
+      "original": "m33",
+      "inboxOriginal": "m33",
+      "turn": "t34",
+      "savedTurn": "t34",
+      "event": "e35",
+      "turnEvent": "e35",
+      "savedEvent": "e35",
+      "created": "2024-06-13T20:00:02.061Z",
+      "attempt": "2024-06-13T20:00:09.530Z",
+      "ask": "2024-06-13T20:00:12.000Z",
+      "readBack": "2024-06-13T20:00:16.442Z",
+      "mailAttempt": "2024-06-13T20:00:17.997Z",
+      "sent": "2024-06-13T20:00:18.000Z",
+      "inbox": "2024-06-13T20:00:18.000Z",
+      "result": "2024-06-13T20:00:46.000Z",
+      "started": "2024-06-13T20:01:15.000Z",
+      "ack": "2024-06-13T20:01:53.000Z",
+      "observed": "2024-06-13T20:02:08.919Z",
+      "committed": "2024-06-13T20:02:12.525Z",
+      "stored": "2024-06-13T20:02:12.622Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 36,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T20:01:27.610Z",
+        "2024-06-13T20:01:41.064Z",
+        "2024-06-13T20:01:54.576Z",
+        "2024-06-13T20:02:08.134Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T20:01:46.165Z",
+          "2024-06-13T20:01:46.436Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T20:01:47.025Z",
+          "2024-06-13T20:01:47.165Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:01:47.067Z",
+          "2024-06-13T20:01:47.666Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:01:48.206Z",
+          "2024-06-13T20:01:49.821Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "list_relay_agents",
+          "2024-06-13T20:00:31.153Z",
+          "2024-06-13T20:00:31.770Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:00:31.168Z",
+          "2024-06-13T20:00:32.777Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T20:00:42.975Z",
+          "2024-06-13T20:00:47.046Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 8,
+      "slot": 8,
+      "askValue": 2303,
+      "value": 4606,
+      "finalValue": 4606,
+      "committedValue": 4606,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a36",
+      "resultId": "b37",
+      "sentResult": "b37",
+      "eventMessage": "b37",
+      "original": "m38",
+      "inboxOriginal": "m38",
+      "turn": "t39",
+      "savedTurn": "t39",
+      "event": "e40",
+      "turnEvent": "e40",
+      "savedEvent": "e40",
+      "created": "2024-06-13T20:02:12.622Z",
+      "attempt": "2024-06-13T20:02:21.241Z",
+      "ask": "2024-06-13T20:02:24.000Z",
+      "readBack": "2024-06-13T20:02:28.157Z",
+      "mailAttempt": "2024-06-13T20:02:29.753Z",
+      "sent": "2024-06-13T20:02:30.000Z",
+      "inbox": "2024-06-13T20:02:30.000Z",
+      "result": "2024-06-13T20:03:00.000Z",
+      "started": "2024-06-13T20:03:33.000Z",
+      "ack": "2024-06-13T20:04:09.000Z",
+      "observed": "2024-06-13T20:04:19.956Z",
+      "committed": "2024-06-13T20:04:24.583Z",
+      "stored": "2024-06-13T20:04:24.684Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 41,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T20:03:38.812Z",
+        "2024-06-13T20:03:52.277Z",
+        "2024-06-13T20:04:05.676Z",
+        "2024-06-13T20:04:19.171Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T20:04:02.282Z",
+          "2024-06-13T20:04:02.447Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T20:04:02.890Z",
+          "2024-06-13T20:04:03.017Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:04:03.814Z",
+          "2024-06-13T20:04:05.467Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:04:06.157Z",
+          "2024-06-13T20:04:06.910Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:02:43.368Z",
+          "2024-06-13T20:02:46.397Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:02:43.526Z",
+          "2024-06-13T20:02:44.013Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T20:02:57.425Z",
+          "2024-06-13T20:03:01.093Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 9,
+      "slot": 9,
+      "askValue": 4607,
+      "value": 9214,
+      "finalValue": 9214,
+      "committedValue": 9214,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a41",
+      "resultId": "b42",
+      "sentResult": "b42",
+      "eventMessage": "b42",
+      "original": "m43",
+      "inboxOriginal": "m43",
+      "turn": "t44",
+      "savedTurn": "t44",
+      "event": "e45",
+      "turnEvent": "e45",
+      "savedEvent": "e45",
+      "created": "2024-06-13T20:04:24.684Z",
+      "attempt": "2024-06-13T20:04:38.622Z",
+      "ask": "2024-06-13T20:04:46.000Z",
+      "readBack": "2024-06-13T20:04:54.063Z",
+      "mailAttempt": "2024-06-13T20:04:55.591Z",
+      "sent": "2024-06-13T20:04:57.000Z",
+      "inbox": "2024-06-13T20:04:57.000Z",
+      "result": "2024-06-13T20:05:43.000Z",
+      "started": "2024-06-13T20:06:14.000Z",
+      "ack": "2024-06-13T20:06:50.000Z",
+      "observed": "2024-06-13T20:07:01.318Z",
+      "committed": "2024-06-13T20:07:07.474Z",
+      "stored": "2024-06-13T20:07:07.580Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 46,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T20:06:06.589Z",
+        "2024-06-13T20:06:20.005Z",
+        "2024-06-13T20:06:33.446Z",
+        "2024-06-13T20:06:46.965Z",
+        "2024-06-13T20:07:00.476Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T20:06:43.938Z",
+          "2024-06-13T20:06:44.232Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:06:44.720Z",
+          "2024-06-13T20:06:45.410Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T20:06:44.739Z",
+          "2024-06-13T20:06:44.893Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:06:45.897Z",
+          "2024-06-13T20:06:47.447Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:05:24.250Z",
+          "2024-06-13T20:05:25.776Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:05:25.371Z",
+          "2024-06-13T20:05:25.942Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T20:05:40.868Z",
+          "2024-06-13T20:05:44.057Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 10,
+      "slot": 10,
+      "askValue": 9215,
+      "value": 18430,
+      "finalValue": 18430,
+      "committedValue": 18430,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a46",
+      "resultId": "b47",
+      "sentResult": "b47",
+      "eventMessage": "b47",
+      "original": "m48",
+      "inboxOriginal": "m48",
+      "turn": "t49",
+      "savedTurn": "t49",
+      "event": "e50",
+      "turnEvent": "e50",
+      "savedEvent": "e50",
+      "created": "2024-06-13T20:07:07.580Z",
+      "attempt": "2024-06-13T20:07:15.403Z",
+      "ask": "2024-06-13T20:07:20.000Z",
+      "readBack": "2024-06-13T20:07:24.524Z",
+      "mailAttempt": "2024-06-13T20:07:26.064Z",
+      "sent": "2024-06-13T20:07:26.000Z",
+      "inbox": "2024-06-13T20:07:26.000Z",
+      "result": "2024-06-13T20:08:03.000Z",
+      "started": "2024-06-13T20:08:34.000Z",
+      "ack": "2024-06-13T20:09:09.000Z",
+      "observed": "2024-06-13T20:09:16.444Z",
+      "committed": "2024-06-13T20:09:20.378Z",
+      "stored": "2024-06-13T20:09:20.479Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 51,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T20:08:35.322Z",
+        "2024-06-13T20:08:48.765Z",
+        "2024-06-13T20:09:02.217Z",
+        "2024-06-13T20:09:15.661Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T20:09:03.777Z",
+          "2024-06-13T20:09:03.927Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:09:04.466Z",
+          "2024-06-13T20:09:06.064Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T20:09:06.546Z",
+          "2024-06-13T20:09:06.665Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:09:06.593Z",
+          "2024-06-13T20:09:07.195Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "list_relay_agents",
+          "2024-06-13T20:07:47.935Z",
+          "2024-06-13T20:07:48.452Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:07:48.018Z",
+          "2024-06-13T20:07:49.627Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T20:08:01.106Z",
+          "2024-06-13T20:08:04.093Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 11,
+      "slot": 1,
+      "askValue": 18431,
+      "value": 36862,
+      "finalValue": 36862,
+      "committedValue": 36862,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a51",
+      "resultId": "b52",
+      "sentResult": "b52",
+      "eventMessage": "b52",
+      "original": "m53",
+      "inboxOriginal": "m53",
+      "turn": "t54",
+      "savedTurn": "t54",
+      "event": "e55",
+      "turnEvent": "e55",
+      "savedEvent": "e55",
+      "created": "2024-06-13T20:09:20.480Z",
+      "attempt": "2024-06-13T20:09:27.676Z",
+      "ask": "2024-06-13T20:09:30.000Z",
+      "readBack": "2024-06-13T20:09:36.470Z",
+      "mailAttempt": "2024-06-13T20:09:37.945Z",
+      "sent": "2024-06-13T20:09:38.000Z",
+      "inbox": "2024-06-13T20:09:38.000Z",
+      "result": "2024-06-13T20:10:09.000Z",
+      "started": "2024-06-13T20:10:31.000Z",
+      "ack": "2024-06-13T20:11:09.000Z",
+      "observed": "2024-06-13T20:11:16.052Z",
+      "committed": "2024-06-13T20:11:20.172Z",
+      "stored": "2024-06-13T20:11:20.272Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 56,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T20:10:48.167Z",
+        "2024-06-13T20:11:01.696Z",
+        "2024-06-13T20:11:15.176Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T20:11:00.939Z",
+          "2024-06-13T20:11:01.220Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T20:11:01.994Z",
+          "2024-06-13T20:11:02.230Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:11:02.856Z",
+          "2024-06-13T20:11:04.502Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:11:05.417Z",
+          "2024-06-13T20:11:05.939Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:09:52.114Z",
+          "2024-06-13T20:09:53.660Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:09:53.326Z",
+          "2024-06-13T20:09:53.968Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T20:10:05.899Z",
+          "2024-06-13T20:10:09.862Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 12,
+      "slot": 2,
+      "askValue": 36863,
+      "value": 73726,
+      "finalValue": 73726,
+      "committedValue": 73726,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a56",
+      "resultId": "b57",
+      "sentResult": "b57",
+      "eventMessage": "b57",
+      "original": "m58",
+      "inboxOriginal": "m58",
+      "turn": "t59",
+      "savedTurn": "t59",
+      "event": "e60",
+      "turnEvent": "e60",
+      "savedEvent": "e60",
+      "created": "2024-06-13T20:11:20.272Z",
+      "attempt": "2024-06-13T20:11:27.007Z",
+      "ask": "2024-06-13T20:11:32.000Z",
+      "readBack": "2024-06-13T20:11:40.890Z",
+      "mailAttempt": "2024-06-13T20:11:42.415Z",
+      "sent": "2024-06-13T20:11:45.000Z",
+      "inbox": "2024-06-13T20:11:45.000Z",
+      "result": "2024-06-13T20:12:22.000Z",
+      "started": "2024-06-13T20:12:41.000Z",
+      "ack": "2024-06-13T20:13:17.000Z",
+      "observed": "2024-06-13T20:13:22.309Z",
+      "committed": "2024-06-13T20:13:26.479Z",
+      "stored": "2024-06-13T20:13:26.583Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 61,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T20:12:54.410Z",
+        "2024-06-13T20:13:07.985Z",
+        "2024-06-13T20:13:21.508Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T20:13:09.486Z",
+          "2024-06-13T20:13:09.836Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:13:10.478Z",
+          "2024-06-13T20:13:11.238Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T20:13:10.699Z",
+          "2024-06-13T20:13:10.831Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:13:12.281Z",
+          "2024-06-13T20:13:14.809Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "list_relay_agents",
+          "2024-06-13T20:12:04.353Z",
+          "2024-06-13T20:12:04.859Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:12:04.775Z",
+          "2024-06-13T20:12:06.839Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T20:12:19.502Z",
+          "2024-06-13T20:12:22.651Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 13,
+      "slot": 3,
+      "askValue": 73727,
+      "value": 147454,
+      "finalValue": 147454,
+      "committedValue": 147454,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a61",
+      "resultId": "b62",
+      "sentResult": "b62",
+      "eventMessage": "b62",
+      "original": "m63",
+      "inboxOriginal": "m63",
+      "turn": "t64",
+      "savedTurn": "t64",
+      "event": "e65",
+      "turnEvent": "e65",
+      "savedEvent": "e65",
+      "created": "2024-06-13T20:13:26.584Z",
+      "attempt": "2024-06-13T20:13:34.259Z",
+      "ask": "2024-06-13T20:13:37.000Z",
+      "readBack": "2024-06-13T20:13:41.207Z",
+      "mailAttempt": "2024-06-13T20:13:42.711Z",
+      "sent": "2024-06-13T20:13:43.000Z",
+      "inbox": "2024-06-13T20:13:43.000Z",
+      "result": "2024-06-13T20:14:16.000Z",
+      "started": "2024-06-13T20:15:14.000Z",
+      "ack": "2024-06-13T20:15:53.000Z",
+      "observed": "2024-06-13T20:16:10.051Z",
+      "committed": "2024-06-13T20:16:14.084Z",
+      "stored": "2024-06-13T20:16:14.186Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 66,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T20:14:53.937Z",
+        "2024-06-13T20:15:07.367Z",
+        "2024-06-13T20:15:20.795Z",
+        "2024-06-13T20:15:34.304Z",
+        "2024-06-13T20:15:47.785Z",
+        "2024-06-13T20:16:09.229Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T20:15:43.818Z",
+          "2024-06-13T20:15:43.973Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:15:44.470Z",
+          "2024-06-13T20:15:45.049Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T20:15:46.157Z",
+          "2024-06-13T20:15:46.376Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:15:48.657Z",
+          "2024-06-13T20:15:50.459Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:14:01.228Z",
+          "2024-06-13T20:14:02.676Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:14:01.298Z",
+          "2024-06-13T20:14:01.828Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T20:14:14.222Z",
+          "2024-06-13T20:14:17.631Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 14,
+      "slot": 4,
+      "askValue": 147455,
+      "value": 294910,
+      "finalValue": 294910,
+      "committedValue": 294910,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a66",
+      "resultId": "b67",
+      "sentResult": "b67",
+      "eventMessage": "b67",
+      "original": "m68",
+      "inboxOriginal": "m68",
+      "turn": "t69",
+      "savedTurn": "t69",
+      "event": "e70",
+      "turnEvent": "e70",
+      "savedEvent": "e70",
+      "created": "2024-06-13T20:16:14.186Z",
+      "attempt": "2024-06-13T20:16:21.334Z",
+      "ask": "2024-06-13T20:16:26.000Z",
+      "readBack": "2024-06-13T20:16:31.916Z",
+      "mailAttempt": "2024-06-13T20:16:33.488Z",
+      "sent": "2024-06-13T20:16:33.000Z",
+      "inbox": "2024-06-13T20:16:33.000Z",
+      "result": "2024-06-13T20:17:04.000Z",
+      "started": "2024-06-13T20:17:31.000Z",
+      "ack": "2024-06-13T20:18:11.000Z",
+      "observed": "2024-06-13T20:18:25.307Z",
+      "committed": "2024-06-13T20:18:30.214Z",
+      "stored": "2024-06-13T20:18:30.321Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 71,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T20:17:44.055Z",
+        "2024-06-13T20:17:57.546Z",
+        "2024-06-13T20:18:11.070Z",
+        "2024-06-13T20:18:24.555Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T20:18:01.549Z",
+          "2024-06-13T20:18:01.907Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T20:18:02.491Z",
+          "2024-06-13T20:18:02.662Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:18:04.908Z",
+          "2024-06-13T20:18:06.442Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:18:06.993Z",
+          "2024-06-13T20:18:07.995Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "list_relay_agents",
+          "2024-06-13T20:16:48.105Z",
+          "2024-06-13T20:16:48.718Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:16:49.411Z",
+          "2024-06-13T20:16:50.793Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T20:17:01.443Z",
+          "2024-06-13T20:17:04.810Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 15,
+      "slot": 5,
+      "askValue": 294911,
+      "value": 589822,
+      "finalValue": 589822,
+      "committedValue": 589822,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a71",
+      "resultId": "b72",
+      "sentResult": "b72",
+      "eventMessage": "b72",
+      "original": "m73",
+      "inboxOriginal": "m73",
+      "turn": "t74",
+      "savedTurn": "t74",
+      "event": "e75",
+      "turnEvent": "e75",
+      "savedEvent": "e75",
+      "created": "2024-06-13T20:18:30.321Z",
+      "attempt": "2024-06-13T20:18:39.822Z",
+      "ask": "2024-06-13T20:18:45.000Z",
+      "readBack": "2024-06-13T20:18:52.892Z",
+      "mailAttempt": "2024-06-13T20:18:54.548Z",
+      "sent": "2024-06-13T20:18:54.000Z",
+      "inbox": "2024-06-13T20:18:54.000Z",
+      "result": "2024-06-13T20:19:31.000Z",
+      "started": "2024-06-13T20:20:14.000Z",
+      "ack": "2024-06-13T20:20:52.000Z",
+      "observed": "2024-06-13T20:20:58.655Z",
+      "committed": "2024-06-13T20:21:02.817Z",
+      "stored": "2024-06-13T20:21:02.916Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 76,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T20:20:03.912Z",
+        "2024-06-13T20:20:17.394Z",
+        "2024-06-13T20:20:30.842Z",
+        "2024-06-13T20:20:44.296Z",
+        "2024-06-13T20:20:57.806Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T20:20:43.813Z",
+          "2024-06-13T20:20:44.136Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T20:20:44.682Z",
+          "2024-06-13T20:20:44.839Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:20:44.741Z",
+          "2024-06-13T20:20:45.480Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:20:48.292Z",
+          "2024-06-13T20:20:49.786Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:19:11.522Z",
+          "2024-06-13T20:19:13.128Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:19:12.423Z",
+          "2024-06-13T20:19:12.957Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T20:19:28.156Z",
+          "2024-06-13T20:19:32.180Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 16,
+      "slot": 6,
+      "askValue": 589823,
+      "value": 1179646,
+      "finalValue": 1179646,
+      "committedValue": 1179646,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a76",
+      "resultId": "b77",
+      "sentResult": "b77",
+      "eventMessage": "b77",
+      "original": "m78",
+      "inboxOriginal": "m78",
+      "turn": "t79",
+      "savedTurn": "t79",
+      "event": "e80",
+      "turnEvent": "e80",
+      "savedEvent": "e80",
+      "created": "2024-06-13T20:21:02.916Z",
+      "attempt": "2024-06-13T20:21:11.929Z",
+      "ask": "2024-06-13T20:21:15.000Z",
+      "readBack": "2024-06-13T20:21:18.751Z",
+      "mailAttempt": "2024-06-13T20:21:20.271Z",
+      "sent": "2024-06-13T20:21:20.000Z",
+      "inbox": "2024-06-13T20:21:20.000Z",
+      "result": "2024-06-13T20:21:54.000Z",
+      "started": "2024-06-13T20:22:15.000Z",
+      "ack": "2024-06-13T20:22:51.000Z",
+      "observed": "2024-06-13T20:22:57.402Z",
+      "committed": "2024-06-13T20:23:01.584Z",
+      "stored": "2024-06-13T20:23:01.683Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 81,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T20:22:29.609Z",
+        "2024-06-13T20:22:43.146Z",
+        "2024-06-13T20:22:56.570Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T20:22:44.686Z",
+          "2024-06-13T20:22:44.947Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:22:45.427Z",
+          "2024-06-13T20:22:46.033Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T20:22:45.429Z",
+          "2024-06-13T20:22:45.551Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:22:46.774Z",
+          "2024-06-13T20:22:48.352Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:21:35.323Z",
+          "2024-06-13T20:21:36.780Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:21:35.324Z",
+          "2024-06-13T20:21:36.035Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T20:21:51.280Z",
+          "2024-06-13T20:21:54.843Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 17,
+      "slot": 7,
+      "askValue": 1179647,
+      "value": 2359294,
+      "finalValue": 2359294,
+      "committedValue": 2359294,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a81",
+      "resultId": "b82",
+      "sentResult": "b82",
+      "eventMessage": "b82",
+      "original": "m83",
+      "inboxOriginal": "m83",
+      "turn": "t84",
+      "savedTurn": "t84",
+      "event": "e85",
+      "turnEvent": "e85",
+      "savedEvent": "e85",
+      "created": "2024-06-13T20:23:01.683Z",
+      "attempt": "2024-06-13T20:23:09.523Z",
+      "ask": "2024-06-13T20:23:12.000Z",
+      "readBack": "2024-06-13T20:23:18.213Z",
+      "mailAttempt": "2024-06-13T20:23:19.728Z",
+      "sent": "2024-06-13T20:23:20.000Z",
+      "inbox": "2024-06-13T20:23:20.000Z",
+      "result": "2024-06-13T20:23:59.000Z",
+      "started": "2024-06-13T20:24:42.000Z",
+      "ack": "2024-06-13T20:25:17.000Z",
+      "observed": "2024-06-13T20:25:23.945Z",
+      "committed": "2024-06-13T20:25:27.676Z",
+      "stored": "2024-06-13T20:25:27.775Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 86,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T20:24:29.100Z",
+        "2024-06-13T20:24:42.603Z",
+        "2024-06-13T20:24:56.158Z",
+        "2024-06-13T20:25:09.615Z",
+        "2024-06-13T20:25:23.107Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T20:25:10.390Z",
+          "2024-06-13T20:25:10.612Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:25:11.321Z",
+          "2024-06-13T20:25:12.102Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T20:25:11.343Z",
+          "2024-06-13T20:25:11.481Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:25:12.707Z",
+          "2024-06-13T20:25:14.378Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:23:42.516Z",
+          "2024-06-13T20:23:43.873Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:23:43.742Z",
+          "2024-06-13T20:23:44.309Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T20:23:57.092Z",
+          "2024-06-13T20:24:00.211Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 18,
+      "slot": 8,
+      "askValue": 2359295,
+      "value": 4718590,
+      "finalValue": 4718590,
+      "committedValue": 4718590,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a86",
+      "resultId": "b87",
+      "sentResult": "b87",
+      "eventMessage": "b87",
+      "original": "m88",
+      "inboxOriginal": "m88",
+      "turn": "t89",
+      "savedTurn": "t89",
+      "event": "e90",
+      "turnEvent": "e90",
+      "savedEvent": "e90",
+      "created": "2024-06-13T20:25:27.775Z",
+      "attempt": "2024-06-13T20:25:37.364Z",
+      "ask": "2024-06-13T20:25:40.000Z",
+      "readBack": "2024-06-13T20:25:44.273Z",
+      "mailAttempt": "2024-06-13T20:25:45.743Z",
+      "sent": "2024-06-13T20:25:46.000Z",
+      "inbox": "2024-06-13T20:25:46.000Z",
+      "result": "2024-06-13T20:26:15.000Z",
+      "started": "2024-06-13T20:27:14.000Z",
+      "ack": "2024-06-13T20:27:53.000Z",
+      "observed": "2024-06-13T20:28:11.537Z",
+      "committed": "2024-06-13T20:28:15.252Z",
+      "stored": "2024-06-13T20:28:15.373Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 91,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T20:26:55.377Z",
+        "2024-06-13T20:27:08.794Z",
+        "2024-06-13T20:27:22.240Z",
+        "2024-06-13T20:27:35.685Z",
+        "2024-06-13T20:27:49.124Z",
+        "2024-06-13T20:28:10.642Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T20:27:45.605Z",
+          "2024-06-13T20:27:45.809Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:27:46.936Z",
+          "2024-06-13T20:27:47.582Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:27:48.122Z",
+          "2024-06-13T20:27:49.641Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T20:27:50.131Z",
+          "2024-06-13T20:27:50.248Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "list_relay_agents",
+          "2024-06-13T20:26:00.398Z",
+          "2024-06-13T20:26:00.952Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:26:00.479Z",
+          "2024-06-13T20:26:02.145Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T20:26:13.346Z",
+          "2024-06-13T20:26:16.734Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 19,
+      "slot": 9,
+      "askValue": 4718591,
+      "value": 9437182,
+      "finalValue": 9437182,
+      "committedValue": 9437182,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a91",
+      "resultId": "b92",
+      "sentResult": "b92",
+      "eventMessage": "b92",
+      "original": "m93",
+      "inboxOriginal": "m93",
+      "turn": "t94",
+      "savedTurn": "t94",
+      "event": "e95",
+      "turnEvent": "e95",
+      "savedEvent": "e95",
+      "created": "2024-06-13T20:28:15.373Z",
+      "attempt": "2024-06-13T20:28:25.255Z",
+      "ask": "2024-06-13T20:28:31.000Z",
+      "readBack": "2024-06-13T20:28:38.657Z",
+      "mailAttempt": "2024-06-13T20:28:40.221Z",
+      "sent": "2024-06-13T20:28:42.000Z",
+      "inbox": "2024-06-13T20:28:42.000Z",
+      "result": "2024-06-13T20:29:19.000Z",
+      "started": "2024-06-13T20:29:41.000Z",
+      "ack": "2024-06-13T20:30:16.000Z",
+      "observed": "2024-06-13T20:30:32.990Z",
+      "committed": "2024-06-13T20:30:38.784Z",
+      "stored": "2024-06-13T20:30:38.882Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 96,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T20:29:51.811Z",
+        "2024-06-13T20:30:05.257Z",
+        "2024-06-13T20:30:18.717Z",
+        "2024-06-13T20:30:32.204Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T20:30:10.637Z",
+          "2024-06-13T20:30:10.943Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:30:11.602Z",
+          "2024-06-13T20:30:12.183Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T20:30:11.659Z",
+          "2024-06-13T20:30:11.796Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:30:12.839Z",
+          "2024-06-13T20:30:14.333Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:29:03.316Z",
+          "2024-06-13T20:29:04.824Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:29:03.556Z",
+          "2024-06-13T20:29:04.063Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T20:29:16.561Z",
+          "2024-06-13T20:29:19.884Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 20,
+      "slot": 10,
+      "askValue": 9437183,
+      "value": 18874366,
+      "finalValue": 18874366,
+      "committedValue": 18874366,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a96",
+      "resultId": "b97",
+      "sentResult": "b97",
+      "eventMessage": "b97",
+      "original": "m98",
+      "inboxOriginal": "m98",
+      "turn": "t99",
+      "savedTurn": "t99",
+      "event": "e100",
+      "turnEvent": "e100",
+      "savedEvent": "e100",
+      "created": "2024-06-13T20:30:38.882Z",
+      "attempt": "2024-06-13T20:30:46.062Z",
+      "ask": "2024-06-13T20:30:49.000Z",
+      "readBack": "2024-06-13T20:30:52.743Z",
+      "mailAttempt": "2024-06-13T20:30:54.244Z",
+      "sent": "2024-06-13T20:30:54.000Z",
+      "inbox": "2024-06-13T20:30:54.000Z",
+      "result": "2024-06-13T20:32:00.000Z",
+      "started": "2024-06-13T20:32:32.000Z",
+      "ack": "2024-06-13T20:33:08.000Z",
+      "observed": "2024-06-13T20:33:19.716Z",
+      "committed": "2024-06-13T20:33:23.464Z",
+      "stored": "2024-06-13T20:33:23.563Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 101,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T20:32:03.466Z",
+        "2024-06-13T20:32:17.011Z",
+        "2024-06-13T20:32:30.444Z",
+        "2024-06-13T20:32:43.995Z",
+        "2024-06-13T20:32:57.454Z",
+        "2024-06-13T20:33:18.875Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T20:33:00.035Z",
+          "2024-06-13T20:33:00.381Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:33:02.090Z",
+          "2024-06-13T20:33:02.911Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:33:03.624Z",
+          "2024-06-13T20:33:05.313Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T20:33:05.839Z",
+          "2024-06-13T20:33:05.993Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:31:43.134Z",
+          "2024-06-13T20:31:44.655Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:31:43.214Z",
+          "2024-06-13T20:31:43.767Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T20:31:58.099Z",
+          "2024-06-13T20:32:00.908Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 21,
+      "slot": 1,
+      "askValue": 18874367,
+      "value": 37748734,
+      "finalValue": 37748734,
+      "committedValue": 37748734,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a101",
+      "resultId": "b102",
+      "sentResult": "b102",
+      "eventMessage": "b102",
+      "original": "m103",
+      "inboxOriginal": "m103",
+      "turn": "t104",
+      "savedTurn": "t104",
+      "event": "e105",
+      "turnEvent": "e105",
+      "savedEvent": "e105",
+      "created": "2024-06-13T20:33:23.563Z",
+      "attempt": "2024-06-13T20:33:31.587Z",
+      "ask": "2024-06-13T20:33:34.000Z",
+      "readBack": "2024-06-13T20:33:37.814Z",
+      "mailAttempt": "2024-06-13T20:33:39.390Z",
+      "sent": "2024-06-13T20:33:39.000Z",
+      "inbox": "2024-06-13T20:33:39.000Z",
+      "result": "2024-06-13T20:34:13.000Z",
+      "started": "2024-06-13T20:34:43.000Z",
+      "ack": "2024-06-13T20:35:19.000Z",
+      "observed": "2024-06-13T20:35:30.065Z",
+      "committed": "2024-06-13T20:35:34.743Z",
+      "stored": "2024-06-13T20:35:34.853Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 106,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T20:34:48.634Z",
+        "2024-06-13T20:35:02.126Z",
+        "2024-06-13T20:35:15.784Z",
+        "2024-06-13T20:35:29.229Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T20:35:12.024Z",
+          "2024-06-13T20:35:12.224Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T20:35:13.086Z",
+          "2024-06-13T20:35:13.230Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:35:13.233Z",
+          "2024-06-13T20:35:13.855Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:35:14.481Z",
+          "2024-06-13T20:35:16.031Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "list_relay_agents",
+          "2024-06-13T20:33:57.841Z",
+          "2024-06-13T20:33:58.287Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:33:58.122Z",
+          "2024-06-13T20:33:59.608Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T20:34:10.968Z",
+          "2024-06-13T20:34:13.889Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 22,
+      "slot": 2,
+      "askValue": 37748735,
+      "value": 75497470,
+      "finalValue": 75497470,
+      "committedValue": 75497470,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a106",
+      "resultId": "b107",
+      "sentResult": "b107",
+      "eventMessage": "b107",
+      "original": "m108",
+      "inboxOriginal": "m108",
+      "turn": "t109",
+      "savedTurn": "t109",
+      "event": "e110",
+      "turnEvent": "e110",
+      "savedEvent": "e110",
+      "created": "2024-06-13T20:35:34.854Z",
+      "attempt": "2024-06-13T20:35:42.272Z",
+      "ask": "2024-06-13T20:35:45.000Z",
+      "readBack": "2024-06-13T20:35:48.716Z",
+      "mailAttempt": "2024-06-13T20:35:50.273Z",
+      "sent": "2024-06-13T20:35:50.000Z",
+      "inbox": "2024-06-13T20:35:50.000Z",
+      "result": "2024-06-13T20:36:24.000Z",
+      "started": "2024-06-13T20:36:41.000Z",
+      "ack": "2024-06-13T20:37:16.000Z",
+      "observed": "2024-06-13T20:37:27.358Z",
+      "committed": "2024-06-13T20:37:31.475Z",
+      "stored": "2024-06-13T20:37:31.577Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 111,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T20:36:59.666Z",
+        "2024-06-13T20:37:13.080Z",
+        "2024-06-13T20:37:26.527Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T20:37:10.031Z",
+          "2024-06-13T20:37:10.259Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T20:37:10.946Z",
+          "2024-06-13T20:37:11.062Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:37:11.026Z",
+          "2024-06-13T20:37:11.615Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:37:12.201Z",
+          "2024-06-13T20:37:13.733Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "list_relay_agents",
+          "2024-06-13T20:36:05.883Z",
+          "2024-06-13T20:36:06.680Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:36:05.990Z",
+          "2024-06-13T20:36:07.385Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T20:36:20.972Z",
+          "2024-06-13T20:36:24.785Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 23,
+      "slot": 3,
+      "askValue": 75497471,
+      "value": 150994942,
+      "finalValue": 150994942,
+      "committedValue": 150994942,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a111",
+      "resultId": "b112",
+      "sentResult": "b112",
+      "eventMessage": "b112",
+      "original": "m113",
+      "inboxOriginal": "m113",
+      "turn": "t114",
+      "savedTurn": "t114",
+      "event": "e115",
+      "turnEvent": "e115",
+      "savedEvent": "e115",
+      "created": "2024-06-13T20:37:31.577Z",
+      "attempt": "2024-06-13T20:37:39.066Z",
+      "ask": "2024-06-13T20:37:43.000Z",
+      "readBack": "2024-06-13T20:37:53.493Z",
+      "mailAttempt": "2024-06-13T20:37:55.001Z",
+      "sent": "2024-06-13T20:37:57.000Z",
+      "inbox": "2024-06-13T20:37:57.000Z",
+      "result": "2024-06-13T20:38:29.000Z",
+      "started": "2024-06-13T20:39:18.000Z",
+      "ack": "2024-06-13T20:39:55.000Z",
+      "observed": "2024-06-13T20:40:06.479Z",
+      "committed": "2024-06-13T20:40:10.354Z",
+      "stored": "2024-06-13T20:40:10.455Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 116,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T20:39:11.788Z",
+        "2024-06-13T20:39:25.402Z",
+        "2024-06-13T20:39:38.907Z",
+        "2024-06-13T20:39:52.299Z",
+        "2024-06-13T20:40:05.689Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T20:39:47.508Z",
+          "2024-06-13T20:39:47.834Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:39:48.363Z",
+          "2024-06-13T20:39:50.383Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:39:50.873Z",
+          "2024-06-13T20:39:51.584Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T20:39:50.941Z",
+          "2024-06-13T20:39:51.058Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "list_relay_agents",
+          "2024-06-13T20:38:11.308Z",
+          "2024-06-13T20:38:11.971Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:38:11.425Z",
+          "2024-06-13T20:38:13.471Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T20:38:26.231Z",
+          "2024-06-13T20:38:29.716Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 24,
+      "slot": 4,
+      "askValue": 150994943,
+      "value": 301989886,
+      "finalValue": 301989886,
+      "committedValue": 301989886,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a116",
+      "resultId": "b117",
+      "sentResult": "b117",
+      "eventMessage": "b117",
+      "original": "m118",
+      "inboxOriginal": "m118",
+      "turn": "t119",
+      "savedTurn": "t119",
+      "event": "e120",
+      "turnEvent": "e120",
+      "savedEvent": "e120",
+      "created": "2024-06-13T20:40:10.455Z",
+      "attempt": "2024-06-13T20:40:17.606Z",
+      "ask": "2024-06-13T20:40:20.000Z",
+      "readBack": "2024-06-13T20:40:24.450Z",
+      "mailAttempt": "2024-06-13T20:40:26.088Z",
+      "sent": "2024-06-13T20:40:26.000Z",
+      "inbox": "2024-06-13T20:40:26.000Z",
+      "result": "2024-06-13T20:40:54.000Z",
+      "started": "2024-06-13T20:41:19.000Z",
+      "ack": "2024-06-13T20:41:55.000Z",
+      "observed": "2024-06-13T20:42:03.085Z",
+      "committed": "2024-06-13T20:42:06.864Z",
+      "stored": "2024-06-13T20:42:06.964Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 121,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T20:41:35.380Z",
+        "2024-06-13T20:41:48.847Z",
+        "2024-06-13T20:42:02.264Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T20:41:49.123Z",
+          "2024-06-13T20:41:49.437Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:41:50.024Z",
+          "2024-06-13T20:41:51.881Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:41:52.552Z",
+          "2024-06-13T20:41:53.178Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T20:41:52.569Z",
+          "2024-06-13T20:41:52.723Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:40:38.475Z",
+          "2024-06-13T20:40:40.299Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:40:38.616Z",
+          "2024-06-13T20:40:39.222Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T20:40:51.617Z",
+          "2024-06-13T20:40:55.159Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 25,
+      "slot": 5,
+      "askValue": 301989887,
+      "value": 603979774,
+      "finalValue": 603979774,
+      "committedValue": 603979774,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a121",
+      "resultId": "b122",
+      "sentResult": "b122",
+      "eventMessage": "b122",
+      "original": "m123",
+      "inboxOriginal": "m123",
+      "turn": "t124",
+      "savedTurn": "t124",
+      "event": "e125",
+      "turnEvent": "e125",
+      "savedEvent": "e125",
+      "created": "2024-06-13T20:42:06.964Z",
+      "attempt": "2024-06-13T20:42:15.835Z",
+      "ask": "2024-06-13T20:42:18.000Z",
+      "readBack": "2024-06-13T20:42:22.426Z",
+      "mailAttempt": "2024-06-13T20:42:24.116Z",
+      "sent": "2024-06-13T20:42:24.000Z",
+      "inbox": "2024-06-13T20:42:24.000Z",
+      "result": "2024-06-13T20:43:21.000Z",
+      "started": "2024-06-13T20:43:49.000Z",
+      "ack": "2024-06-13T20:44:29.000Z",
+      "observed": "2024-06-13T20:44:49.794Z",
+      "committed": "2024-06-13T20:44:54.801Z",
+      "stored": "2024-06-13T20:44:54.899Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 126,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T20:43:33.446Z",
+        "2024-06-13T20:43:46.875Z",
+        "2024-06-13T20:44:00.254Z",
+        "2024-06-13T20:44:13.741Z",
+        "2024-06-13T20:44:27.302Z",
+        "2024-06-13T20:44:49.020Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T20:44:20.573Z",
+          "2024-06-13T20:44:20.746Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T20:44:21.713Z",
+          "2024-06-13T20:44:21.947Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:44:22.601Z",
+          "2024-06-13T20:44:24.989Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:44:25.457Z",
+          "2024-06-13T20:44:26.350Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "list_relay_agents",
+          "2024-06-13T20:42:51.391Z",
+          "2024-06-13T20:42:51.893Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:42:51.510Z",
+          "2024-06-13T20:42:53.531Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T20:43:18.990Z",
+          "2024-06-13T20:43:22.320Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 26,
+      "slot": 6,
+      "askValue": 603979775,
+      "value": 1207959550,
+      "finalValue": 1207959550,
+      "committedValue": 1207959550,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a126",
+      "resultId": "b127",
+      "sentResult": "b127",
+      "eventMessage": "b127",
+      "original": "m128",
+      "inboxOriginal": "m128",
+      "turn": "t129",
+      "savedTurn": "t129",
+      "event": "e130",
+      "turnEvent": "e130",
+      "savedEvent": "e130",
+      "created": "2024-06-13T20:44:54.899Z",
+      "attempt": "2024-06-13T20:45:03.318Z",
+      "ask": "2024-06-13T20:45:09.000Z",
+      "readBack": "2024-06-13T20:45:18.811Z",
+      "mailAttempt": "2024-06-13T20:45:20.337Z",
+      "sent": "2024-06-13T20:45:22.000Z",
+      "inbox": "2024-06-13T20:45:22.000Z",
+      "result": "2024-06-13T20:46:11.000Z",
+      "started": "2024-06-13T20:47:14.000Z",
+      "ack": "2024-06-13T20:47:52.000Z",
+      "observed": "2024-06-13T20:48:09.443Z",
+      "committed": "2024-06-13T20:48:14.862Z",
+      "stored": "2024-06-13T20:48:14.964Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 131,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T20:46:31.957Z",
+        "2024-06-13T20:46:45.526Z",
+        "2024-06-13T20:46:58.942Z",
+        "2024-06-13T20:47:12.399Z",
+        "2024-06-13T20:47:25.802Z",
+        "2024-06-13T20:47:47.284Z",
+        "2024-06-13T20:48:08.695Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T20:47:44.649Z",
+          "2024-06-13T20:47:44.906Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:47:45.378Z",
+          "2024-06-13T20:47:45.972Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T20:47:47.289Z",
+          "2024-06-13T20:47:47.462Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:47:48.550Z",
+          "2024-06-13T20:47:49.936Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:45:43.209Z",
+          "2024-06-13T20:45:44.838Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:45:43.338Z",
+          "2024-06-13T20:45:43.960Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T20:46:09.083Z",
+          "2024-06-13T20:46:12.180Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 27,
+      "slot": 7,
+      "askValue": 1207959551,
+      "value": 2415919102,
+      "finalValue": 2415919102,
+      "committedValue": 2415919102,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a131",
+      "resultId": "b132",
+      "sentResult": "b132",
+      "eventMessage": "b132",
+      "original": "m133",
+      "inboxOriginal": "m133",
+      "turn": "t134",
+      "savedTurn": "t134",
+      "event": "e135",
+      "turnEvent": "e135",
+      "savedEvent": "e135",
+      "created": "2024-06-13T20:48:14.964Z",
+      "attempt": "2024-06-13T20:48:24.251Z",
+      "ask": "2024-06-13T20:48:27.000Z",
+      "readBack": "2024-06-13T20:48:30.978Z",
+      "mailAttempt": "2024-06-13T20:48:32.538Z",
+      "sent": "2024-06-13T20:48:32.000Z",
+      "inbox": "2024-06-13T20:48:32.000Z",
+      "result": "2024-06-13T20:49:19.000Z",
+      "started": "2024-06-13T20:49:42.000Z",
+      "ack": "2024-06-13T20:50:18.000Z",
+      "observed": "2024-06-13T20:50:22.888Z",
+      "committed": "2024-06-13T20:50:27.987Z",
+      "stored": "2024-06-13T20:50:28.085Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 136,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T20:49:41.688Z",
+        "2024-06-13T20:49:55.169Z",
+        "2024-06-13T20:50:08.570Z",
+        "2024-06-13T20:50:21.951Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T20:50:10.692Z",
+          "2024-06-13T20:50:10.967Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:50:11.571Z",
+          "2024-06-13T20:50:13.675Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:50:14.214Z",
+          "2024-06-13T20:50:15.036Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T20:50:14.258Z",
+          "2024-06-13T20:50:14.455Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "list_relay_agents",
+          "2024-06-13T20:48:58.849Z",
+          "2024-06-13T20:48:59.328Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:48:58.869Z",
+          "2024-06-13T20:49:00.693Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T20:49:16.680Z",
+          "2024-06-13T20:49:20.099Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 28,
+      "slot": 8,
+      "askValue": 2415919103,
+      "value": 4831838206,
+      "finalValue": 4831838206,
+      "committedValue": 4831838206,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a136",
+      "resultId": "b137",
+      "sentResult": "b137",
+      "eventMessage": "b137",
+      "original": "m138",
+      "inboxOriginal": "m138",
+      "turn": "t139",
+      "savedTurn": "t139",
+      "event": "e140",
+      "turnEvent": "e140",
+      "savedEvent": "e140",
+      "created": "2024-06-13T20:50:28.086Z",
+      "attempt": "2024-06-13T20:50:34.943Z",
+      "ask": "2024-06-13T20:50:37.000Z",
+      "readBack": "2024-06-13T20:50:41.744Z",
+      "mailAttempt": "2024-06-13T20:50:43.228Z",
+      "sent": "2024-06-13T20:50:43.000Z",
+      "inbox": "2024-06-13T20:50:43.000Z",
+      "result": "2024-06-13T20:51:21.000Z",
+      "started": "2024-06-13T20:51:45.000Z",
+      "ack": "2024-06-13T20:52:20.000Z",
+      "observed": "2024-06-13T20:52:33.361Z",
+      "committed": "2024-06-13T20:52:37.355Z",
+      "stored": "2024-06-13T20:52:37.467Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 141,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T20:51:52.341Z",
+        "2024-06-13T20:52:05.805Z",
+        "2024-06-13T20:52:19.154Z",
+        "2024-06-13T20:52:32.562Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T20:52:13.958Z",
+          "2024-06-13T20:52:14.107Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:52:14.800Z",
+          "2024-06-13T20:52:16.365Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T20:52:16.848Z",
+          "2024-06-13T20:52:17.008Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:52:16.863Z",
+          "2024-06-13T20:52:17.439Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:51:01.787Z",
+          "2024-06-13T20:51:03.440Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:51:01.794Z",
+          "2024-06-13T20:51:02.361Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T20:51:18.783Z",
+          "2024-06-13T20:51:21.770Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 29,
+      "slot": 9,
+      "askValue": 4831838207,
+      "value": 9663676414,
+      "finalValue": 9663676414,
+      "committedValue": 9663676414,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a141",
+      "resultId": "b142",
+      "sentResult": "b142",
+      "eventMessage": "b142",
+      "original": "m143",
+      "inboxOriginal": "m143",
+      "turn": "t144",
+      "savedTurn": "t144",
+      "event": "e145",
+      "turnEvent": "e145",
+      "savedEvent": "e145",
+      "created": "2024-06-13T20:52:37.468Z",
+      "attempt": "2024-06-13T20:52:45.092Z",
+      "ask": "2024-06-13T20:52:52.000Z",
+      "readBack": "2024-06-13T20:53:01.304Z",
+      "mailAttempt": "2024-06-13T20:53:02.996Z",
+      "sent": "2024-06-13T20:53:03.000Z",
+      "inbox": "2024-06-13T20:53:03.000Z",
+      "result": "2024-06-13T20:54:01.000Z",
+      "started": "2024-06-13T20:54:35.000Z",
+      "ack": "2024-06-13T20:55:16.000Z",
+      "observed": "2024-06-13T20:55:28.190Z",
+      "committed": "2024-06-13T20:55:32.270Z",
+      "stored": "2024-06-13T20:55:32.379Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 146,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T20:54:12.268Z",
+        "2024-06-13T20:54:25.774Z",
+        "2024-06-13T20:54:39.350Z",
+        "2024-06-13T20:54:52.738Z",
+        "2024-06-13T20:55:06.076Z",
+        "2024-06-13T20:55:27.434Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T20:55:07.857Z",
+          "2024-06-13T20:55:08.255Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:55:08.978Z",
+          "2024-06-13T20:55:09.560Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:55:10.228Z",
+          "2024-06-13T20:55:11.714Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T20:55:12.295Z",
+          "2024-06-13T20:55:12.437Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "list_relay_agents",
+          "2024-06-13T20:53:37.375Z",
+          "2024-06-13T20:53:37.899Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:53:37.548Z",
+          "2024-06-13T20:53:39.022Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T20:53:58.823Z",
+          "2024-06-13T20:54:02.032Z",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "n": 30,
+      "slot": 10,
+      "askValue": 9663676415,
+      "value": 19327352830,
+      "finalValue": 19327352830,
+      "committedValue": 19327352830,
+      "trigger": "relay.message",
+      "bound": true,
+      "trusted": true,
+      "cloudReadOnly": true,
+      "mailVerified": true,
+      "engineer": false,
+      "path": "normal",
+      "askId": "a146",
+      "resultId": "b147",
+      "sentResult": "b147",
+      "eventMessage": "b147",
+      "original": "m148",
+      "inboxOriginal": "m148",
+      "turn": "t149",
+      "savedTurn": "t149",
+      "event": "e150",
+      "turnEvent": "e150",
+      "savedEvent": "e150",
+      "created": "2024-06-13T20:55:32.379Z",
+      "attempt": "2024-06-13T20:55:39.405Z",
+      "ask": "2024-06-13T20:55:42.000Z",
+      "readBack": "2024-06-13T20:55:45.874Z",
+      "mailAttempt": "2024-06-13T20:55:47.348Z",
+      "sent": "2024-06-13T20:55:47.000Z",
+      "inbox": "2024-06-13T20:55:47.000Z",
+      "result": "2024-06-13T20:56:29.000Z",
+      "started": "2024-06-13T20:56:47.000Z",
+      "ack": "2024-06-13T20:57:24.000Z",
+      "observed": "2024-06-13T20:57:38.760Z",
+      "committed": "2024-06-13T20:57:42.995Z",
+      "stored": "2024-06-13T20:57:43.096Z",
+      "lookup": null,
+      "reissued": false,
+      "revision": 151,
+      "delivery": "queued_unconfirmed",
+      "retries": [],
+      "polls": [
+        "2024-06-13T20:56:57.823Z",
+        "2024-06-13T20:57:11.204Z",
+        "2024-06-13T20:57:24.602Z",
+        "2024-06-13T20:57:38.036Z"
+      ],
+      "compactions": 0,
+      "worker": [
+        [
+          "use_relay_identity",
+          "2024-06-13T20:57:16.886Z",
+          "2024-06-13T20:57:17.025Z",
+          "ok"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T20:57:17.594Z",
+          "2024-06-13T20:57:18.180Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:57:18.726Z",
+          "2024-06-13T20:57:20.322Z",
+          "ok"
+        ],
+        [
+          "get_event",
+          "2024-06-13T20:57:20.808Z",
+          "2024-06-13T20:57:20.967Z",
+          "ok"
+        ]
+      ],
+      "gemini": [
+        [
+          "list_relay_agents",
+          "2024-06-13T20:56:06.514Z",
+          "2024-06-13T20:56:07.089Z",
+          "ok"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T20:56:06.649Z",
+          "2024-06-13T20:56:08.081Z",
+          "ok"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T20:56:26.737Z",
+          "2024-06-13T20:56:30.535Z",
+          "ok"
+        ]
+      ]
+    }
+  ],
+  "crossCheck": {
+    "messages": 60,
+    "unique": 60,
+    "gmail": [
+      30,
+      30
+    ],
+    "workerTurns": 30,
+    "pageReads": 3,
+    "identity": true,
+    "reviewedAt": "2024-06-13T20:58:22.262Z"
+  },
+  "initialAttempt": {
+    "created": "2024-06-13T19:41:07.776Z",
+    "submit": "2024-06-13T19:41:15.906Z",
+    "failure": "2024-06-13T19:41:21.420Z",
+    "status": 503,
+    "operation": "send_direct_message",
+    "code": "unlisted_code",
+    "retryAfterSeconds": 2,
+    "engineerRestart": "2024-06-13T19:43:36.214Z",
+    "sameKeyByHost": true,
+    "providerKeyRedacted": true
+  },
+  "connectorCounts": {
+    "beforeRestart": {
+      "list_relay_agents": 2,
+      "read_relay_conversation": 2,
+      "scope": 2,
+      "sql_start": 1,
+      "mail_search_email_ids": 1,
+      "sql_reserve": 1,
+      "sql_state": 1,
+      "send_relay_message": 1
+    },
+    "afterRestart": {
+      "sql_checkpoint": 1,
+      "scope": 31,
+      "list_relay_agents": 31,
+      "read_relay_conversation": 121,
+      "sql_state": 207,
+      "mail_search_email_ids": 90,
+      "sql_retryAsk": 1,
+      "send_relay_message": 30,
+      "sql_verify": 60,
+      "sql_reserve": 59,
+      "mail_send_email": 30,
+      "mail_read_email": 60,
+      "thread": 146,
+      "get_event": 30,
+      "sql_event": 30
+    },
+    "scopeCallsPerCheck": 2,
+    "worker": 120,
+    "gemini": 90
+  },
+  "pilot": {
+    "partOfBatch": false,
+    "ask": "2024-06-13T19:30:28Z",
+    "inbox": "2024-06-13T19:30:34Z",
+    "result": "2024-06-13T19:31:20Z",
+    "observedPriorDelivery": "2024-06-13T17:50:41.128Z",
+    "afterDiagnostic": "2024-06-13T19:33:23.914Z",
+    "thread": "2024-06-13T19:33:29Z",
+    "ack": "2024-06-13T19:34:07Z",
+    "stored": "2024-06-13T19:35:30.345Z",
+    "assisted": true
+  }
+}

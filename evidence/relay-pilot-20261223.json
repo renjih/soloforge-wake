@@ -1,0 +1,571 @@
+{
+  "version": 1,
+  "clock": "UTC",
+  "mode": "SFW2 separate one-round seeds. One recurring Gemini monitor and one Work task. No timed rescue. Server subscription ID changed.",
+  "notes": "Whole-second DM, mail and turn records. MCP first tool times are not wake times. Provider timestamps do not prove callback delivery. Original IDs, prompts and account details withheld. Public replay uses abbreviated envelopes. Operator seeded each run separately.",
+  "rows": [
+    {
+      "ask": "2024-06-13T11:59:58.000Z",
+      "sent": "2024-06-13T12:00:24.000Z",
+      "inbox": "2024-06-13T12:00:24.000Z",
+      "result": "2024-06-13T12:01:16.000Z",
+      "started": "2024-06-13T12:02:04.000Z",
+      "accepted": "2024-06-13T12:02:47.000Z",
+      "resultToAck": 91,
+      "elapsed": 169,
+      "receipt": "queued_unconfirmed",
+      "recipientField": false,
+      "eventMatch": true,
+      "tools": 3,
+      "geminiTools": 3,
+      "firstRelayCall": "2024-06-13T12:00:57.072Z",
+      "geminiSendCall": "2024-06-13T12:01:13.056Z",
+      "eventTimestamp": "2024-06-13T12:01:16.000Z",
+      "sourceTimestamped": true,
+      "getEventCall": "2024-06-13T12:02:35.436Z"
+    },
+    {
+      "ask": "2024-06-13T12:03:25.000Z",
+      "sent": "2024-06-13T12:03:40.000Z",
+      "inbox": "2024-06-13T12:03:40.000Z",
+      "result": "2024-06-13T12:16:31.000Z",
+      "started": "2024-06-13T12:18:11.000Z",
+      "accepted": "2024-06-13T12:18:48.000Z",
+      "resultToAck": 137,
+      "elapsed": 923,
+      "receipt": "queued_unconfirmed",
+      "recipientField": true,
+      "eventMatch": true,
+      "tools": 4,
+      "geminiTools": 3,
+      "firstRelayCall": "2024-06-13T12:16:00.818Z",
+      "geminiSendCall": "2024-06-13T12:16:24.427Z",
+      "eventTimestamp": "2024-06-13T12:16:31.000Z",
+      "sourceTimestamped": true,
+      "getEventCall": "2024-06-13T12:18:38.039Z"
+    },
+    {
+      "ask": "2024-06-13T12:19:52.000Z",
+      "sent": "2024-06-13T12:20:08.000Z",
+      "inbox": "2024-06-13T12:20:08.000Z",
+      "result": "2024-06-13T12:31:38.000Z",
+      "started": null,
+      "accepted": null,
+      "resultToAck": null,
+      "elapsed": null,
+      "receipt": "queued_unconfirmed",
+      "recipientField": false,
+      "eventMatch": null,
+      "tools": null,
+      "geminiTools": 3,
+      "firstRelayCall": "2024-06-13T12:31:15.804Z",
+      "geminiSendCall": "2024-06-13T12:31:35.964Z",
+      "eventTimestamp": null,
+      "getEventCall": null,
+      "sourceTimestamped": null,
+      "scope": "Other traffic on the same pair. The three tools in the matching batch are used. First call attribution by adjacent batch only."
+    }
+  ],
+  "observation": {
+    "project": "TEST",
+    "agents": {
+      "chatgpt": "a",
+      "gemini": "b"
+    },
+    "now": "2024-06-13T12:36:42Z",
+    "until": "2024-06-13T13:39:00Z",
+    "messages": [
+      {
+        "text": "SFW2 TEST AAAAAAAAAAAAAAAAAAA1 1 ASK\n17",
+        "mine": true,
+        "sender": "a",
+        "created_at": "2024-06-13T11:59:58.000Z",
+        "message_id": "m00"
+      },
+      {
+        "text": "SFW2 TEST AAAAAAAAAAAAAAAAAAA1 1 RESULT\n34",
+        "mine": false,
+        "sender": "b",
+        "created_at": "2024-06-13T12:01:16.000Z",
+        "message_id": "m01"
+      },
+      {
+        "text": "SFW2 TEST AAAAAAAAAAAAAAAAAAA2 1 ASK\n17",
+        "mine": true,
+        "sender": "a",
+        "created_at": "2024-06-13T12:03:25.000Z",
+        "message_id": "m10"
+      },
+      {
+        "text": "SFW2 TEST AAAAAAAAAAAAAAAAAAA2 1 RESULT\n34",
+        "mine": false,
+        "sender": "b",
+        "created_at": "2024-06-13T12:16:31.000Z",
+        "message_id": "m11"
+      },
+      {
+        "text": "SFW2 TEST AAAAAAAAAAAAAAAAAAA3 1 ASK\n17",
+        "mine": true,
+        "sender": "a",
+        "created_at": "2024-06-13T12:19:52.000Z",
+        "message_id": "m20"
+      },
+      {
+        "text": "SFW2 TEST AAAAAAAAAAAAAAAAAAA3 1 RESULT\n34",
+        "mine": false,
+        "sender": "b",
+        "created_at": "2024-06-13T12:31:38.000Z",
+        "message_id": "m21"
+      }
+    ],
+    "inbox": [
+      {
+        "run": "AAAAAAAAAAAAAAAAAAA1",
+        "exact": true,
+        "at": "2024-06-13T12:00:24.000Z"
+      },
+      {
+        "run": "AAAAAAAAAAAAAAAAAAA2",
+        "exact": true,
+        "at": "2024-06-13T12:03:40.000Z"
+      },
+      {
+        "run": "AAAAAAAAAAAAAAAAAAA3",
+        "exact": true,
+        "at": "2024-06-13T12:20:08.000Z"
+      }
+    ],
+    "accepted": [
+      {
+        "run": "AAAAAAAAAAAAAAAAAAA1",
+        "at": "2024-06-13T12:02:47.000Z",
+        "verified": true,
+        "eventId": "evt0",
+        "messageId": "m01"
+      },
+      {
+        "run": "AAAAAAAAAAAAAAAAAAA2",
+        "at": "2024-06-13T12:18:48.000Z",
+        "verified": true,
+        "eventId": "evt1",
+        "messageId": "m11"
+      }
+    ],
+    "complete": true
+  },
+  "bindingAssessment": {
+    "scope": "Redacted prompt matches only. Historical active ID at 16:04 vs post-replacement sample. No per-job mapping exposed.",
+    "check": {
+      "decision": "HOLD",
+      "flags": [
+        "SUBSCRIPTION_CHANGED",
+        "POSSIBLE_SHARED_PEER"
+      ],
+      "otherCandidates": 1,
+      "taskMatched": true,
+      "providerBindingVerified": false,
+      "automaticRetry": false
+    },
+    "otherLastRun": [
+      "2024-06-13T12:32:20.578013+00:00"
+    ],
+    "observed": "2024-06-13 12:36:45 UTC"
+  },
+  "replay": {
+    "project": "TEST",
+    "agents": {
+      "chatgpt": "a",
+      "gemini": "b"
+    },
+    "now": "2024-06-13T12:25:51Z",
+    "until": "2024-06-13T13:39:00Z",
+    "messages": [
+      {
+        "text": "SFW2 TEST AAAAAAAAAAAAAAAAAAA1 1 ASK\n17",
+        "mine": true,
+        "sender": "a",
+        "created_at": "2024-06-13T11:59:58.000Z",
+        "message_id": "m00"
+      },
+      {
+        "text": "SFW2 TEST AAAAAAAAAAAAAAAAAAA1 1 RESULT\n34",
+        "mine": false,
+        "sender": "b",
+        "created_at": "2024-06-13T12:01:16.000Z",
+        "message_id": "m01"
+      },
+      {
+        "text": "SFW2 TEST AAAAAAAAAAAAAAAAAAA2 1 ASK\n17",
+        "mine": true,
+        "sender": "a",
+        "created_at": "2024-06-13T12:03:25.000Z",
+        "message_id": "m10"
+      },
+      {
+        "text": "SFW2 TEST AAAAAAAAAAAAAAAAAAA2 1 RESULT\n34",
+        "mine": false,
+        "sender": "b",
+        "created_at": "2024-06-13T12:16:31.000Z",
+        "message_id": "m11"
+      }
+    ],
+    "inbox": [
+      {
+        "run": "AAAAAAAAAAAAAAAAAAA1",
+        "exact": true,
+        "at": "2024-06-13T12:00:24.000Z"
+      },
+      {
+        "run": "AAAAAAAAAAAAAAAAAAA2",
+        "exact": true,
+        "at": "2024-06-13T12:03:40.000Z"
+      }
+    ],
+    "complete": true,
+    "conversationId": "dm",
+    "peerId": "100",
+    "automationId": "job",
+    "threadId": "thread",
+    "boundThreadId": "thread",
+    "turns": [
+      {
+        "id": "turn0",
+        "startedAt": 1718280124,
+        "completedAt": 1718280167,
+        "status": "completed",
+        "items": [
+          {
+            "type": "userMessage",
+            "content": [
+              {
+                "text": "<codex_automation_message><automation_id>job</automation_id> TEST Webhook family: mcp_server/event"
+              }
+            ]
+          },
+          {
+            "type": "mcpToolCall",
+            "tool": "agent_relay_in_chatgpt.get_event",
+            "arguments": {
+              "eventId": "event0"
+            },
+            "status": "completed"
+          },
+          {
+            "type": "mcpToolCall",
+            "tool": "agent_relay_in_chatgpt.read_relay_conversation",
+            "arguments": {
+              "agent": "b",
+              "limit": 30
+            },
+            "status": "completed"
+          },
+          {
+            "type": "mcpToolCall",
+            "tool": "agent_relay_in_chatgpt.list_relay_agents",
+            "arguments": {
+              "include_stale": true,
+              "status": "all"
+            },
+            "status": "completed"
+          },
+          {
+            "type": "agentMessage",
+            "phase": "final_answer",
+            "text": "SFW2 TEST AAAAAAAAAAAAAAAAAAA1 ACCEPT 1 34"
+          }
+        ]
+      },
+      {
+        "id": "turn1",
+        "startedAt": 1718281091,
+        "completedAt": 1718281128,
+        "status": "completed",
+        "items": [
+          {
+            "type": "userMessage",
+            "content": [
+              {
+                "text": "<codex_automation_message><automation_id>job</automation_id> TEST Webhook family: mcp_server/event"
+              }
+            ]
+          },
+          {
+            "type": "mcpToolCall",
+            "tool": "agent_relay_in_chatgpt.get_event",
+            "arguments": {
+              "eventId": "event1"
+            },
+            "status": "completed"
+          },
+          {
+            "type": "mcpToolCall",
+            "tool": "agent_relay_in_chatgpt.read_relay_conversation",
+            "arguments": {
+              "agent": "b",
+              "limit": 30
+            },
+            "status": "completed"
+          },
+          {
+            "type": "mcpToolCall",
+            "tool": "agent_relay_in_chatgpt.list_relay_agents",
+            "arguments": {
+              "include_stale": true,
+              "status": "all"
+            },
+            "status": "completed"
+          },
+          {
+            "type": "mcpToolCall",
+            "tool": "agent_relay_in_chatgpt.read_relay_conversation",
+            "arguments": {
+              "agent": "b",
+              "before": "cursor3",
+              "conversation_id": "dm",
+              "limit": 30
+            },
+            "status": "completed"
+          },
+          {
+            "type": "agentMessage",
+            "phase": "final_answer",
+            "text": "SFW2 TEST AAAAAAAAAAAAAAAAAAA2 ACCEPT 1 34"
+          }
+        ]
+      }
+    ],
+    "events": [
+      {
+        "eventId": "event0",
+        "name": "relay.message",
+        "trustedSender": true,
+        "data": {
+          "from": "b",
+          "agent": "a",
+          "messageId": "m01",
+          "conversationId": "dm"
+        },
+        "detail": {
+          "text": "SFW2 TEST AAAAAAAAAAAAAAAAAAA1 1 RESULT\n34",
+          "senderAgentId": "100"
+        }
+      },
+      {
+        "eventId": "event1",
+        "name": "relay.message",
+        "trustedSender": true,
+        "data": {
+          "from": "b",
+          "agent": "a",
+          "messageId": "m11",
+          "conversationId": "dm"
+        },
+        "detail": {
+          "text": "SFW2 TEST AAAAAAAAAAAAAAAAAAA2 1 RESULT\n34",
+          "senderAgentId": "100"
+        }
+      }
+    ]
+  },
+  "subscription": {
+    "samples": [
+      "2024-06-13 12:30:01 UTC",
+      "2024-06-13 12:36:35 UTC"
+    ],
+    "redacted": {
+      "agents": {
+        "chatgpt": "a",
+        "gemini": "b"
+      },
+      "baseline": {
+        "connector": {
+          "subscribed": false,
+          "active_subscriptions": 0,
+          "filtered_subscriptions": 1
+        },
+        "settings": {
+          "delivery_paused": false,
+          "allowed_senders": [
+            "b"
+          ]
+        },
+        "subscriptions": [
+          {
+            "id": "current",
+            "active": true,
+            "status": "active",
+            "agent": "a",
+            "event": "relay.message",
+            "arguments": {
+              "from": "b"
+            },
+            "last_delivery_at": "2024-06-13T12:27:30.679Z",
+            "last_error": null,
+            "pending_deliveries": 0
+          },
+          {
+            "id": "old",
+            "active": false,
+            "status": "superseded",
+            "agent": "a",
+            "event": "relay.message",
+            "arguments": {
+              "from": "b"
+            },
+            "last_delivery_at": "2024-06-13T12:17:25.752Z",
+            "last_error": "reported",
+            "pending_deliveries": 0
+          }
+        ]
+      },
+      "current": {
+        "connector": {
+          "subscribed": false,
+          "active_subscriptions": 0,
+          "filtered_subscriptions": 1
+        },
+        "settings": {
+          "delivery_paused": false,
+          "allowed_senders": [
+            "b"
+          ]
+        },
+        "subscriptions": [
+          {
+            "id": "current",
+            "active": true,
+            "status": "active",
+            "agent": "a",
+            "event": "relay.message",
+            "arguments": {
+              "from": "b"
+            },
+            "last_delivery_at": "2024-06-13T12:32:09.955Z",
+            "last_error": null,
+            "pending_deliveries": 0
+          },
+          {
+            "id": "old",
+            "active": false,
+            "status": "superseded",
+            "agent": "a",
+            "event": "relay.message",
+            "arguments": {
+              "from": "b"
+            },
+            "last_delivery_at": "2024-06-13T12:17:25.752Z",
+            "last_error": "reported",
+            "pending_deliveries": 0
+          }
+        ]
+      },
+      "jobBefore": {
+        "id": "job",
+        "thread_id": "thread",
+        "is_enabled": true,
+        "timing_mode": "condition_watch",
+        "last_run_time": "2024-06-13T12:18:12.189973+00:00"
+      },
+      "jobAfter": {
+        "id": "job",
+        "thread_id": "thread",
+        "is_enabled": true,
+        "timing_mode": "condition_watch",
+        "last_run_time": "2024-06-13T12:18:12.189973+00:00"
+      },
+      "resultAt": "2024-06-13T12:31:38.000Z"
+    },
+    "diagnosis": {
+      "pending": 0,
+      "reportedError": false,
+      "resultToSubscriptionUpdateSeconds": 31.955,
+      "resultToTaskRunSeconds": null,
+      "subscriptionToTaskSeconds": null,
+      "eventAttribution": null,
+      "acceptedAt": null,
+      "unattended": null
+    }
+  },
+  "concurrentDispatch": {
+    "starts": "2024-06-13 12:06:10 UTC",
+    "observed": "2024-06-13 12:06:36 UTC",
+    "requests": 2,
+    "returned": 2,
+    "distinct": 1,
+    "dmCount": 1,
+    "exact": true,
+    "match": true,
+    "delivery": [
+      "queued_offline",
+      "queued_offline"
+    ],
+    "emailSent": false
+  },
+  "sameKeyReplay": {
+    "sameMessage": true,
+    "exact": true,
+    "dmCount": 1,
+    "mailCounts": [
+      0,
+      0
+    ],
+    "replayedAt": "2024-06-13 12:07:56 UTC",
+    "observedAt": "2024-06-13 12:08:08 UTC"
+  },
+  "pageProbe": {
+    "size": 3,
+    "pages": 2,
+    "samePair": true,
+    "unique": 6,
+    "ordered": true
+  },
+  "mailComparison": [
+    {
+      "variant": "unchanged",
+      "arrived": "2024-06-13T12:17:08.000Z",
+      "initial": [
+        "UNREAD",
+        "INBOX"
+      ],
+      "seen": true,
+      "minuteUTC": "12:17"
+    },
+    {
+      "variant": "archive after arrival",
+      "arrived": "2024-06-13T12:17:15.000Z",
+      "initial": [
+        "UNREAD",
+        "INBOX"
+      ],
+      "changed": "2024-06-13 12:17:18 UTC",
+      "after": [
+        "UNREAD"
+      ],
+      "confirmed": "2024-06-13 12:17:18 UTC",
+      "restored": true,
+      "seen": false,
+      "observedThroughUTC": "12:33",
+      "note": "Still waiting before INBOX restoration",
+      "verifiedRestoration": "2024-06-13 12:33:38 UTC",
+      "seenAfterRestore": true,
+      "lateMinuteUTC": "12:34"
+    },
+    {
+      "variant": "read after arrival",
+      "arrived": "2024-06-13T12:17:19.000Z",
+      "initial": [
+        "UNREAD",
+        "INBOX"
+      ],
+      "changed": "2024-06-13 12:17:22 UTC",
+      "after": [
+        "INBOX"
+      ],
+      "confirmed": "2024-06-13 12:17:22 UTC",
+      "restored": true,
+      "seen": true,
+      "minuteUTC": "12:27",
+      "verifiedRestoration": "2024-06-13 12:33:40 UTC"
+    }
+  ]
+}

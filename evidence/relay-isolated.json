@@ -1,0 +1,1945 @@
+{
+  "run": "DDDDDDDDDDDDDDDDDDDD",
+  "rounds": 10,
+  "named": true,
+  "strictQueue": true,
+  "automationId": "wake",
+  "threadId": "work",
+  "boundThreadId": "work",
+  "agents": {
+    "chatgpt": "receiver",
+    "gemini": "reviewer"
+  },
+  "peerId": "100",
+  "receiverId": "101",
+  "sender": "from@example.invalid",
+  "inbox": "to@example.invalid",
+  "history": {
+    "conversation_id": "duo",
+    "you": "receiver",
+    "earlier": null,
+    "messages": [
+      {
+        "sender": "receiver",
+        "mine": true,
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 1 ASK\n17",
+        "message_id": "message0",
+        "created_at": "2024-06-13T13:19:06.000Z"
+      },
+      {
+        "sender": "reviewer",
+        "mine": false,
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 1 RESULT\n34",
+        "message_id": "message1",
+        "created_at": "2024-06-13T13:20:07.000Z"
+      },
+      {
+        "sender": "receiver",
+        "mine": true,
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 2 ASK\n35",
+        "message_id": "message2",
+        "created_at": "2024-06-13T13:22:13.000Z"
+      },
+      {
+        "sender": "reviewer",
+        "mine": false,
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 2 RESULT\n70",
+        "message_id": "message3",
+        "created_at": "2024-06-13T13:23:18.000Z"
+      },
+      {
+        "sender": "receiver",
+        "mine": true,
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 3 ASK\n71",
+        "message_id": "message4",
+        "created_at": "2024-06-13T13:25:42.000Z"
+      },
+      {
+        "sender": "reviewer",
+        "mine": false,
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 3 RESULT\n142",
+        "message_id": "message5",
+        "created_at": "2024-06-13T13:26:36.000Z"
+      },
+      {
+        "sender": "receiver",
+        "mine": true,
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 4 ASK\n143",
+        "message_id": "message6",
+        "created_at": "2024-06-13T13:28:17.000Z"
+      },
+      {
+        "sender": "reviewer",
+        "mine": false,
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 4 RESULT\n286",
+        "message_id": "message7",
+        "created_at": "2024-06-13T13:29:12.000Z"
+      },
+      {
+        "sender": "receiver",
+        "mine": true,
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 5 ASK\n287",
+        "message_id": "message8",
+        "created_at": "2024-06-13T13:31:16.000Z"
+      },
+      {
+        "sender": "reviewer",
+        "mine": false,
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 5 RESULT\n574",
+        "message_id": "message9",
+        "created_at": "2024-06-13T13:32:17.000Z"
+      },
+      {
+        "sender": "receiver",
+        "mine": true,
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 6 ASK\n575",
+        "message_id": "message10",
+        "created_at": "2024-06-13T13:33:40.000Z"
+      },
+      {
+        "sender": "reviewer",
+        "mine": false,
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 6 RESULT\n1150",
+        "message_id": "message11",
+        "created_at": "2024-06-13T13:34:35.000Z"
+      },
+      {
+        "sender": "receiver",
+        "mine": true,
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 7 ASK\n1151",
+        "message_id": "message12",
+        "created_at": "2024-06-13T13:35:49.000Z"
+      },
+      {
+        "sender": "reviewer",
+        "mine": false,
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 7 RESULT\n2302",
+        "message_id": "message13",
+        "created_at": "2024-06-13T13:36:50.000Z"
+      },
+      {
+        "sender": "receiver",
+        "mine": true,
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 8 ASK\n2303",
+        "message_id": "message14",
+        "created_at": "2024-06-13T13:38:22.000Z"
+      },
+      {
+        "sender": "reviewer",
+        "mine": false,
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 8 RESULT\n4606",
+        "message_id": "message15",
+        "created_at": "2024-06-13T13:39:15.000Z"
+      },
+      {
+        "sender": "receiver",
+        "mine": true,
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 9 ASK\n4607",
+        "message_id": "message16",
+        "created_at": "2024-06-13T13:40:38.000Z"
+      },
+      {
+        "sender": "reviewer",
+        "mine": false,
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 9 RESULT\n9214",
+        "message_id": "message17",
+        "created_at": "2024-06-13T13:41:50.000Z"
+      },
+      {
+        "sender": "receiver",
+        "mine": true,
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 10 ASK\n9215",
+        "message_id": "message18",
+        "created_at": "2024-06-13T13:43:27.000Z"
+      },
+      {
+        "sender": "reviewer",
+        "mine": false,
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 10 RESULT\n18430",
+        "message_id": "message19",
+        "created_at": "2024-06-13T13:44:28.000Z"
+      }
+    ]
+  },
+  "events": [
+    {
+      "eventId": "evt1",
+      "name": "relay.message",
+      "trustedSender": true,
+      "timestamp": "2024-06-13T13:20:07.000Z",
+      "data": {
+        "messageId": "message1",
+        "agent": "receiver",
+        "from": "reviewer",
+        "conversationId": "duo"
+      },
+      "detail": {
+        "senderAgentId": "100",
+        "sender": "reviewer",
+        "conversationId": "duo",
+        "sourceTimestamped": true,
+        "createdAt": "2024-06-13T13:20:07.000Z",
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 1 RESULT\n34"
+      }
+    },
+    {
+      "eventId": "evt2",
+      "name": "relay.message",
+      "trustedSender": true,
+      "timestamp": "2024-06-13T13:23:18.000Z",
+      "data": {
+        "messageId": "message3",
+        "agent": "receiver",
+        "from": "reviewer",
+        "conversationId": "duo"
+      },
+      "detail": {
+        "senderAgentId": "100",
+        "sender": "reviewer",
+        "conversationId": "duo",
+        "sourceTimestamped": true,
+        "createdAt": "2024-06-13T13:23:18.000Z",
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 2 RESULT\n70"
+      }
+    },
+    {
+      "eventId": "evt3",
+      "name": "relay.message",
+      "trustedSender": true,
+      "timestamp": "2024-06-13T13:26:36.000Z",
+      "data": {
+        "messageId": "message5",
+        "agent": "receiver",
+        "from": "reviewer",
+        "conversationId": "duo"
+      },
+      "detail": {
+        "senderAgentId": "100",
+        "sender": "reviewer",
+        "conversationId": "duo",
+        "sourceTimestamped": true,
+        "createdAt": "2024-06-13T13:26:36.000Z",
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 3 RESULT\n142"
+      }
+    },
+    {
+      "eventId": "evt4",
+      "name": "relay.message",
+      "trustedSender": true,
+      "timestamp": "2024-06-13T13:29:12.000Z",
+      "data": {
+        "messageId": "message7",
+        "agent": "receiver",
+        "from": "reviewer",
+        "conversationId": "duo"
+      },
+      "detail": {
+        "senderAgentId": "100",
+        "sender": "reviewer",
+        "conversationId": "duo",
+        "sourceTimestamped": true,
+        "createdAt": "2024-06-13T13:29:12.000Z",
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 4 RESULT\n286"
+      }
+    },
+    {
+      "eventId": "evt5",
+      "name": "relay.message",
+      "trustedSender": true,
+      "timestamp": "2024-06-13T13:32:17.000Z",
+      "data": {
+        "messageId": "message9",
+        "agent": "receiver",
+        "from": "reviewer",
+        "conversationId": "duo"
+      },
+      "detail": {
+        "senderAgentId": "100",
+        "sender": "reviewer",
+        "conversationId": "duo",
+        "sourceTimestamped": true,
+        "createdAt": "2024-06-13T13:32:17.000Z",
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 5 RESULT\n574"
+      }
+    },
+    {
+      "eventId": "evt6",
+      "name": "relay.message",
+      "trustedSender": true,
+      "timestamp": "2024-06-13T13:34:35.000Z",
+      "data": {
+        "messageId": "message11",
+        "agent": "receiver",
+        "from": "reviewer",
+        "conversationId": "duo"
+      },
+      "detail": {
+        "senderAgentId": "100",
+        "sender": "reviewer",
+        "conversationId": "duo",
+        "sourceTimestamped": true,
+        "createdAt": "2024-06-13T13:34:35.000Z",
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 6 RESULT\n1150"
+      }
+    },
+    {
+      "eventId": "evt7",
+      "name": "relay.message",
+      "trustedSender": true,
+      "timestamp": "2024-06-13T13:36:50.000Z",
+      "data": {
+        "messageId": "message13",
+        "agent": "receiver",
+        "from": "reviewer",
+        "conversationId": "duo"
+      },
+      "detail": {
+        "senderAgentId": "100",
+        "sender": "reviewer",
+        "conversationId": "duo",
+        "sourceTimestamped": true,
+        "createdAt": "2024-06-13T13:36:50.000Z",
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 7 RESULT\n2302"
+      }
+    },
+    {
+      "eventId": "evt8",
+      "name": "relay.message",
+      "trustedSender": true,
+      "timestamp": "2024-06-13T13:39:15.000Z",
+      "data": {
+        "messageId": "message15",
+        "agent": "receiver",
+        "from": "reviewer",
+        "conversationId": "duo"
+      },
+      "detail": {
+        "senderAgentId": "100",
+        "sender": "reviewer",
+        "conversationId": "duo",
+        "sourceTimestamped": true,
+        "createdAt": "2024-06-13T13:39:15.000Z",
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 8 RESULT\n4606"
+      }
+    },
+    {
+      "eventId": "evt9",
+      "name": "relay.message",
+      "trustedSender": true,
+      "timestamp": "2024-06-13T13:41:50.000Z",
+      "data": {
+        "messageId": "message17",
+        "agent": "receiver",
+        "from": "reviewer",
+        "conversationId": "duo"
+      },
+      "detail": {
+        "senderAgentId": "100",
+        "sender": "reviewer",
+        "conversationId": "duo",
+        "sourceTimestamped": true,
+        "createdAt": "2024-06-13T13:41:50.000Z",
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 9 RESULT\n9214"
+      }
+    },
+    {
+      "eventId": "evt10",
+      "name": "relay.message",
+      "trustedSender": true,
+      "timestamp": "2024-06-13T13:44:28.000Z",
+      "data": {
+        "messageId": "message19",
+        "agent": "receiver",
+        "from": "reviewer",
+        "conversationId": "duo"
+      },
+      "detail": {
+        "senderAgentId": "100",
+        "sender": "reviewer",
+        "conversationId": "duo",
+        "sourceTimestamped": true,
+        "createdAt": "2024-06-13T13:44:28.000Z",
+        "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 10 RESULT\n18430"
+      }
+    }
+  ],
+  "receipts": [
+    {
+      "from": "receiver",
+      "to": "reviewer",
+      "message_id": "message0",
+      "conversation_id": "duo",
+      "delivery": "queued_unconfirmed",
+      "disposition": "queued",
+      "recipient_agent_id": null,
+      "recipient_reachability": {
+        "reason": "recipient_roster_unverified"
+      },
+      "delivery_receipt": {
+        "status": "queued"
+      }
+    },
+    {
+      "from": "receiver",
+      "to": "reviewer",
+      "message_id": "message2",
+      "conversation_id": "duo",
+      "delivery": "queued_unconfirmed",
+      "disposition": "queued",
+      "recipient_agent_id": "100",
+      "recipient_reachability": {
+        "reason": "session_readiness_unavailable"
+      },
+      "delivery_receipt": {
+        "status": "queued",
+        "agent_id": "100",
+        "agent_name": "reviewer"
+      }
+    },
+    {
+      "from": "receiver",
+      "to": "reviewer",
+      "message_id": "message4",
+      "conversation_id": "duo",
+      "delivery": "queued_unconfirmed",
+      "disposition": "queued",
+      "recipient_agent_id": "100",
+      "recipient_reachability": {
+        "reason": "session_readiness_unavailable"
+      },
+      "delivery_receipt": {
+        "status": "queued",
+        "agent_id": "100",
+        "agent_name": "reviewer"
+      }
+    },
+    {
+      "from": "receiver",
+      "to": "reviewer",
+      "message_id": "message6",
+      "conversation_id": "duo",
+      "delivery": "queued_unconfirmed",
+      "disposition": "queued",
+      "recipient_agent_id": "100",
+      "recipient_reachability": {
+        "reason": "session_readiness_unavailable"
+      },
+      "delivery_receipt": {
+        "status": "queued",
+        "agent_id": "100",
+        "agent_name": "reviewer"
+      }
+    },
+    {
+      "from": "receiver",
+      "to": "reviewer",
+      "message_id": "message8",
+      "conversation_id": "duo",
+      "delivery": "queued_unconfirmed",
+      "disposition": "queued",
+      "recipient_agent_id": "100",
+      "recipient_reachability": {
+        "reason": "session_readiness_unavailable"
+      },
+      "delivery_receipt": {
+        "status": "queued",
+        "agent_id": "100",
+        "agent_name": "reviewer"
+      }
+    },
+    {
+      "from": "receiver",
+      "to": "reviewer",
+      "message_id": "message10",
+      "conversation_id": "duo",
+      "delivery": "queued_unconfirmed",
+      "disposition": "queued",
+      "recipient_agent_id": "100",
+      "recipient_reachability": {
+        "reason": "session_readiness_unavailable"
+      },
+      "delivery_receipt": {
+        "status": "queued",
+        "agent_id": "100",
+        "agent_name": "reviewer"
+      }
+    },
+    {
+      "from": "receiver",
+      "to": "reviewer",
+      "message_id": "message12",
+      "conversation_id": "duo",
+      "delivery": "queued_unconfirmed",
+      "disposition": "queued",
+      "recipient_agent_id": "100",
+      "recipient_reachability": {
+        "reason": "session_readiness_unavailable"
+      },
+      "delivery_receipt": {
+        "status": "queued",
+        "agent_id": "100",
+        "agent_name": "reviewer"
+      }
+    },
+    {
+      "from": "receiver",
+      "to": "reviewer",
+      "message_id": "message14",
+      "conversation_id": "duo",
+      "delivery": "queued_unconfirmed",
+      "disposition": "queued",
+      "recipient_agent_id": "100",
+      "recipient_reachability": {
+        "reason": "session_readiness_unavailable"
+      },
+      "delivery_receipt": {
+        "status": "queued",
+        "agent_id": "100",
+        "agent_name": "reviewer"
+      }
+    },
+    {
+      "from": "receiver",
+      "to": "reviewer",
+      "message_id": "message16",
+      "conversation_id": "duo",
+      "delivery": "queued_unconfirmed",
+      "disposition": "queued",
+      "recipient_agent_id": "100",
+      "recipient_reachability": {
+        "reason": "session_readiness_unavailable"
+      },
+      "delivery_receipt": {
+        "status": "queued",
+        "agent_id": "100",
+        "agent_name": "reviewer"
+      }
+    },
+    {
+      "from": "receiver",
+      "to": "reviewer",
+      "message_id": "message18",
+      "conversation_id": "duo",
+      "delivery": "queued_unconfirmed",
+      "disposition": "queued",
+      "recipient_agent_id": "100",
+      "recipient_reachability": {
+        "reason": "session_readiness_unavailable"
+      },
+      "delivery_receipt": {
+        "status": "queued",
+        "agent_id": "100",
+        "agent_name": "reviewer"
+      }
+    }
+  ],
+  "turns": [
+    {
+      "id": "turn1",
+      "startedAt": 1718284869,
+      "completedAt": 1718284961,
+      "status": "completed",
+      "items": [
+        {
+          "type": "userMessage",
+          "content": [
+            {
+              "text": "<codex_automation_message><automation_id>wake</automation_id> DDDDDDDDDDDDDDDDDDDD Webhook family: mcp_server/event"
+            }
+          ]
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.use_relay_identity",
+          "status": "completed",
+          "arguments": {
+            "name": "receiver"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.get_event",
+          "status": "completed",
+          "arguments": {
+            "eventId": "evt1"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.read_relay_conversation",
+          "status": "completed",
+          "arguments": {
+            "agent": "reviewer",
+            "limit": 30
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.list_relay_agents",
+          "status": "completed",
+          "arguments": {
+            "status": "all",
+            "include_stale": true
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "gmail.search_emails",
+          "status": "completed",
+          "arguments": {
+            "query": "in:sent to:to@example.invalid subject:\"SFW1 DDDDDDDDDDDDDDDDDDDD 2 ASK\""
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.send_relay_message",
+          "status": "completed",
+          "arguments": {
+            "as": "receiver",
+            "to": "reviewer",
+            "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 2 ASK\n35",
+            "idempotency_key": "sfw-DDDDDDDDDDDDDDDDDDDD-ask-2"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.read_relay_conversation",
+          "status": "completed",
+          "arguments": {
+            "agent": "reviewer",
+            "limit": 30
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "gmail.send_email",
+          "status": "completed",
+          "arguments": {
+            "from_address": "from@example.invalid",
+            "to": "to@example.invalid",
+            "subject": "SFW1 DDDDDDDDDDDDDDDDDDDD 2 ASK",
+            "payload": {
+              "mime_type": "text/plain",
+              "body": {
+                "content": "SFW1 DDDDDDDDDDDDDDDDDDDD 2 ASK"
+              }
+            }
+          }
+        },
+        {
+          "type": "agentMessage",
+          "phase": "final_answer",
+          "text": "V2 ACCEPT 1 34 NEXT 2"
+        }
+      ]
+    },
+    {
+      "id": "turn2",
+      "startedAt": 1718285081,
+      "completedAt": 1718285167,
+      "status": "completed",
+      "items": [
+        {
+          "type": "userMessage",
+          "content": [
+            {
+              "text": "<codex_automation_message><automation_id>wake</automation_id> DDDDDDDDDDDDDDDDDDDD Webhook family: mcp_server/event"
+            }
+          ]
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.use_relay_identity",
+          "status": "completed",
+          "arguments": {
+            "name": "receiver"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.get_event",
+          "status": "completed",
+          "arguments": {
+            "eventId": "evt2"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.read_relay_conversation",
+          "status": "completed",
+          "arguments": {
+            "agent": "reviewer",
+            "limit": 30
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.list_relay_agents",
+          "status": "completed",
+          "arguments": {
+            "status": "all",
+            "include_stale": true
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "gmail.search_emails",
+          "status": "completed",
+          "arguments": {
+            "query": "in:sent to:to@example.invalid subject:\"SFW1 DDDDDDDDDDDDDDDDDDDD 3 ASK\""
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.send_relay_message",
+          "status": "completed",
+          "arguments": {
+            "as": "receiver",
+            "to": "reviewer",
+            "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 3 ASK\n71",
+            "idempotency_key": "sfw-DDDDDDDDDDDDDDDDDDDD-ask-3"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.read_relay_conversation",
+          "status": "completed",
+          "arguments": {
+            "agent": "reviewer",
+            "limit": 30
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "gmail.send_email",
+          "status": "completed",
+          "arguments": {
+            "from_address": "from@example.invalid",
+            "to": "to@example.invalid",
+            "subject": "SFW1 DDDDDDDDDDDDDDDDDDDD 3 ASK",
+            "payload": {
+              "mime_type": "text/plain",
+              "body": {
+                "content": "SFW1 DDDDDDDDDDDDDDDDDDDD 3 ASK"
+              }
+            }
+          }
+        },
+        {
+          "type": "agentMessage",
+          "phase": "final_answer",
+          "text": "V2 ACCEPT 2 70 NEXT 3"
+        }
+      ]
+    },
+    {
+      "id": "turn3",
+      "startedAt": 1718285236,
+      "completedAt": 1718285318,
+      "status": "completed",
+      "items": [
+        {
+          "type": "userMessage",
+          "content": [
+            {
+              "text": "<codex_automation_message><automation_id>wake</automation_id> DDDDDDDDDDDDDDDDDDDD Webhook family: mcp_server/event"
+            }
+          ]
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.use_relay_identity",
+          "status": "completed",
+          "arguments": {
+            "name": "receiver"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.get_event",
+          "status": "completed",
+          "arguments": {
+            "eventId": "evt3"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.read_relay_conversation",
+          "status": "completed",
+          "arguments": {
+            "agent": "reviewer",
+            "limit": 30
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.list_relay_agents",
+          "status": "completed",
+          "arguments": {
+            "status": "all",
+            "include_stale": true
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "gmail.search_emails",
+          "status": "completed",
+          "arguments": {
+            "query": "in:sent to:to@example.invalid subject:\"SFW1 DDDDDDDDDDDDDDDDDDDD 4 ASK\""
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.send_relay_message",
+          "status": "completed",
+          "arguments": {
+            "as": "receiver",
+            "to": "reviewer",
+            "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 4 ASK\n143",
+            "idempotency_key": "sfw-DDDDDDDDDDDDDDDDDDDD-ask-4"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.read_relay_conversation",
+          "status": "completed",
+          "arguments": {
+            "agent": "reviewer",
+            "limit": 30
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "gmail.send_email",
+          "status": "completed",
+          "arguments": {
+            "from_address": "from@example.invalid",
+            "to": "to@example.invalid",
+            "subject": "SFW1 DDDDDDDDDDDDDDDDDDDD 4 ASK",
+            "payload": {
+              "mime_type": "text/plain",
+              "body": {
+                "content": "SFW1 DDDDDDDDDDDDDDDDDDDD 4 ASK"
+              }
+            }
+          }
+        },
+        {
+          "type": "agentMessage",
+          "phase": "final_answer",
+          "text": "V2 ACCEPT 3 142 NEXT 4"
+        }
+      ]
+    },
+    {
+      "id": "turn4",
+      "startedAt": 1718285414,
+      "completedAt": 1718285500,
+      "status": "completed",
+      "items": [
+        {
+          "type": "userMessage",
+          "content": [
+            {
+              "text": "<codex_automation_message><automation_id>wake</automation_id> DDDDDDDDDDDDDDDDDDDD Webhook family: mcp_server/event"
+            }
+          ]
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.use_relay_identity",
+          "status": "completed",
+          "arguments": {
+            "name": "receiver"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.get_event",
+          "status": "completed",
+          "arguments": {
+            "eventId": "evt4"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.read_relay_conversation",
+          "status": "completed",
+          "arguments": {
+            "agent": "reviewer",
+            "limit": 30
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.list_relay_agents",
+          "status": "completed",
+          "arguments": {
+            "status": "all",
+            "include_stale": true
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "gmail.search_emails",
+          "status": "completed",
+          "arguments": {
+            "query": "in:sent to:to@example.invalid subject:\"SFW1 DDDDDDDDDDDDDDDDDDDD 5 ASK\""
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.send_relay_message",
+          "status": "completed",
+          "arguments": {
+            "as": "receiver",
+            "to": "reviewer",
+            "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 5 ASK\n287",
+            "idempotency_key": "sfw-DDDDDDDDDDDDDDDDDDDD-ask-5"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.read_relay_conversation",
+          "status": "completed",
+          "arguments": {
+            "agent": "reviewer",
+            "limit": 30
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "gmail.send_email",
+          "status": "completed",
+          "arguments": {
+            "from_address": "from@example.invalid",
+            "to": "to@example.invalid",
+            "subject": "SFW1 DDDDDDDDDDDDDDDDDDDD 5 ASK",
+            "payload": {
+              "mime_type": "text/plain",
+              "body": {
+                "content": "SFW1 DDDDDDDDDDDDDDDDDDDD 5 ASK"
+              }
+            }
+          }
+        },
+        {
+          "type": "agentMessage",
+          "phase": "final_answer",
+          "text": "V2 ACCEPT 4 286 NEXT 5"
+        }
+      ]
+    },
+    {
+      "id": "turn5",
+      "startedAt": 1718285561,
+      "completedAt": 1718285641,
+      "status": "completed",
+      "items": [
+        {
+          "type": "userMessage",
+          "content": [
+            {
+              "text": "<codex_automation_message><automation_id>wake</automation_id> DDDDDDDDDDDDDDDDDDDD Webhook family: mcp_server/event"
+            }
+          ]
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.use_relay_identity",
+          "status": "completed",
+          "arguments": {
+            "name": "receiver"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.get_event",
+          "status": "completed",
+          "arguments": {
+            "eventId": "evt5"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.read_relay_conversation",
+          "status": "completed",
+          "arguments": {
+            "agent": "reviewer",
+            "limit": 30
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.list_relay_agents",
+          "status": "completed",
+          "arguments": {
+            "status": "all",
+            "include_stale": true
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "gmail.search_emails",
+          "status": "completed",
+          "arguments": {
+            "query": "in:sent to:to@example.invalid subject:\"SFW1 DDDDDDDDDDDDDDDDDDDD 6 ASK\""
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.send_relay_message",
+          "status": "completed",
+          "arguments": {
+            "as": "receiver",
+            "to": "reviewer",
+            "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 6 ASK\n575",
+            "idempotency_key": "sfw-DDDDDDDDDDDDDDDDDDDD-ask-6"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.read_relay_conversation",
+          "status": "completed",
+          "arguments": {
+            "agent": "reviewer",
+            "limit": 30
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "gmail.send_email",
+          "status": "completed",
+          "arguments": {
+            "from_address": "from@example.invalid",
+            "to": "to@example.invalid",
+            "subject": "SFW1 DDDDDDDDDDDDDDDDDDDD 6 ASK",
+            "payload": {
+              "mime_type": "text/plain",
+              "body": {
+                "content": "SFW1 DDDDDDDDDDDDDDDDDDDD 6 ASK"
+              }
+            }
+          }
+        },
+        {
+          "type": "agentMessage",
+          "phase": "final_answer",
+          "text": "V2 ACCEPT 5 574 NEXT 6"
+        }
+      ]
+    },
+    {
+      "id": "turn6",
+      "startedAt": 1718285687,
+      "completedAt": 1718285772,
+      "status": "completed",
+      "items": [
+        {
+          "type": "userMessage",
+          "content": [
+            {
+              "text": "<codex_automation_message><automation_id>wake</automation_id> DDDDDDDDDDDDDDDDDDDD Webhook family: mcp_server/event"
+            }
+          ]
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.use_relay_identity",
+          "status": "completed",
+          "arguments": {
+            "name": "receiver"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.get_event",
+          "status": "completed",
+          "arguments": {
+            "eventId": "evt6"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.read_relay_conversation",
+          "status": "completed",
+          "arguments": {
+            "agent": "reviewer",
+            "limit": 30
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.list_relay_agents",
+          "status": "completed",
+          "arguments": {
+            "status": "all",
+            "include_stale": true
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "gmail.search_emails",
+          "status": "completed",
+          "arguments": {
+            "query": "in:sent to:to@example.invalid subject:\"SFW1 DDDDDDDDDDDDDDDDDDDD 7 ASK\""
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.send_relay_message",
+          "status": "completed",
+          "arguments": {
+            "as": "receiver",
+            "to": "reviewer",
+            "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 7 ASK\n1151",
+            "idempotency_key": "sfw-DDDDDDDDDDDDDDDDDDDD-ask-7"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.read_relay_conversation",
+          "status": "completed",
+          "arguments": {
+            "agent": "reviewer",
+            "limit": 30
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "gmail.send_email",
+          "status": "completed",
+          "arguments": {
+            "from_address": "from@example.invalid",
+            "to": "to@example.invalid",
+            "subject": "SFW1 DDDDDDDDDDDDDDDDDDDD 7 ASK",
+            "payload": {
+              "mime_type": "text/plain",
+              "body": {
+                "content": "SFW1 DDDDDDDDDDDDDDDDDDDD 7 ASK"
+              }
+            }
+          }
+        },
+        {
+          "type": "agentMessage",
+          "phase": "final_answer",
+          "text": "V2 ACCEPT 6 1150 NEXT 7"
+        }
+      ]
+    },
+    {
+      "id": "turn7",
+      "startedAt": 1718285839,
+      "completedAt": 1718285925,
+      "status": "completed",
+      "items": [
+        {
+          "type": "userMessage",
+          "content": [
+            {
+              "text": "<codex_automation_message><automation_id>wake</automation_id> DDDDDDDDDDDDDDDDDDDD Webhook family: mcp_server/event"
+            }
+          ]
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.use_relay_identity",
+          "status": "completed",
+          "arguments": {
+            "name": "receiver"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.get_event",
+          "status": "completed",
+          "arguments": {
+            "eventId": "evt7"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.read_relay_conversation",
+          "status": "completed",
+          "arguments": {
+            "agent": "reviewer",
+            "limit": 30
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.list_relay_agents",
+          "status": "completed",
+          "arguments": {
+            "status": "all",
+            "include_stale": true
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "gmail.search_emails",
+          "status": "completed",
+          "arguments": {
+            "query": "in:sent to:to@example.invalid subject:\"SFW1 DDDDDDDDDDDDDDDDDDDD 8 ASK\""
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.send_relay_message",
+          "status": "completed",
+          "arguments": {
+            "as": "receiver",
+            "to": "reviewer",
+            "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 8 ASK\n2303",
+            "idempotency_key": "sfw-DDDDDDDDDDDDDDDDDDDD-ask-8"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.read_relay_conversation",
+          "status": "completed",
+          "arguments": {
+            "agent": "reviewer",
+            "limit": 30
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "gmail.send_email",
+          "status": "completed",
+          "arguments": {
+            "from_address": "from@example.invalid",
+            "to": "to@example.invalid",
+            "subject": "SFW1 DDDDDDDDDDDDDDDDDDDD 8 ASK",
+            "payload": {
+              "mime_type": "text/plain",
+              "body": {
+                "content": "SFW1 DDDDDDDDDDDDDDDDDDDD 8 ASK"
+              }
+            }
+          }
+        },
+        {
+          "type": "agentMessage",
+          "phase": "final_answer",
+          "text": "V2 ACCEPT 7 2302 NEXT 8"
+        }
+      ]
+    },
+    {
+      "id": "turn8",
+      "startedAt": 1718285978,
+      "completedAt": 1718286062,
+      "status": "completed",
+      "items": [
+        {
+          "type": "userMessage",
+          "content": [
+            {
+              "text": "<codex_automation_message><automation_id>wake</automation_id> DDDDDDDDDDDDDDDDDDDD Webhook family: mcp_server/event"
+            }
+          ]
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.use_relay_identity",
+          "status": "completed",
+          "arguments": {
+            "name": "receiver"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.get_event",
+          "status": "completed",
+          "arguments": {
+            "eventId": "evt8"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.read_relay_conversation",
+          "status": "completed",
+          "arguments": {
+            "agent": "reviewer",
+            "limit": 30
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.list_relay_agents",
+          "status": "completed",
+          "arguments": {
+            "status": "all",
+            "include_stale": true
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "gmail.search_emails",
+          "status": "completed",
+          "arguments": {
+            "query": "in:sent to:to@example.invalid subject:\"SFW1 DDDDDDDDDDDDDDDDDDDD 9 ASK\""
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.send_relay_message",
+          "status": "completed",
+          "arguments": {
+            "as": "receiver",
+            "to": "reviewer",
+            "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 9 ASK\n4607",
+            "idempotency_key": "sfw-DDDDDDDDDDDDDDDDDDDD-ask-9"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.read_relay_conversation",
+          "status": "completed",
+          "arguments": {
+            "agent": "reviewer",
+            "limit": 30
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "gmail.send_email",
+          "status": "completed",
+          "arguments": {
+            "from_address": "from@example.invalid",
+            "to": "to@example.invalid",
+            "subject": "SFW1 DDDDDDDDDDDDDDDDDDDD 9 ASK",
+            "payload": {
+              "mime_type": "text/plain",
+              "body": {
+                "content": "SFW1 DDDDDDDDDDDDDDDDDDDD 9 ASK"
+              }
+            }
+          }
+        },
+        {
+          "type": "agentMessage",
+          "phase": "final_answer",
+          "text": "V2 ACCEPT 8 4606 NEXT 9"
+        }
+      ]
+    },
+    {
+      "id": "turn9",
+      "startedAt": 1718286142,
+      "completedAt": 1718286231,
+      "status": "completed",
+      "items": [
+        {
+          "type": "userMessage",
+          "content": [
+            {
+              "text": "<codex_automation_message><automation_id>wake</automation_id> DDDDDDDDDDDDDDDDDDDD Webhook family: mcp_server/event"
+            }
+          ]
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.use_relay_identity",
+          "status": "completed",
+          "arguments": {
+            "name": "receiver"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.get_event",
+          "status": "completed",
+          "arguments": {
+            "eventId": "evt9"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.read_relay_conversation",
+          "status": "completed",
+          "arguments": {
+            "agent": "reviewer",
+            "limit": 30
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.list_relay_agents",
+          "status": "completed",
+          "arguments": {
+            "status": "all",
+            "include_stale": true
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "gmail.search_emails",
+          "status": "completed",
+          "arguments": {
+            "query": "in:sent to:to@example.invalid subject:\"SFW1 DDDDDDDDDDDDDDDDDDDD 10 ASK\""
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.send_relay_message",
+          "status": "completed",
+          "arguments": {
+            "as": "receiver",
+            "to": "reviewer",
+            "text": "SFW1 DDDDDDDDDDDDDDDDDDDD 10 ASK\n9215",
+            "idempotency_key": "sfw-DDDDDDDDDDDDDDDDDDDD-ask-10"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.read_relay_conversation",
+          "status": "completed",
+          "arguments": {
+            "agent": "reviewer",
+            "limit": 30
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "gmail.send_email",
+          "status": "completed",
+          "arguments": {
+            "from_address": "from@example.invalid",
+            "to": "to@example.invalid",
+            "subject": "SFW1 DDDDDDDDDDDDDDDDDDDD 10 ASK",
+            "payload": {
+              "mime_type": "text/plain",
+              "body": {
+                "content": "SFW1 DDDDDDDDDDDDDDDDDDDD 10 ASK"
+              }
+            }
+          }
+        },
+        {
+          "type": "agentMessage",
+          "phase": "final_answer",
+          "text": "V2 ACCEPT 9 9214 NEXT 10"
+        }
+      ]
+    },
+    {
+      "id": "turn10",
+      "startedAt": 1718286318,
+      "completedAt": 1718286361,
+      "status": "completed",
+      "items": [
+        {
+          "type": "userMessage",
+          "content": [
+            {
+              "text": "<codex_automation_message><automation_id>wake</automation_id> DDDDDDDDDDDDDDDDDDDD Webhook family: mcp_server/event"
+            }
+          ]
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.use_relay_identity",
+          "status": "completed",
+          "arguments": {
+            "name": "receiver"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.get_event",
+          "status": "completed",
+          "arguments": {
+            "eventId": "evt10"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.read_relay_conversation",
+          "status": "completed",
+          "arguments": {
+            "agent": "reviewer",
+            "limit": 30
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "tool": "agent_relay_in_chatgpt.list_relay_agents",
+          "status": "completed",
+          "arguments": {
+            "status": "all",
+            "include_stale": true
+          }
+        },
+        {
+          "type": "agentMessage",
+          "phase": "final_answer",
+          "text": "V2 ACCEPT 10 18430\nFINAL 10 18430"
+        }
+      ]
+    }
+  ],
+  "resultReceipts": [
+    {
+      "from": "reviewer",
+      "to": "receiver",
+      "message_id": "message1",
+      "conversation_id": "duo",
+      "delivery": "queued_unconfirmed",
+      "disposition": "queued",
+      "recipient_agent_id": "101",
+      "recipient_reachability": {
+        "reason": "session_readiness_unavailable"
+      },
+      "delivery_receipt": {
+        "status": "queued",
+        "agent_id": "101",
+        "agent_name": "receiver"
+      }
+    },
+    {
+      "from": "reviewer",
+      "to": "receiver",
+      "message_id": "message3",
+      "conversation_id": "duo",
+      "delivery": "queued_unconfirmed",
+      "disposition": "queued",
+      "recipient_agent_id": "101",
+      "recipient_reachability": {
+        "reason": "session_readiness_unavailable"
+      },
+      "delivery_receipt": {
+        "status": "queued",
+        "agent_id": "101",
+        "agent_name": "receiver"
+      }
+    },
+    {
+      "from": "reviewer",
+      "to": "receiver",
+      "message_id": "message5",
+      "conversation_id": "duo",
+      "delivery": "queued_unconfirmed",
+      "disposition": "queued",
+      "recipient_agent_id": "101",
+      "recipient_reachability": {
+        "reason": "session_readiness_unavailable"
+      },
+      "delivery_receipt": {
+        "status": "queued",
+        "agent_id": "101",
+        "agent_name": "receiver"
+      }
+    },
+    {
+      "from": "reviewer",
+      "to": "receiver",
+      "message_id": "message7",
+      "conversation_id": "duo",
+      "delivery": "queued_unconfirmed",
+      "disposition": "queued",
+      "recipient_agent_id": "101",
+      "recipient_reachability": {
+        "reason": "session_readiness_unavailable"
+      },
+      "delivery_receipt": {
+        "status": "queued",
+        "agent_id": "101",
+        "agent_name": "receiver"
+      }
+    },
+    {
+      "from": "reviewer",
+      "to": "receiver",
+      "message_id": "message9",
+      "conversation_id": "duo",
+      "delivery": "queued_unconfirmed",
+      "disposition": "queued",
+      "recipient_agent_id": "101",
+      "recipient_reachability": {
+        "reason": "session_readiness_unavailable"
+      },
+      "delivery_receipt": {
+        "status": "queued",
+        "agent_id": "101",
+        "agent_name": "receiver"
+      }
+    },
+    {
+      "from": "reviewer",
+      "to": "receiver",
+      "message_id": "message11",
+      "conversation_id": "duo",
+      "delivery": "queued_unconfirmed",
+      "disposition": "queued",
+      "recipient_agent_id": "101",
+      "recipient_reachability": {
+        "reason": "session_readiness_unavailable"
+      },
+      "delivery_receipt": {
+        "status": "queued",
+        "agent_id": "101",
+        "agent_name": "receiver"
+      }
+    },
+    {
+      "from": "reviewer",
+      "to": "receiver",
+      "message_id": "message13",
+      "conversation_id": "duo",
+      "delivery": "queued_unconfirmed",
+      "disposition": "queued",
+      "recipient_agent_id": "101",
+      "recipient_reachability": {
+        "reason": "session_readiness_unavailable"
+      },
+      "delivery_receipt": {
+        "status": "queued",
+        "agent_id": "101",
+        "agent_name": "receiver"
+      }
+    },
+    {
+      "from": "reviewer",
+      "to": "receiver",
+      "message_id": "message15",
+      "conversation_id": "duo",
+      "delivery": "queued_unconfirmed",
+      "disposition": "queued",
+      "recipient_agent_id": "101",
+      "recipient_reachability": {
+        "reason": "session_readiness_unavailable"
+      },
+      "delivery_receipt": {
+        "status": "queued",
+        "agent_id": "101",
+        "agent_name": "receiver"
+      }
+    },
+    {
+      "from": "reviewer",
+      "to": "receiver",
+      "message_id": "message17",
+      "conversation_id": "duo",
+      "delivery": "queued_unconfirmed",
+      "disposition": "queued",
+      "recipient_agent_id": "101",
+      "recipient_reachability": {
+        "reason": "session_readiness_unavailable"
+      },
+      "delivery_receipt": {
+        "status": "queued",
+        "agent_id": "101",
+        "agent_name": "receiver"
+      }
+    },
+    {
+      "from": "reviewer",
+      "to": "receiver",
+      "message_id": "message19",
+      "conversation_id": "duo",
+      "delivery": "queued_unconfirmed",
+      "disposition": "queued",
+      "recipient_agent_id": "101",
+      "recipient_reachability": {
+        "reason": "session_readiness_unavailable"
+      },
+      "delivery_receipt": {
+        "status": "queued",
+        "agent_id": "101",
+        "agent_name": "receiver"
+      }
+    }
+  ],
+  "rows": [
+    {
+      "n": 1,
+      "mailSent": "2024-06-13T13:19:14.000Z",
+      "mailInbox": "2024-06-13T13:19:14.000Z",
+      "originalMatched": true,
+      "geminiCalls": [
+        [
+          "list_relay_agents",
+          "2024-06-13T13:19:47.621Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T13:19:47.665Z"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T13:20:04.691Z"
+        ]
+      ],
+      "sendAttempt": "2024-06-13T13:20:04.691Z",
+      "bindReturn": "2024-06-13T13:21:22.966Z",
+      "getCall": "2024-06-13T13:21:27.778Z",
+      "getReturn": "2024-06-13T13:21:27.955Z",
+      "eventTranscriptTruncated": false,
+      "actualWebhook": null,
+      "modelStart": null,
+      "modelEnd": null
+    },
+    {
+      "n": 2,
+      "mailSent": "2024-06-13T13:22:39.000Z",
+      "mailInbox": "2024-06-13T13:22:39.000Z",
+      "originalMatched": true,
+      "geminiCalls": [
+        [
+          "list_relay_agents",
+          "2024-06-13T13:23:03.390Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T13:23:03.789Z"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T13:23:15.950Z"
+        ]
+      ],
+      "sendAttempt": "2024-06-13T13:23:15.950Z",
+      "bindReturn": "2024-06-13T13:24:52.253Z",
+      "getCall": "2024-06-13T13:24:57.009Z",
+      "getReturn": "2024-06-13T13:24:57.192Z",
+      "eventTranscriptTruncated": false,
+      "actualWebhook": null,
+      "modelStart": null,
+      "modelEnd": null
+    },
+    {
+      "n": 3,
+      "mailSent": "2024-06-13T13:26:05.000Z",
+      "mailInbox": "2024-06-13T13:26:05.000Z",
+      "originalMatched": true,
+      "geminiCalls": [
+        [
+          "read_relay_conversation",
+          "2024-06-13T13:26:22.609Z"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T13:26:22.826Z"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T13:26:33.433Z"
+        ]
+      ],
+      "sendAttempt": "2024-06-13T13:26:33.433Z",
+      "bindReturn": "2024-06-13T13:27:27.174Z",
+      "getCall": "2024-06-13T13:27:35.265Z",
+      "getReturn": "2024-06-13T13:27:35.467Z",
+      "eventTranscriptTruncated": false,
+      "actualWebhook": null,
+      "modelStart": null,
+      "modelEnd": null
+    },
+    {
+      "n": 4,
+      "mailSent": "2024-06-13T13:28:36.000Z",
+      "mailInbox": "2024-06-13T13:28:36.000Z",
+      "originalMatched": true,
+      "geminiCalls": [
+        [
+          "read_relay_conversation",
+          "2024-06-13T13:28:58.279Z"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T13:28:58.297Z"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T13:29:10.022Z"
+        ]
+      ],
+      "sendAttempt": "2024-06-13T13:29:10.022Z",
+      "bindReturn": "2024-06-13T13:30:25.610Z",
+      "getCall": "2024-06-13T13:30:33.762Z",
+      "getReturn": "2024-06-13T13:30:33.994Z",
+      "eventTranscriptTruncated": true,
+      "actualWebhook": null,
+      "modelStart": null,
+      "modelEnd": null
+    },
+    {
+      "n": 5,
+      "mailSent": "2024-06-13T13:31:37.000Z",
+      "mailInbox": "2024-06-13T13:31:37.000Z",
+      "originalMatched": true,
+      "geminiCalls": [
+        [
+          "list_relay_agents",
+          "2024-06-13T13:32:02.888Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T13:32:04.434Z"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T13:32:14.875Z"
+        ]
+      ],
+      "sendAttempt": "2024-06-13T13:32:14.875Z",
+      "bindReturn": "2024-06-13T13:32:50.470Z",
+      "getCall": "2024-06-13T13:32:58.593Z",
+      "getReturn": "2024-06-13T13:32:58.777Z",
+      "eventTranscriptTruncated": false,
+      "actualWebhook": null,
+      "modelStart": null,
+      "modelEnd": null
+    },
+    {
+      "n": 6,
+      "mailSent": "2024-06-13T13:33:59.000Z",
+      "mailInbox": "2024-06-13T13:33:59.000Z",
+      "originalMatched": true,
+      "geminiCalls": [
+        [
+          "read_relay_conversation",
+          "2024-06-13T13:34:19.072Z"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T13:34:19.230Z"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T13:34:32.869Z"
+        ]
+      ],
+      "sendAttempt": "2024-06-13T13:34:32.869Z",
+      "bindReturn": "2024-06-13T13:34:58.834Z",
+      "getCall": "2024-06-13T13:35:06.846Z",
+      "getReturn": "2024-06-13T13:35:07.056Z",
+      "eventTranscriptTruncated": false,
+      "actualWebhook": null,
+      "modelStart": null,
+      "modelEnd": null
+    },
+    {
+      "n": 7,
+      "mailSent": "2024-06-13T13:36:09.000Z",
+      "mailInbox": "2024-06-13T13:36:09.000Z",
+      "originalMatched": true,
+      "geminiCalls": [
+        [
+          "list_relay_agents",
+          "2024-06-13T13:36:35.807Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T13:36:36.623Z"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T13:36:48.068Z"
+        ]
+      ],
+      "sendAttempt": "2024-06-13T13:36:48.068Z",
+      "bindReturn": "2024-06-13T13:37:30.246Z",
+      "getCall": "2024-06-13T13:37:38.059Z",
+      "getReturn": "2024-06-13T13:37:38.276Z",
+      "eventTranscriptTruncated": false,
+      "actualWebhook": null,
+      "modelStart": null,
+      "modelEnd": null
+    },
+    {
+      "n": 8,
+      "mailSent": "2024-06-13T13:38:43.000Z",
+      "mailInbox": "2024-06-13T13:38:43.000Z",
+      "originalMatched": true,
+      "geminiCalls": [
+        [
+          "read_relay_conversation",
+          "2024-06-13T13:39:00.323Z"
+        ],
+        [
+          "list_relay_agents",
+          "2024-06-13T13:39:00.446Z"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T13:39:12.465Z"
+        ]
+      ],
+      "sendAttempt": "2024-06-13T13:39:12.465Z",
+      "bindReturn": "2024-06-13T13:39:47.405Z",
+      "getCall": "2024-06-13T13:39:55.482Z",
+      "getReturn": "2024-06-13T13:39:55.679Z",
+      "eventTranscriptTruncated": false,
+      "actualWebhook": null,
+      "modelStart": null,
+      "modelEnd": null
+    },
+    {
+      "n": 9,
+      "mailSent": "2024-06-13T13:40:58.000Z",
+      "mailInbox": "2024-06-13T13:40:58.000Z",
+      "originalMatched": true,
+      "geminiCalls": [
+        [
+          "list_relay_agents",
+          "2024-06-13T13:41:33.854Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T13:41:33.885Z"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T13:41:48.186Z"
+        ]
+      ],
+      "sendAttempt": "2024-06-13T13:41:48.186Z",
+      "bindReturn": "2024-06-13T13:42:32.270Z",
+      "getCall": "2024-06-13T13:42:40.686Z",
+      "getReturn": "2024-06-13T13:42:40.881Z",
+      "eventTranscriptTruncated": false,
+      "actualWebhook": null,
+      "modelStart": null,
+      "modelEnd": null
+    },
+    {
+      "n": 10,
+      "mailSent": "2024-06-13T13:43:48.000Z",
+      "mailInbox": "2024-06-13T13:43:48.000Z",
+      "originalMatched": true,
+      "geminiCalls": [
+        [
+          "list_relay_agents",
+          "2024-06-13T13:44:11.038Z"
+        ],
+        [
+          "read_relay_conversation",
+          "2024-06-13T13:44:11.261Z"
+        ],
+        [
+          "send_relay_message",
+          "2024-06-13T13:44:24.760Z"
+        ]
+      ],
+      "sendAttempt": "2024-06-13T13:44:24.760Z",
+      "bindReturn": "2024-06-13T13:45:28.869Z",
+      "getCall": "2024-06-13T13:45:37.195Z",
+      "getReturn": "2024-06-13T13:45:37.399Z",
+      "eventTranscriptTruncated": false,
+      "actualWebhook": null,
+      "modelStart": null,
+      "modelEnd": null
+    }
+  ],
+  "until": "2024-06-13T15:24:00Z",
+  "provenance": {
+    "kind": "Redacted provider records. Manual seed, cloud handoffs, read-only observations.",
+    "scope": "One dedicated alias pair and run. Four earlier messages excluded. Unrelated traffic present under other identities. Match by private job, thread, participant, mailbox, message, original mail, conversation and event identifiers before substitution.",
+    "transforms": "Replaced IDs, run and names consistently. Retained trigger type, action arguments relevant to scope, timestamps, statuses and final text. Omitted unrelated content, empty placeholders, reasoning, credentials and nonessential metadata. Truncated event detail independently retrieved by ID. Session receipt keys redacted by provider. Worker ASK key inputs checked, Gemini key use not independently proven.",
+    "counts": "Visible workflow calls only. Gemini grouped between mailbox receipt and next ASK by dedicated conversation and matched send. Counts exclude the operator, monitoring, installation and provider internals. No end-user action observed between seed and FINAL. User presence unknown."
+  }
+}

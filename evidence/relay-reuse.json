@@ -1,0 +1,400 @@
+{
+  "project": "LABPROJ",
+  "agents": {
+    "chatgpt": "alpha",
+    "gemini": "beta"
+  },
+  "until": "2024-06-13T15:24:00Z",
+  "now": "2024-06-13T15:11:02.000Z",
+  "messages": [
+    {
+      "sender": "alpha",
+      "mine": true,
+      "message_id": "message0",
+      "created_at": "2024-06-13T14:38:51.000Z",
+      "text": "SFW2 LABPROJ AAAAAAAAAAAAAAAAAAAA 1 ASK\n17"
+    },
+    {
+      "sender": "beta",
+      "mine": false,
+      "message_id": "message1",
+      "created_at": "2024-06-13T14:43:34.000Z",
+      "text": "SFW2 LABPROJ AAAAAAAAAAAAAAAAAAAA 1 RESULT\n34"
+    },
+    {
+      "sender": "alpha",
+      "mine": true,
+      "message_id": "message2",
+      "created_at": "2024-06-13T14:46:06.000Z",
+      "text": "SFW2 LABPROJ BBBBBBBBBBBBBBBBBBBB 1 ASK\n17"
+    },
+    {
+      "sender": "beta",
+      "mine": false,
+      "message_id": "message3",
+      "created_at": "2024-06-13T14:54:49.000Z",
+      "text": "SFW2 LABPROJ BBBBBBBBBBBBBBBBBBBB 1 RESULT\n34"
+    },
+    {
+      "sender": "alpha",
+      "mine": true,
+      "message_id": "message4",
+      "created_at": "2024-06-13T14:56:21.000Z",
+      "text": "SFW2 LABPROJ CCCCCCCCCCCCCCCCCCCC 1 ASK\n17"
+    },
+    {
+      "sender": "beta",
+      "mine": false,
+      "message_id": "message5",
+      "created_at": "2024-06-13T15:09:57.000Z",
+      "text": "SFW2 LABPROJ CCCCCCCCCCCCCCCCCCCC 1 RESULT\n34"
+    }
+  ],
+  "complete": true,
+  "inbox": [
+    {
+      "run": "AAAAAAAAAAAAAAAAAAAA",
+      "at": "2024-06-13T14:38:55.000Z",
+      "exact": true
+    },
+    {
+      "run": "BBBBBBBBBBBBBBBBBBBB",
+      "at": "2024-06-13T14:46:11.000Z",
+      "exact": true
+    },
+    {
+      "run": "CCCCCCCCCCCCCCCCCCCC",
+      "at": "2024-06-13T14:56:25.000Z",
+      "exact": true
+    }
+  ],
+  "peerId": "102",
+  "conversationId": "pair",
+  "automationId": "watch",
+  "threadId": "route",
+  "boundThreadId": "route",
+  "turns": [
+    {
+      "id": "work0",
+      "status": "completed",
+      "startedAt": 1718289891,
+      "completedAt": 1718289931,
+      "items": [
+        {
+          "type": "userMessage",
+          "content": [
+            {
+              "text": "<codex_automation_message><automation_id>watch</automation_id> LABPROJ Webhook family: mcp_server/event"
+            }
+          ]
+        },
+        {
+          "type": "mcpToolCall",
+          "status": "completed",
+          "tool": "agent_relay_in_chatgpt.use_relay_identity",
+          "arguments": {
+            "name": "alpha"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "status": "completed",
+          "tool": "agent_relay_in_chatgpt.get_event",
+          "arguments": {
+            "eventId": "event0"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "status": "completed",
+          "tool": "agent_relay_in_chatgpt.list_relay_agents",
+          "arguments": {
+            "status": "all",
+            "include_stale": true
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "status": "completed",
+          "tool": "agent_relay_in_chatgpt.read_relay_conversation",
+          "arguments": {
+            "agent": "beta",
+            "limit": 30
+          }
+        },
+        {
+          "type": "agentMessage",
+          "phase": "final_answer",
+          "text": "SFW2 LABPROJ AAAAAAAAAAAAAAAAAAAA ACCEPT 1 34"
+        }
+      ]
+    },
+    {
+      "id": "work1",
+      "status": "completed",
+      "startedAt": 1718290516,
+      "completedAt": 1718290555,
+      "items": [
+        {
+          "type": "userMessage",
+          "content": [
+            {
+              "text": "<codex_automation_message><automation_id>watch</automation_id> LABPROJ Webhook family: mcp_server/event"
+            }
+          ]
+        },
+        {
+          "type": "mcpToolCall",
+          "status": "completed",
+          "tool": "agent_relay_in_chatgpt.use_relay_identity",
+          "arguments": {
+            "name": "alpha"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "status": "completed",
+          "tool": "agent_relay_in_chatgpt.get_event",
+          "arguments": {
+            "eventId": "event1"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "status": "completed",
+          "tool": "agent_relay_in_chatgpt.list_relay_agents",
+          "arguments": {
+            "status": "all",
+            "include_stale": true
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "status": "completed",
+          "tool": "agent_relay_in_chatgpt.read_relay_conversation",
+          "arguments": {
+            "agent": "beta",
+            "limit": 30
+          }
+        },
+        {
+          "type": "agentMessage",
+          "phase": "final_answer",
+          "text": "SFW2 LABPROJ BBBBBBBBBBBBBBBBBBBB ACCEPT 1 34"
+        }
+      ]
+    },
+    {
+      "id": "work2",
+      "status": "completed",
+      "startedAt": 1718291422,
+      "completedAt": 1718291462,
+      "items": [
+        {
+          "type": "userMessage",
+          "content": [
+            {
+              "text": "<codex_automation_message><automation_id>watch</automation_id> LABPROJ Webhook family: mcp_server/event"
+            }
+          ]
+        },
+        {
+          "type": "mcpToolCall",
+          "status": "completed",
+          "tool": "agent_relay_in_chatgpt.use_relay_identity",
+          "arguments": {
+            "name": "alpha"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "status": "completed",
+          "tool": "agent_relay_in_chatgpt.get_event",
+          "arguments": {
+            "eventId": "event2"
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "status": "completed",
+          "tool": "agent_relay_in_chatgpt.list_relay_agents",
+          "arguments": {
+            "status": "all",
+            "include_stale": true
+          }
+        },
+        {
+          "type": "mcpToolCall",
+          "status": "completed",
+          "tool": "agent_relay_in_chatgpt.read_relay_conversation",
+          "arguments": {
+            "agent": "beta",
+            "limit": 30
+          }
+        },
+        {
+          "type": "agentMessage",
+          "phase": "final_answer",
+          "text": "SFW2 LABPROJ CCCCCCCCCCCCCCCCCCCC ACCEPT 1 34"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "relay.message",
+      "eventId": "event0",
+      "trustedSender": true,
+      "timestamp": "2024-06-13T14:43:34.000Z",
+      "data": {
+        "conversationId": "pair",
+        "from": "beta",
+        "agent": "alpha",
+        "messageId": "message1"
+      },
+      "detail": {
+        "text": "SFW2 LABPROJ AAAAAAAAAAAAAAAAAAAA 1 RESULT\n34",
+        "createdAt": "2024-06-13T14:43:34.000Z",
+        "sender": "beta",
+        "senderAgentId": "102",
+        "conversationId": "pair"
+      }
+    },
+    {
+      "name": "relay.message",
+      "eventId": "event1",
+      "trustedSender": true,
+      "timestamp": "2024-06-13T14:54:49.000Z",
+      "data": {
+        "conversationId": "pair",
+        "from": "beta",
+        "agent": "alpha",
+        "messageId": "message3"
+      },
+      "detail": {
+        "text": "SFW2 LABPROJ BBBBBBBBBBBBBBBBBBBB 1 RESULT\n34",
+        "createdAt": "2024-06-13T14:54:49.000Z",
+        "sender": "beta",
+        "senderAgentId": "102",
+        "conversationId": "pair"
+      }
+    },
+    {
+      "name": "relay.message",
+      "eventId": "event2",
+      "trustedSender": true,
+      "timestamp": "2024-06-13T15:09:57.000Z",
+      "data": {
+        "conversationId": "pair",
+        "from": "beta",
+        "agent": "alpha",
+        "messageId": "message5"
+      },
+      "detail": {
+        "text": "SFW2 LABPROJ CCCCCCCCCCCCCCCCCCCC 1 RESULT\n34",
+        "createdAt": "2024-06-13T15:09:57.000Z",
+        "sender": "beta",
+        "senderAgentId": "102",
+        "conversationId": "pair"
+      }
+    }
+  ],
+  "named": true,
+  "parallelVerification": true,
+  "rows": [
+    {
+      "ordinal": 1,
+      "provider": {
+        "ordinal": 1,
+        "reasonAtSend": "roster_reports_offline",
+        "initial": "queued",
+        "observed": "2024-06-13T15:05:16.000Z",
+        "messageId": "message0",
+        "read": null,
+        "accepted": null,
+        "ack": null,
+        "status": "queued",
+        "delivered": null,
+        "modelRead": "unverified"
+      },
+      "signalSent": "2024-06-13T14:38:55.000Z",
+      "signalMatched": true,
+      "askQueue": "queued_offline",
+      "readAttempts": [
+        "2024-06-13T14:39:30.951Z",
+        "2024-06-13T14:43:11.487Z"
+      ],
+      "sendAttempt": "2024-06-13T14:43:28.807Z",
+      "bind": "2024-06-13T14:45:03.885Z",
+      "eventRead": "2024-06-13T14:45:25.122Z",
+      "truncated": false,
+      "assisted": true,
+      "fault": {
+        "at": "2024-06-13T14:39:38.235Z",
+        "operation": "authenticate_agent",
+        "tool": "read_relay_conversation",
+        "code": "auth_unavailable",
+        "status": 503,
+        "retryAfter": 1,
+        "action": "STOP_THEN_ASSISTED"
+      }
+    },
+    {
+      "ordinal": 2,
+      "provider": {
+        "ordinal": 2,
+        "reasonAtSend": "session_readiness_unavailable",
+        "initial": "queued",
+        "observed": "2024-06-13T15:05:18.000Z",
+        "messageId": "message2",
+        "read": null,
+        "accepted": null,
+        "ack": null,
+        "status": "queued",
+        "delivered": null,
+        "modelRead": "unverified"
+      },
+      "signalSent": "2024-06-13T14:46:11.000Z",
+      "signalMatched": true,
+      "askQueue": "queued_unconfirmed",
+      "readAttempts": [
+        "2024-06-13T14:54:26.712Z"
+      ],
+      "sendAttempt": "2024-06-13T14:54:46.597Z",
+      "bind": "2024-06-13T14:55:29.412Z",
+      "eventRead": "2024-06-13T14:55:50.047Z",
+      "truncated": false,
+      "assisted": false,
+      "fault": null
+    },
+    {
+      "ordinal": 3,
+      "provider": {
+        "ordinal": 3,
+        "reasonAtSend": "session_readiness_unavailable",
+        "initial": "queued",
+        "observed": "2024-06-13T15:05:19.000Z",
+        "messageId": "message4",
+        "read": null,
+        "accepted": null,
+        "ack": null,
+        "status": "queued",
+        "delivered": null,
+        "modelRead": "unverified"
+      },
+      "signalSent": "2024-06-13T14:56:25.000Z",
+      "signalMatched": true,
+      "askQueue": "queued_unconfirmed",
+      "readAttempts": [
+        "2024-06-13T15:09:34.622Z"
+      ],
+      "sendAttempt": "2024-06-13T15:09:53.862Z",
+      "bind": "2024-06-13T15:10:35.413Z",
+      "eventRead": "2024-06-13T15:10:56.135Z",
+      "truncated": false,
+      "assisted": false,
+      "fault": null
+    }
+  ],
+  "provenance": "Private records normalized and identifiers substituted. Independent seeds. Read attempts are scoped to this peer. Tool timestamps do not measure model start. First seed required an operator request after a real read failure. No relaunch or repeat email. Monitor instructions amended once before recovery. Test only."
+}
