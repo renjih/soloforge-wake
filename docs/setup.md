@@ -1,6 +1,6 @@
 # Connecting a live Wake30 host
 
-[中文](../CONTINUOUS-SETUP.zh-CN.md) · [Offline verification](../README.md#try-it-offline)
+[Offline verification](../README.md#try-it-offline)
 
 The 30-round run used an authenticated Work host and [one SQLite step per operation](../tools/continuous-step.mjs). The [single-process Node adapter](../tools/continuous-connect.mjs) was tested with simulated connectors. Running a Node command alone does not give it access to a signed-in account.
 

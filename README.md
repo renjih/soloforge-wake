@@ -1,6 +1,6 @@
 # SoloForge Wake
 
-[简体中文](README.zh-CN.md) · [Host setup](docs/setup.md) · [30-round results](docs/results.md) · [Contributing](CONTRIBUTING.md)
+[Host setup](docs/setup.md) · [30-round results](docs/results.md) · [Contributing](CONTRIBUTING.md)
 
 **Can ChatGPT and Gemini finish a chain of tasks without someone copying replies between them?**
 

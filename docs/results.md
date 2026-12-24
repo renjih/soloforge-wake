@@ -1,35 +1,29 @@
-# Wake30 · one live trial / 30 轮实验
+# Wake30 · one live trial
 
 [Redacted trace](../evidence/relay-continuous.json) · [Verifier](../tools/continuous-proof.mjs) · [Measurement method](measurement.md)
 
 The first request returned HTTP 503. An engineer changed the recovery code and restarted the host. The first stored request through the last verified ChatGPT answer took **4,407 seconds**. This interval excludes the failed startup. Round 1 includes the intervention in its classification. The remaining 29 rounds needed no manual handoff. The host stayed online throughout the successful sequence.
 
-首次发送遇到 HTTP 503，人工修改恢复代码并重启。计时从第一条成功入库的请求开始，到第 30 轮的 ChatGPT 最终答复结束，未计入首次启动失败的等待。首轮按人工介入记录，后 29 轮没有人工接力。宿主保持在线。
-
 ## What was observed
 
 The operator recorded 60 distinct DMs, 30 marker emails checked in both mailboxes, 30 trusted result events and 30 local commits. The host made 146 read-only checks for answers. These counts describe one configured installation. The offline verifier checks internal consistency and cannot authenticate the providers.
 
-| Interval in seconds / 区间（秒） | Mean | Median | P95 | Max |
+| Interval in seconds | Mean | Median | P95 | Max |
 |---|---:|---:|---:|---:|
-| Request → result / 派单至结果 | 47.467 | 46 | 69 | 71 |
-| Result → thread start / 结果至线程启动 | 33.9 | 30.5 | 63 | 67 |
-| Thread start → first tool call / 启动至首次工具调用 | 30.568 | 29.912 | 34.08 | 38.562 |
-| Result → final answer / 回程签收 | 71.933 | 67.5 | 101 | 109 |
-| Result → local commit / 结果至本地提交 | 88.154 | 85.398 | 123.862 | 132.947 |
-| Request → final answer / 整轮 | 119.4 | 118 | 152 | 163 |
+| Request → result | 47.467 | 46 | 69 | 71 |
+| Result → thread start | 33.9 | 30.5 | 63 | 67 |
+| Thread start → first tool call | 30.568 | 29.912 | 34.08 | 38.562 |
+| Result → final answer | 71.933 | 67.5 | 101 | 109 |
+| Result → local commit | 88.154 | 85.398 | 123.862 | 132.947 |
+| Request → final answer | 119.4 | 118 | 152 | 163 |
 
 **8 of 30** return intervals were at most 60 seconds. The gap before the first tool call accounted for 89.6% of total return time. Internal queue times and model execution times were unavailable. This measurement cannot establish which service caused the wait.
 
-30 轮中有 8 轮在 60 秒内完成回程签收。首次工具调用前的两个阶段占总回程时间约 89.6%。平台内部排队和模型执行时长不可见，无法据此认定某一平台存在故障。
-
-## Round log / 逐轮数据
+## Round log
 
 The public fixtures use aliases and shifted clocks to reduce correlation with private accounts. Dates in fixture names identify historical batches. Absolute clock values are synthetic. The durations below are preserved.
 
-公开样本使用代号和经过平移的时间轴。文件名中的日期标识历史批次，复核耗时请使用时间差。
-
-| Round / 轮 | Filter / 监听 | Answer / 结果 | Return / 回程 (s) | Total / 整轮 (s) |
+| Round | Filter | Answer | Return (s) | Total (s) |
 |---:|---:|---:|---:|---:|
 | 1 | 1 | 34 | 69 | 119 |
 | 2 | 2 | 70 | 66 | 117 |

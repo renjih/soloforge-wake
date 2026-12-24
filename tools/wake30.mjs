@@ -10,17 +10,21 @@ import {summary} from '../src/runs/state.mjs'
 import {millis} from '../src/shared/time.mjs'
 import {agentNames} from '../src/identity/pair.mjs'
 
-const usage='用法为 node tools/wake30.mjs status|pause|resume 文件.wake.sqlite，终止请用 stop 文件.wake.sqlite --confirm。'
-const modes={ACTIVE:'允许推进',PAUSED:'已暂停',STOPPED:'已终止',COMPLETE:'已完成',EXPIRED:'已过期'}
+const usage='Usage: node tools/wake30.mjs status|pause|resume file.wake.sqlite or stop file.wake.sqlite --confirm.'
+const modes={ACTIVE:'active',PAUSED:'paused',STOPPED:'stopped',COMPLETE:'complete',EXPIRED:'expired'}
 const stages={
-  ASK_READY:['WAIT_SEND','等待派单'],
-  ASK_RESERVED:['WAIT_SEND','派单已预留，需核对发送结果，勿重发'],
-  MARKER_READY:['WAIT_WAKE','派单已入库，等待发唤醒信号'],
-  MARKER_RESERVED:['WAIT_WAKE','唤醒信号已预留，需核对发送结果，勿重发'],
-  WAIT_RESULT:['WAIT_RESULT','等待结果和签收证据']
+  ASK_READY:['WAIT_SEND','waiting to dispatch'],
+  ASK_RESERVED:['WAIT_SEND','request reserved, check delivery before any resend'],
+  MARKER_READY:['WAIT_WAKE','request stored, waiting to send marker'],
+  MARKER_RESERVED:['WAIT_WAKE','marker reserved, verify delivery and do not resend'],
+  WAIT_RESULT:['WAIT_RESULT','waiting for result and acceptance evidence']
+
+
+
+
 }
 const allowed={pause:['ACTIVE'],resume:['PAUSED'],stop:['ACTIVE','PAUSED']}
-const need=ok=>{if(!ok)throw Error('无法核对唯一的专用 Wake30 任务。')}
+const need=ok=>{if(!ok)throw Error('Cannot verify a unique Wake30 task.')}
 const validId=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,90}$/.test(x)
 const integer=Number.isSafeInteger
 
@@ -81,13 +85,19 @@ function describe(s,time,op){
   const deadline=millis(s.until),left=Math.max(0,Math.ceil((deadline-time)/1000))
   const lookups=s.lookups?.length??0,reissues=s.reissues?.length??0
   return [
-    '本地任务'+modes[mode]+'，第 '+s.round+'/30 轮，已签收 '+(s.receipts?.length??0)+'/30。',
-    '停留阶段为'+(s.outbox?stages[s.outbox.stage][1]:'全部签收')+'。',
-    '最后状态时间为 '+new Date(s.changed).toISOString()+'，授权窗口剩余 '+left+' 秒，'+(time>=deadline?'已过期':'未过期')+'。',
-    '异常恢复已预留 '+(lookups+reissues)+' 次，含 503 再派 '+reissues+' 次、事件补查 '+lookups+' 次。成功次数及未入账重试未知。',
-    '本地账本无法确认宿主是否在线、云端当前状态或监听器是否生效。',
-    ...(op==='resume'?['仅恢复本地许可，需由原宿主核对断点后继续。本命令不会启动宿主或重发未决消息。']:[]),
-    ...(['pause','stop'].includes(op)?['仅限制本地后续操作，已发出的请求仍可能完成，云端监听器没有变更。']:[])
+    'Local task '+modes[mode]+', round '+s.round+'/30, accepted '+(s.receipts?.length??0)+'/30.',
+    'Current stage is '+(s.outbox?stages[s.outbox.stage][1]:'all results accepted')+'.',
+    'Last change at '+new Date(s.changed).toISOString()+', remaining '+left+' seconds, '+(time>=deadline?'expired':'unexpired')+'.',
+    'Recovery reservations '+(lookups+reissues)+', with 503 reissues = '+reissues+' and event lookups = '+lookups+'. Successes and unrecorded retries are unknown.',
+    'Local records cannot confirm host connectivity, cloud state or listener activity.',
+    ...(op==='resume'?['Local permission restored. Verify the checkpoint on the original host. This does not start the host or resend pending messages.']:[]),
+    ...(['pause','stop'].includes(op)?['Only future local actions are restricted. Pending requests may complete. Cloud listeners are unchanged.']:[])
+
+
+
+
+
+
   ].join('\n')
 }
 
@@ -114,7 +124,7 @@ export function wake30(args,now=Date.now){
       return describe({...s,mode,changed},checkedAt,op)
     }finally{api.close()}
   }catch{
-    throw Error('操作未确认。请用 status 核对已有专用 Wake30 单任务文件、任务状态和有效期。文件忙或发生变化时请稍后核对。')
+    throw Error('Operation unconfirmed. Use status to verify the dedicated Wake30 file, task state and expiry. If the file is busy or changed, check again later.')
   }
 }
 

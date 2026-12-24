@@ -29,6 +29,6 @@ test('sanitized observations reproduce report, complete arithmetic chain and ind
   const html=report()
   assert.equal(html,read('RELAY-EVIDENCE.html'))
   assert.equal((html.match(/<tr>/g)||[]).length,22)
-  assert(html.includes('26 分 55 秒')&&html.includes('123 秒')&&html.includes('60 秒内签收 0 / 10'))
+  assert(html.includes('26 min 55 s')&&html.includes('123 s')&&html.includes('Accepted within 60 s: 0 / 10'))
   assert(!/https?:|<script/i.test(html))
 })

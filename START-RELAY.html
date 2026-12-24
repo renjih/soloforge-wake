@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>SoloForge Wake · Agent Relay 安装助手</title>
+<title>SoloForge Wake · Agent Relay setup</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6f4;color:#1a3535;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#f4f6f4;color:#1a3535;font:16px/1.65 system-ui,sans-serif}
 main{max-width:1090px;margin:36px auto;padding:0 20px}header{border-bottom:2px solid #183c3b;margin-bottom:24px}h1{font-size:clamp(28px,4vw,44px);letter-spacing:-1px;margin:4px 0}
 h2{font-size:20px;margin:0 0 12px}p{margin:8px 0 18px}small,.tip{color:#4d6666;font-size:14px}.brand{font-size:13px;letter-spacing:2px;color:#156859;font-weight:bold}
 section{padding:22px 24px;background:white;border:1px solid #dce3df;border-radius:12px;margin-bottom:16px}
@@ -14,60 +14,105 @@ button:hover{background:#113f37;color:white}button.alt{background:white;color:#1
 [hidden]{display:none!important}input[type=checkbox]{accent-color:#156651}footer{font-size:13px;color:#516864}@media(max-width:760px){.cols{display:block}main{margin:16px auto}section{padding:16px}}
 </style>
 <main>
-<header><div class="brand">SOLOFORGE WAKE　 /　 AGENT RELAY</div><h1>从一次双向唤醒开始</h1>
-<p>本页在本机生成配置，不联网、不保存邮箱、不代为授权。无需填写密码、令牌或密钥。</p></header>
+<header><div class="brand">SOLOFORGE WAKE / AGENT RELAY</div><h1>Test a two-way handoff</h1>
+<p>This offline worksheet generates rules for earlier experiments. It does not contact a provider, store addresses or authorize access. Never enter passwords, tokens or keys.</p></header>
+
 <div class="cols"><div>
-<section><h2>1　检查两端账号</h2>
+<section><h2>1. Check both accounts</h2>
 <div class="checks" id="checks">
-<label><input type="checkbox"> ChatGPT Work 云端或 dot 能创建 Relay 事件任务</label>
-<label><input type="checkbox"> Gemini 有英文自定义应用、History 和 Gmail 监控</label>
-<label><input type="checkbox"> 两端都看到同一专用工作区及正确的两个代理</label>
-<label><input type="checkbox"> 已确认收件身份专用，其他会话不会共用该身份订阅事件</label>
-<label><input type="checkbox"> 仅使用自己的两个测试邮箱，已审阅读写权限</label></div>
-<button class="alt" id="diagnose">检查准备情况</button><output id="diag">这是自报检查，无法从离线网页探测云端连接。</output></section>
-<section><h2>2　选择试验范围</h2>
-<label>ChatGPT 的 Relay 名称<input id="nameA" maxlength="64" autocomplete="off" placeholder="Example-ChatGPT"></label>
-<small>安装前请在专用工作区逐项检查 Gemini 身份查询、读取与发送权限。两端确认代理 ID 字符串后再启用任务。验收时请核对实际后台工作线程。</small>
-<label>Gemini 的 Relay 名称<input id="nameB" maxlength="64" autocomplete="off" placeholder="Example-Gemini"></label>
-<small>复制 Relay 工作区中本人核对的两个名称。仅当实际名称与示例一致时才可同时留空。不要填邮箱或密钥。</small>
-<label><input type="checkbox" id="named"> 使用我本人指定并已注册的 ChatGPT 独立身份</label>
-<small>只在使用独立收件名时勾选。两端名单核对后再生成。事件线程必须先绑定这个名字。普通连接请保留未选。</small>
-<details><summary>可选 · 自动核对双端身份</summary>
-<small>分别让两端返回 list_relay_agents 的精简 JSON，仅保留 workspace_id、total_matching、truncated 和 agents 中的 name、agent_id、is_mine。ID 必须是带引号的字符串。只绑定指定两个自有代理，完整名单可包含其他身份。不要粘贴密钥、链接或完整会话。检查只比较你提供的记录。</small>
-<label>ChatGPT 记录<textarea id="rosterA" autocomplete="off" spellcheck="false" style="min-height:82px"></textarea></label>
-<label>Gemini 记录<textarea id="rosterB" autocomplete="off" spellcheck="false" style="min-height:82px"></textarea></label>
-<button id="verify" class="alt">核对并绑定身份</button><output id="verified" aria-live="polite">未绑定，需手动核对。</output></details>
-<label>发信 Gmail<input id="from" type="email" autocomplete="off" placeholder="ChatGPT 连接的发信邮箱"></label>
-<label>收信 Gmail<input id="to" type="email" autocomplete="off" placeholder="Gemini 监控的邮箱"></label>
-<label>方案<select id="mode"><option value="1">首次试验 · 1 轮</option><option value="10">独立监控 · 10 轮</option><option value="pilot">实验性 · 同一项目最多 3 次单轮任务</option><option value="bounded">专用身份 · 同一项目只读签收（实验）</option><option value="lanes">专用身份 · 八个监听分配十轮（实验）</option></select></label>
-<label id="projectBox" hidden>项目代号<input id="project" maxlength="12" placeholder="留空自动生成，或填 4–12 位大写字母和数字"></label>
-<div id="scopeBox" hidden><p>仅适用于已选专用身份，须先绑定两端名单。请在专用私信内核对历史，输入最后一条已有消息作为边界。没有历史请先做首次试验。</p>
-<label>Relay 私信的 conversation_id<input id="conversation" autocomplete="off" maxlength="90"></label>
-<label>最后一条消息的 message_id<input id="anchor" autocomplete="off" maxlength="90"></label>
-</div><small id="cost">需要一个 Gemini 监控和一个 ChatGPT 事件任务。</small><br>
-<button id="make">生成新配置</button><button class="alt" id="reset">清空本页</button>
-<output id="feedback" aria-live="polite">每次生成都会使用全新编号。勿用于正在运行的任务。</output></section>
+<label><input type="checkbox"> My ChatGPT Work chat or dot supports Relay event tasks</label>
+<label><input type="checkbox"> Gemini supports custom apps, History and Gmail monitors</label>
+<label><input type="checkbox"> Both clients see the intended agents in the same dedicated workspace</label>
+<label><input type="checkbox"> No other chat subscribes under this receiving identity</label>
+<label><input type="checkbox"> I control both test mailboxes and have reviewed their permissions</label></div>
+<button class="alt" id="diagnose">Check readiness</button><output id="diag">This checks your selections only. Cloud connectivity requires a live test.</output></section>
+<section><h2>2. Choose the experiment</h2>
+<label>ChatGPT Relay name<input id="nameA" maxlength="64" autocomplete="off" placeholder="Example-ChatGPT"></label>
+<small>Check that Gemini can verify its identity and read and send messages in the test workspace. Confirm both string IDs and inspect the actual background thread.</small>
+<label>Gemini Relay name<input id="nameB" maxlength="64" autocomplete="off" placeholder="Example-Gemini"></label>
+<small>Use the names from your verified roster. Leave both blank only if the examples match. Do not paste email addresses or keys here.</small>
+<label><input type="checkbox" id="named"> Use my registered, dedicated ChatGPT identity</label>
+<small>For a separate receiver, compare both rosters and bind the event thread to this name first. Leave unchecked for a standard connection.</small>
+<details><summary>Optional identity check</summary>
+<small>From each client, copy only workspace_id, total_matching, truncated and agents with name, agent_id and is_mine from list_relay_agents as JSON. Keep IDs as quoted strings. Include the whole roster. Only the two named agents you own will be bound. Exclude keys, links and chat history. Only the supplied records are checked.</small>
+<label>ChatGPT roster<textarea id="rosterA" autocomplete="off" spellcheck="false" style="min-height:82px"></textarea></label>
+<label>Gemini roster<textarea id="rosterB" autocomplete="off" spellcheck="false" style="min-height:82px"></textarea></label>
+<button id="verify" class="alt">Verify and bind</button><output id="verified" aria-live="polite">Unbound. Verify manually.</output></details>
+<label>Sending Gmail address<input id="from" type="email" autocomplete="off" placeholder="Sender connected to ChatGPT"></label>
+<label>Receiving Gmail address<input id="to" type="email" autocomplete="off" placeholder="Inbox monitored by Gemini"></label>
+<label>Mode<select id="mode"><option value="1">First trial · 1 round</option><option value="10">Separate monitors · 10 rounds</option><option value="pilot">Pilot · up to 3 one-round tasks per project</option><option value="bounded">Dedicated · read-only acceptance (experimental)</option><option value="lanes">Dedicated · 8 monitors for 10 rounds (experimental)</option></select></label>
+<label id="projectBox" hidden>Project code<input id="project" maxlength="12" placeholder="Blank or 4–12 uppercase letters and digits"></label>
+<div id="scopeBox" hidden><p>Bind the dedicated identity using both rosters first. In the private DM, locate the last existing message and use it as the boundary. If there is no history, run the first trial instead.</p>
+<label>Relay DM conversation_id<input id="conversation" autocomplete="off" maxlength="90"></label>
+<label>Last message_id<input id="anchor" autocomplete="off" maxlength="90"></label>
+</div><small id="cost">Requires one Gemini monitor and one ChatGPT event task.</small><br>
+<button id="make">Generate configuration</button><button class="alt" id="reset">Clear form</button>
+<output id="feedback" aria-live="polite">Each configuration gets a new run ID. Do not regenerate an active run.</output></section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 </div><div>
-<section><h2>3　按顺序在客户端设置</h2>
-<ol><li>把监控规则交给 Gemini 的 Scheduled 入口。确认实际保存的轮次、邮箱、截止时间与触发状态。</li>
-<li>在支持事件的 ChatGPT 云端对话中设置唯一的 Relay 监听，只允许来自指定 Gemini 身份的私信。同一连接的同一收件身份只会唤醒最新订阅的对话。若其他对话使用该身份，请先停下，给本次对话指定独立身份后重新核对双方名单。</li>
-<li>先在第 4 步核对已保存的查询。确认本编号在双方会话和邮箱均为空，再在 ChatGPT 发出一次启动请求。若出现权限确认，由本人核对，计为辅助试验。</li></ol>
-<label>选择要复制的内容<select id="part" disabled><option>请先生成配置</option></select></label>
-<textarea id="body" readonly spellcheck="false" aria-label="本次规则" placeholder="生成后分步显示。请勿将带邮箱的规则公开。"></textarea>
-<button id="copy" disabled>复制当前内容</button><button class="alt" id="again" hidden>生成同项目下一次启动请求</button>
+<section><h2>3. Configure the clients in order</h2>
+<ol><li>Save the monitors in Gemini Scheduled. Check the saved rounds, mailboxes, expiry and active state.</li>
+<li>In an event-capable ChatGPT cloud chat, subscribe only to Relay DMs from the designated Gemini identity. If another chat uses the same receiver, stop and verify a dedicated identity on both sides to avoid replacing its subscription.</li>
+<li>Verify saved queries in step 4. Check both histories and mailboxes for earlier uses of this run ID. Launch once in ChatGPT. If you approve a prompt, record the trial as assisted.</li></ol>
+<label>Instructions to copy<select id="part" disabled><option>Generate a configuration first</option></select></label>
+<textarea id="body" readonly spellcheck="false" aria-label="Run instructions" placeholder="Instructions appear here. Keep mailbox details private."></textarea>
+<button id="copy" disabled>Copy instructions</button><button class="alt" id="again" hidden>Prepare next launch for this project</button>
+
+
+
+
+
+
 <p class="tip" id="copied" role="status"></p></section>
-<section><h2>4　发信前核对实际过滤器</h2>
-<p>在 Gemini 的 Scheduled 页面逐个打开已保存任务，仅复制 “When I get an email filtered by” 后面的查询，去掉外层反引号。每行一条。不要从创建回复或本页规则里复制。</p>
-<label>实际查询<textarea id="filters" autocomplete="off" spellcheck="false" style="min-height:92px"></textarea></label>
-<button class="alt" id="audit">比对过滤条件</button>
-<p>若创建时提示达到上限，请刷新任务清单，核实每一项都在启用区。只暂停自己已结束的实验。若仅有缺项，第 ① 项将提供补建规则。补建后再次刷新并核对全部查询。</p>
-<output id="match" aria-live="polite">需生成配置后检查。另请核对正文、接收身份和截止时间。</output></section>
-<section><h2>5　核对结果</h2>
-<p>首轮应有一条 ASK 17、一条 RESULT 34、收发各一封对应标记，以及 ChatGPT 自动验收记录。十轮应为 20 条私信、10 个邮件会话，最终 18430。仅显示 queued 或 Active 时仍未通过。</p>
-<p>若出现 503 auth_unavailable，先查失败的是读取还是发送。仅专用只读签收方案的 Gemini 监听允许按服务提示对特定读取重试一次。遇到授权确认、第二次错误或写入不明时先停止。不要把已排队当成未送达。</p>
-<p><b>卡住时先暂停。</b> 检查 Gemini 的 Waiting for your input、双方授权、历史是否截断，以及 ChatGPT 当前对话的实际事件记录。不要重发不确定的消息。</p>
-<p class="tip">停止时先暂停双方任务，确认没有在途动作。清空本页不会变更云端任务、授权或剪贴板。详见 docs/legacy.md。</p></section>
-</div></div><footer>原生方式无需部署 Worker 或 Apps Script。实验性规则尚未通过长期实测。任何新项目均需独立核对授权范围。</footer></main>
+<section><h2>4. Verify saved filters before sending</h2>
+<p>Open each saved task in Gemini Scheduled. Copy only the query after “When I get an email filtered by” without surrounding backticks. Use one per line. Read them from the saved tasks, since generated instructions cannot confirm installation.</p>
+<label>Saved queries<textarea id="filters" autocomplete="off" spellcheck="false" style="min-height:92px"></textarea></label>
+<button class="alt" id="audit">Compare filters</button>
+<p>If you hit a limit, refresh the active list. Pause only completed experiments you own. When entries are missing, use the first set of instructions to add them. Refresh and verify all queries again.</p>
+<output id="match" aria-live="polite">Generate the configuration first. Also verify each body, receiver and expiry.</output></section>
+<section><h2>5. Verify the outcome</h2>
+<p>For round one, check ASK 17, RESULT 34, one matching marker in each mailbox and a final automatic acceptance in ChatGPT. Ten rounds should produce 20 DMs, 10 email threads and a final value of 18430. Queued or active status is insufficient.</p>
+<p>On 503 auth_unavailable, distinguish a failed read from an uncertain send. Only the dedicated read-only acceptance mode allows one specific Gemini read retry after the instructed delay. Stop on a permission prompt, second error or uncertain write. A queued message may still arrive.</p>
+<p><b>Pause if progress stops.</b> Check Gemini for “Waiting for your input”, both authorizations, truncated histories and the actual ChatGPT event thread. Avoid resending any uncertain write.</p>
+<p class="tip">Pause both tasks and check for in-flight work. Clearing this form leaves cloud tasks, permissions and clipboard contents unchanged. See docs/legacy.md.</p></section>
+</div></div><footer>This route requires no Worker or Apps Script. Long-term operation remains unverified. Check permissions separately for each project.</footer></main>
+
+
+
+
+
+
+
+
+
+
+
 <script>
 // Generates bounded rules for installed consumer apps. Never calls a service.
 // Names are locally pinned configuration. Do not derive them from a message.
@@ -258,24 +303,24 @@ const el=id=>document.getElementById(id)
 let options=[],session=null,binding='',pins=null
 const notice=(id,msg,warn=false)=>{el(id).textContent=msg;el(id).className=warn?'warn':''}
 function diagnosis(){
-  const labels=['先确认当前对话支持事件任务。','先确认 Gemini 支持自定义应用和 Gmail 监控。','请在双方完整名单中核对工作区和代理身份。','先核查旧订阅和来源范围。','请先核对邮箱和权限。']
+  const labels=['Confirm this chat supports event tasks.','Check Gemini custom apps and Gmail monitoring.','Compare workspace and identities on both complete rosters.','Check existing subscriptions and allowed senders.','Verify mailboxes and permissions.']
   const missing=Array.from(document.querySelectorAll('#checks input')).findIndex(x=>!x.checked)
-  notice('diag',missing<0?'自报前置条件齐全，仍需实际探针。':labels[missing],missing>=0)
+  notice('diag',missing<0?'Checklist complete. Run a live probe to verify connectivity.':labels[missing],missing>=0)
   return missing<0
 }
 function invalidate(){
   el('filters').value=''
-  notice('match','未核对。')
-  session=null;options=[];el('body').value='';el('part').replaceChildren(new Option('请先生成配置','0'))
+  notice('match','Unchecked.')
+  session=null;options=[];el('body').value='';el('part').replaceChildren(new Option('Generate a configuration first','0'))
   el('part').disabled=el('copy').disabled=el('again').hidden=true
   el('copied').textContent=''
-  notice('feedback','配置尚未生成。')
+  notice('feedback','No configuration yet.')
 }
 function display(){
   if(Number(el('part').value)===2&&(!session?.matched||Date.now()>=Date.parse(session.until))){
     el('body').value=''
     el('copy').disabled=true
-    el('copied').textContent='启动请求已锁定。请先完成第 4 步，过期后请重新配置。'
+    el('copied').textContent='Launch locked. Complete step 4 first. Generate a new configuration after expiry.'
     return
   }
   el('copy').disabled=!session
@@ -285,17 +330,17 @@ function display(){
 function resetBinding(){
   binding='';pins=null
   invalidate()
-  notice('verified','未绑定，需手动核对。')
+  notice('verified','Unbound. Verify manually.')
 }
 function bindPair(){
   const a=el('nameA').value.trim(),b=el('nameB').value.trim()
   binding=enrollment(a||b?{chatgpt:a,gemini:b}:undefined,el('rosterA').value,el('rosterB').value,x=>pins=x)
   el('rosterA').value=el('rosterB').value=''
-  notice('verified','两份名单一致。已绑定工作区与代理 ID，已清空输入记录。仍需真实唤醒测试。')
+  notice('verified','Rosters match. Workspace and agent IDs bound. Inputs cleared. Verify wake-up with a live trial.')
 }
 el('verify').onclick=()=>{
   resetBinding()
-  try{bindPair()}catch{notice('verified','核对失败。请检查名称、双端完整名单、自有身份与字符串 ID。',true)}
+  try{bindPair()}catch{notice('verified','Check both complete rosters, names, ownership and string IDs.',true)}
 }
 for(const id of ['rosterA','rosterB'])el(id).oninput=resetBinding
 function generate(next){
@@ -303,7 +348,7 @@ function generate(next){
     if(!diagnosis())throw Error('check')
     const bounded=el('mode').value==='bounded',lanes=el('mode').value==='lanes'
     const test=bounded||el('mode').value==='pilot'
-    if(next&&session&&!session.matched)return notice('feedback','过滤器未通过核对。保留原编号，暂停新任务。',true)
+    if(next&&session&&!session.matched)return notice('feedback','Filters unverified. Keep the run ID and pause new tasks.',true)
     if(next&&(!test||!session||session.count>=3||Date.now()>=Date.parse(session.until)))throw Error('expired')
     const rounds=lanes||el('mode').value==='10'?10:1
     const until=next?session.until:new Date(Date.now()+(test?240:rounds===10?120:30)*60000).toISOString().slice(0,16)+':00Z'
@@ -331,8 +376,8 @@ function generate(next){
     const named=el('named').checked
     if(named&&(!chatgpt||!gemini||!binding))throw Error('Named identity needs both verified rosters')
     const launch=plan.launch||(lanes?'Use dedicated private conversation '+el('conversation').value.trim()+' and require the most recent DM ID still equals '+el('anchor').value.trim()+'. ':'' )+'Only on my explicit request before '+until+' check the event task still owns the route and no other chat uses this same receiving identity for events. Stop if ambiguous or superseded. Verify my dedicated '+agents.chatgpt+' and '+agents.gemini+' pair, active filters and no existing record or email for '+config.run+'. As '+agents.chatgpt+' use Agent Relay send_relay_message to '+agents.gemini+' once, idempotency_key '+seed.key+', exact two-line DM below. After reading back one matching DM with the same ID, send one new plain text Gmail from '+config.sender+' to '+config.inbox+' with subject and body both '+seed.mail+'. No retries, links, attachments, or other actions. Stop if ambiguous. DM:\\n'+seed.text
-    if(!next)options=[['① Gemini 监控',test?plan.gemini:plan.batch],['② ChatGPT 事件条件与动作',test?plan.chatgpt:'Check across chats for any existing event subscription under this receiving identity first, even with a different sender. Stop if uncertain or if any would be replaced. Create one cloud event task for Agent Relay relay.message filtered to my '+agents.gemini+' peer. Do not run now. Save the following rule. '+plan.chatgpt]]
-    options[2]=['③ ChatGPT 单次启动',launch]
+    if(!next)options=[['① Gemini monitors',test?plan.gemini:plan.batch],['② ChatGPT event trigger and action',test?plan.chatgpt:'Check across chats for any existing event subscription under this receiving identity first, even with a different sender. Stop if uncertain or if any would be replaced. Create one cloud event task for Agent Relay relay.message filtered to my '+agents.gemini+' peer. Do not run now. Save the following rule. '+plan.chatgpt]]
+    options[2]=['③ ChatGPT single launch',launch]
     if(binding)options=options.map(([label,prompt],i)=>[label,(!next||i===2)?binding.trim()+' '+prompt:prompt])
     if((bounded||lanes)&&!next){
       options[1][1]='In my existing dedicated chat as '+chatgpt+' only, check for conflicting subscriptions across chats. Stop on conflict or uncertainty. Require one active relay.message task filtered to '+gemini+'. Never replace an existing task or create duplicates. Do not run now. Use this exact action for this experiment. '+profile.action
@@ -342,25 +387,25 @@ function generate(next){
         '. Verify identity before subscribing. Put the following identity binding first in the saved event action. '+
         namedReceiver(agents,rule)]
     }
-    if(!next){el('filters').value='';notice('match','请粘贴 '+plan.plans.length+' 条实际查询。')}
+    if(!next){el('filters').value='';notice('match','Paste '+plan.plans.length+' saved queries.')}
     session={matched:next&&session.matched,count:next?session.count+1:1,until,filters:plan.plans.map(x=>x.filter),
       original:options[0][1],perRound:plan.perRound,lanes}
     el('part').replaceChildren(...options.map(([name],i)=>new Option(name,String(i))))
     el('part').value=next?'2':'0';el('part').disabled=el('copy').disabled=false
     el('again').hidden=!test||session.count>=3
-    notice('feedback','编号 '+config.run+' · 到期 '+new Date(until).toLocaleString()+(test?' · 实验性复用，上一任务结束后才可启动下一次。':''),test)
+    notice('feedback','Run '+config.run+' · expires '+new Date(until).toLocaleString('en-US')+(test?' · Wait for the previous task to finish before reuse.':''),test)
     display()
-  }catch(e){invalidate();notice('feedback','生成失败。请检查前置条件、代理名、邮箱、项目代号、私信边界及有效期。独立身份须先核验双端名单。',true)}
+  }catch(e){invalidate();notice('feedback','Check prerequisites, agents, mailboxes, project code, DM boundary and expiry. Bind both rosters for a dedicated identity.',true)}
 }
 el('make').onclick=()=>generate(false)
 function lockLaunch(){
   if(session){session.matched=false;options[0][1]=session.original}
   display()
 }
-el('filters').oninput=()=>{lockLaunch();notice('match','查询有变动，请重新核对。')}
+el('filters').oninput=()=>{lockLaunch();notice('match','Queries changed. Verify again.')}
 el('audit').onclick=()=>{
   lockLaunch()
-  if(!session||Date.now()>=Date.parse(session.until))return notice('match','请先生成有效配置。',true)
+  if(!session||Date.now()>=Date.parse(session.until))return notice('match','Generate a valid configuration first.',true)
   try{
     const r=auditFilters(session.filters,el('filters').value)
     const gaps=missingPlans(session.filters,el('filters').value)
@@ -369,19 +414,19 @@ el('audit').onclick=()=>{
         gaps.map(n=>session.perRound[n-1]).join('\\n')
       if(!session.lanes)el('part').value='0'
       display()
-      notice('match','启动已锁定。第 ① 项只含第 '+gaps.join('、')+(session.lanes?' 号监听。':' 轮。')+'先刷新确认缺项，补建后重新核对全部查询。',true)
+      notice('match','Launch locked. The first option covers only these '+(session.lanes?'monitors':'rounds')+' — '+gaps.join(', ')+'. Refresh, confirm missing entries, add them and verify all queries.',true)
       return
     }
-    if(!r.ok)return notice('match','暂停发信。缺失或重复的规则序号 '+(r.mismatch.join('、')||'无')+'，额外或不匹配的查询 '+r.extra+' 条。检查编号、轮次与占位符。',true)
+    if(!r.ok)return notice('match','Pause sending. Missing or duplicate rules — '+(r.mismatch.join(', ')||'none')+'. Extra or mismatched queries — '+r.extra+'. Check the run ID, rounds and placeholders.',true)
     session.matched=true;display()
-    notice('match','查询逐字匹配。仍需检查执行计划和权限。')
-  }catch{notice('match','请检查粘贴内容。仅输入查询行。',true)}
+    notice('match','Exact filter match. Check schedule and permissions.')
+  }catch{notice('match','Enter only saved query lines.',true)}
 }
 el('again').onclick=()=>generate(true)
 el('part').onchange=display
 el('diagnose').onclick=diagnosis
-el('copy').onclick=async()=>{display();if(el('copy').disabled)return;el('body').select();try{await navigator.clipboard.writeText(el('body').value);el('copied').textContent='已复制，含私人配置。'}catch{el('copied').textContent='已选中，请用 Ctrl+C 或 Command+C 复制。'}}
-for(const input of document.querySelectorAll('input,#mode'))input.oninput=()=>{invalidate();const m=el('mode').value;el('scopeBox').hidden=m!=='bounded'&&m!=='lanes';el('projectBox').hidden=m!=='pilot'&&m!=='bounded';el('cost').textContent=m==='lanes'?'需 8 个可用监控，第 1 与 9 轮、第 2 与 10 轮分别共用。核实两项均可再次触发。总共 10 封邮件。':m==='bounded'?'一条项目监控，最多三项。服务可能延迟。若有已安装的专用任务，核对后只在原任务中更新说明。':m==='10'?'需要 10 个 Gemini 监控，预计 10 封邮件。':m==='pilot'?'仅测数字，4 小时内最多 3 次。同一监听曾等待超过 12 分钟，勿用于紧急任务。':'先测一轮，预计 1 封。'}
+el('copy').onclick=async()=>{display();if(el('copy').disabled)return;el('body').select();try{await navigator.clipboard.writeText(el('body').value);el('copied').textContent='Copied. Contains private configuration.'}catch{el('copied').textContent='Selected. Press Ctrl+C or Command+C to copy.'}}
+for(const input of document.querySelectorAll('input,#mode'))input.oninput=()=>{invalidate();const m=el('mode').value;el('scopeBox').hidden=m!=='bounded'&&m!=='lanes';el('projectBox').hidden=m!=='pilot'&&m!=='bounded';el('cost').textContent=m==='lanes'?'Eight monitors and ten emails. Check that monitors 1 and 2 can fire again for rounds 9 and 10.':m==='bounded'?'One monitor for up to three tasks. Expect delays. Verify any existing dedicated task before updating its instructions.':m==='10'?'Ten monitors and ten emails.':m==='pilot'?'Up to three numeric trials in four hours. Monitor reuse took over 12 minutes in one trial. Avoid urgent tasks.':'One round and one email.'}
 for(const id of ['nameA','nameB'])el(id).oninput=resetBinding
-el('reset').onclick=()=>{for(const i of document.querySelectorAll('input')){if(i.type==='checkbox')i.checked=false;else i.value=''}el('rosterA').value=el('rosterB').value='';resetBinding();notice('diag','已清空。云端配置和剪贴板不受影响。')}
+el('reset').onclick=()=>{for(const i of document.querySelectorAll('input')){if(i.type==='checkbox')i.checked=false;else i.value=''}el('rosterA').value=el('rosterB').value='';resetBinding();notice('diag','Form cleared. Cloud settings and clipboard unchanged.')}
 </script></html>

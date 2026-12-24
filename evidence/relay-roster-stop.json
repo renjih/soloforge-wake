@@ -68,7 +68,7 @@
       "result": "2024-06-13T15:39:27.000Z",
       "workerStart": "2024-06-13T15:40:14.000Z",
       "end": "2024-06-13T15:41:22.000Z",
-      "outcome": "V2 BLOCKED 7 第8轮私信已入队，但回执校验未通过。未发送邮件，未重试。"
+      "outcome": "V2 BLOCKED 7 Round 8 DM queued, receipt verification failed. No email or retry."
     }
   ],
   "interrupted": {

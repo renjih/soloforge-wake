@@ -41,8 +41,8 @@ test('wake30 offline status is read-only, bounded and redacted even when run as 
   f.step(12500)
   unchanged(f.path,()=>{
     const text=f.cli('status')
-    for(const s of ['第 1/30 轮','已签收 0/30','等待派单','未过期','剩余 3588 秒',
-      '异常恢复已预留 0 次','无法确认宿主','云端当前状态',new Date(f.now()-12500).toISOString()])
+    for(const s of ['round 1/30','accepted 0/30','waiting to dispatch','unexpired','remaining 3588 seconds',
+      'Recovery reservations 0','cannot confirm host','cloud state',new Date(f.now()-12500).toISOString()])
       assert.ok(text.includes(s))
     const entry=fileURLToPath(new URL('../tools/wake30.mjs',import.meta.url))
     for(const [op,code] of [['status',0],['stop',1]]){
@@ -60,11 +60,11 @@ test('wake30 offline pause and resume preserve pending reservations and require 
   const f=local(t)
   const held=await f.db.dispatch(f.ref,{inspect:f.input,sendAsk:async()=>{throw Error('unknown')}})
   assert.equal(held.decision,'UNCERTAIN')
-  assert.match(f.cli('status'),/派单已预留/)
+  assert.match(f.cli('status'),/request reserved/)
   const before=f.db.checkpoint(f.ref)
-  assert.match(f.cli('pause'),/已暂停/)
+  assert.match(f.cli('pause'),/paused/)
   assert.throws(()=>f.cli('pause'))
-  assert.match(f.cli('resume'),/不会启动宿主或重发未决消息/)
+  assert.match(f.cli('resume'),/does not start the host or resend pending messages/)
   const after=f.db.checkpoint(f.ref)
   assert.equal(after.stage,'ASK_RESERVED')
   assert.equal(after.revision,before.revision+2)
@@ -72,7 +72,7 @@ test('wake30 offline pause and resume preserve pending reservations and require 
   assert.equal(f.writes.length,0)
   assert.throws(()=>f.cli('resume'))
   for(const bad of [[],['--yes'],['--confirm','dup']])assert.throws(()=>f.cli('stop',...bad),/--confirm/)
-  assert.match(f.cli('stop','--confirm'),/已终止/)
+  assert.match(f.cli('stop','--confirm'),/stopped/)
   const rev=f.db.ticket(f.ref).revision
   assert.throws(()=>f.cli('resume'))
   assert.throws(()=>f.cli('stop','--confirm'))
@@ -91,19 +91,19 @@ test('wake30 offline distinguishes 503 and lookup reservations from successful r
   assert.equal(reissue.decision,'REISSUED')
   await f.ports.sendAsk(reissue.command)
   assert.equal(db.verify(ref,f.input()).decision,'ASK_STORED')
-  assert.match(f.cli('status'),/等待发唤醒信号/)
+  assert.match(f.cli('status'),/waiting to send marker/)
   await db.dispatch(ref,{inspect:f.input,sendMarker:f.ports.sendMarker})
-  assert.match(f.cli('status'),/唤醒信号已预留/)
+  assert.match(f.cli('status'),/marker reserved/)
   assert.equal(db.verify(ref,f.input()).decision,'MARKER_OBSERVED')
   assert.equal(db.reserveLookup(ref,{ticket:db.ticket(ref)}).decision,'LOOKUP_RESERVED')
   const status=f.cli('status')
-  assert.match(status,/等待结果和签收证据/)
-  assert.match(status,/预留 2 次，含 503 再派 1 次、事件补查 1 次。成功次数及未入账重试未知/)
+  assert.match(status,/waiting for result and acceptance evidence/)
+  assert.match(status,/reservations 2, with 503 reissues = 1 and event lookups = 1. Successes and unrecorded retries are unknown/)
   const {event}=f.reply()
   const cloud={turnId:'private-turn',eventId:event.eventId,startedAt:Math.floor(f.now()/1000),completedAt:Math.floor(f.now()/1000)}
   assert.equal(db.event(ref,{...f.input(),event,cloud}).decision,'LOCAL_RECEIPT')
   const accepted=f.cli('status')
-  assert.match(accepted,/第 2\/30 轮，已签收 1\/30/)
+  assert.match(accepted,/round 2\/30, accepted 1\/30/)
   assert.doesNotMatch(accepted,/private-turn|evtmsg|alpha|beta/)
 })
 
@@ -113,7 +113,7 @@ test('wake30 offline refuses expiration, including expiry between preflight and 
   unchanged(f.path,()=>{
     assert.throws(()=>wake30(['pause',f.path],()=>{if(++calls===2)f.step(3600000);return f.now()}))
     assert.equal(calls,2)
-    assert.match(f.cli('status'),/剩余 0 秒，已过期/)
+    assert.match(f.cli('status'),/remaining 0 seconds, expired/)
     assert.throws(()=>f.cli('pause'))
     assert.throws(()=>f.cli('stop','--confirm'))
   })
