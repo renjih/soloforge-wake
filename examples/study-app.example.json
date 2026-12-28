@@ -1,0 +1,29 @@
+{
+  "project": "ExampleStudy",
+  "run": "00000000000000000000",
+  "cap": 30,
+  "durationMinutes": 480,
+  "wrapMinutes": 0,
+  "funding": "included-quota-only",
+  "clients": [
+    {
+      "client": "codex"
+    },
+    {
+      "client": "gemini-app",
+      "sender": "owner@example.invalid",
+      "receiver": "peer@example.invalid",
+      "folder": "PRIVATE_RESULT_FOLDER_ID",
+      "senderGrant": "/private/credentials/sender.private.json",
+      "receiverGrant": "/private/credentials/receiver.private.json",
+      "port": 17323,
+      "origin": "https://gateway.example.invalid"
+    }
+  ],
+  "brief": {
+    "objective": "Replace with the actual research objective and scope.",
+    "baseline": "Specify the existing baseline, controls and assumptions.",
+    "acceptance": "Specify the independent evidence and holdout criteria for each round."
+  },
+  "inputs": []
+}

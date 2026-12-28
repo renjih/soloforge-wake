@@ -1,41 +1,65 @@
 import {DatabaseSync} from 'node:sqlite'
+import {immediate} from './transaction.mjs'
 
 // Both versions share a uniqueness constraint. A run can have only one owner.
 // The original JSON layout and table are retained. No migration on open.
 export class RunStore{
   #db
   #owner
-  constructor(path,owner){
+  #select
+  #update
+  #saveObject
+  #readObject
+  constructor(path,owner,{artifacts=false}={}){
     this.#owner=owner
     this.#db=new DatabaseSync(path)
     this.#db.exec('PRAGMA busy_timeout=2000; CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, entry TEXT NOT NULL)')
+    this.#select=this.#db.prepare('SELECT entry FROM runs WHERE id=?')
+    this.#update=this.#db.prepare('UPDATE runs SET entry=? WHERE id=?')
+    if(artifacts){
+      this.#db.exec(`PRAGMA synchronous=FULL;
+      CREATE TABLE IF NOT EXISTS objects(
+        run TEXT NOT NULL, sha TEXT NOT NULL, bytes BLOB NOT NULL,
+        PRIMARY KEY(run,sha)) WITHOUT ROWID`)
+      this.#saveObject=this.#db.prepare('INSERT INTO objects VALUES (?,?,?) ON CONFLICT DO NOTHING')
+      this.#readObject=this.#db.prepare('SELECT bytes FROM objects WHERE run=? AND sha=?')
+    }
   }
   close(){this.#db.close()}
-  create(s){
+  create(s,prepare){
     if(s.owner!==this.#owner)throw Error('Run type mismatch')
-    this.#db.prepare('INSERT INTO runs VALUES(?,?)').run(s.run,JSON.stringify(s))
+    return immediate(this.#db,()=>{
+      prepare?.(s)
+      this.#db.prepare('INSERT INTO runs VALUES(?,?)').run(s.run,JSON.stringify(s))
+    })
+  }
+  saveBytes(run,sha,bytes){
+    if(!this.#db.isTransaction)throw Error('Files must be committed with their record')
+    this.#saveObject.run(run,sha,bytes)
+  }
+  readBytes(run,sha){
+    return this.#readObject.get(run,sha)?.bytes
   }
   list(project){
     if(typeof project!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(project))throw Error('Invalid project')
     return this.#db.prepare('SELECT entry FROM runs').all().map(r=>JSON.parse(r.entry))
       .filter(s=>s.project===project&&s.owner===this.#owner)
   }
-  get({run,project}){
-    const record=this.#db.prepare('SELECT entry FROM runs WHERE id=?').get(run)
+  #read({run,project}){
+    const record=this.#select.get(run)
     const s=record&&JSON.parse(record.entry)
     if(!s||s.run!==run||s.project!==project||s.owner!==this.#owner)throw Error('Relay evidence or scope conflict')
-    return s
+    return {s,before:record.entry}
   }
-  // No I/O, promises or external writes in this callback.
+  get(ref){return this.#read(ref).s}
   update(ref,change){
-    this.#db.exec('BEGIN IMMEDIATE')
-    try{
-      const s=this.get(ref),result=change(s)
-      if(result?.then||s.run!==ref.run||s.project!==ref.project||s.owner!==this.#owner)
+    return immediate(this.#db,()=>{
+      const {s,before}=this.#read(ref),result=change(s)
+      if(s.run!==ref.run||s.project!==ref.project||s.owner!==this.#owner)
         throw Error('Invalid transaction')
-      this.#db.prepare('UPDATE runs SET entry=? WHERE id=?').run(JSON.stringify(s),s.run)
-      this.#db.exec('COMMIT')
+      const entry=JSON.stringify(s)
+      if(entry!==before)this.#update.run(entry,s.run)
       return result
-    }catch(error){this.#db.exec('ROLLBACK');throw error}
+    })
   }
 }

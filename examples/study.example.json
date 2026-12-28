@@ -1,0 +1,23 @@
+{
+  "project": "ExampleStudy",
+  "run": "00000000000000000000",
+  "cap": 30,
+  "durationMinutes": 480,
+  "wrapMinutes": 0,
+  "funding": "included-quota-only",
+  "clients": [
+    {
+      "client": "codex"
+    },
+    {
+      "client": "agy",
+      "model": "gemini-4-neon-high"
+    }
+  ],
+  "brief": {
+    "objective": "Replace with the actual research objective and scope.",
+    "baseline": "Specify the existing baseline, controls and assumptions.",
+    "acceptance": "Specify the independent evidence and holdout criteria for each round."
+  },
+  "inputs": []
+}

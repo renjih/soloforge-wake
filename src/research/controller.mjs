@@ -1,0 +1,536 @@
+import {RunStore} from '../storage/run-store.mjs'
+import {key} from '../runs/state.mjs'
+import {vault, jsonHash, sha256, correctionFor, applyCorrection, requireThat as check} from './files.mjs'
+import {OWNER, initial, finalModes, mode, trace, enqueue, wire, reserve, notice, matches,
+  owns, scheduleRecovery, processResult, validId, finishJob, expand, retryClosed} from './flow.mjs'
+import {summarize} from './metrics.mjs'
+import {validateLedger} from './integrity.mjs'
+import {recheckAllowed} from './repair.mjs'
+
+const time = (x, lo, hi) => Number.isSafeInteger(x) && x >= lo && x <= hi
+const providerId=x=>typeof x==='string' && /^[A-Za-z0-9_.-]{1,256}$/.test(x)
+const receiptSources = new Set(['direct','private-file','execution-log'])
+const statuses = new Set(['configured','subscribed','event','delivered','dead-letter','offline',
+  'unknown','auth-required','confirmation','unavailable','absent','client-ready','marker-dispatch','located','prepared','sent',
+  'artifact','writing','verified-file'])
+
+// This is a trusted host interface. Untrusted answers are data, never control operations.
+export function openResearch(path, {project, run}, {policy, now = Date.now} = {}) {
+  check(validId(project) && validId(run) && policy && typeof now === 'function', 'Missing study binding')
+  check(typeof path === 'string' && (path === ':memory:' || path.endsWith('.wake.sqlite')), 'Use a private .wake.sqlite')
+  const ref = {project,run}
+  const db = new RunStore(path, OWNER, {artifacts:true})
+  const storage = vault(db,run)
+  let closed=false
+  function read() {
+    const s = db.get(ref)
+    check(s.policy === policy.id, 'Wrong research adapter')
+    return s
+  }
+  function update(fn) {
+    return db.update(ref, s => {
+      const at = Math.max(s.changed,now())
+      check(s.policy === policy.id && time(at, s.changed, Number.MAX_SAFE_INTEGER), 'Invalid time or policy')
+      const previous = s.mode, before = s.log.length
+      s.mode = mode(s, at)
+      if (s.mode !== previous) trace(s, at, s.mode)
+      const result = fn(s, at)
+      if (before !== s.log.length) { s.changed = at; s.revision++ }
+      return result
+    })
+  }
+  function start(config) {
+    const at = now(), s = initial({...config,...ref}, policy, at)
+    db.create(s, () => {
+      s.inputs = storage.put(config.files ?? [])
+      if(config.archives?.length)s.inputArchives=storage.put(config.archives)
+      enqueue(s, policy, 'hostCheck', at)
+    })
+    return status()
+  }
+  // Expiry is a durable fence, even when first observed through a status
+  // query. A later wall-clock correction cannot re-open a closed grant.
+  function currentState() {
+    const s=read()
+    return mode(s,now())===s.mode ? s : update(state=>state)
+  }
+  function status() {return summarize(currentState(),policy,now())}
+  function offer() { return update(reserve) }
+  // Reserve one private outbox, without attributing a pickup to the recipient.
+  // A staged payload can be visible remotely. It cannot rotate on a missing hint.
+  function stage(ticket) {
+    return update((s,at)=>{
+      if(s.mode!=='ACTIVE'||!matches(s,ticket)||at>=ticket.until)return null
+      const j=s.current,o=j.offers.at(-1)
+      if(j.claim||o.closed||o.replaceable||s.routes[j.actor].length!==1)return null
+      if(!o.staged){
+        o.staged={at}
+        trace(s,at,'STAGED',{offer:o.id})
+      }
+      return wire(j,storage)
+    })
+  }
+  // Keep one bounded event subscription for the receiving route. Persist
+  // its identity before the request so a callback can beat the HTTP reply.
+  function beginWatch(ticket) {
+    return update((s,at)=>{
+      if (s.mode!=='ACTIVE' || !matches(s,ticket) || at>=ticket.until ||
+          s.current.offers.at(-1).closed || (s.watch && s.watch.expires>at)) return null
+      s.watch={route:ticket.route,id:key(),requested:at,expires:s.deadline,events:0}
+      trace(s,at,'WATCH_REQUESTED',{route:ticket.route,id:s.watch.id})
+      return s.watch
+    })
+  }
+  function observeWatch({id,resource,type,expires,sequence}) {
+    return update((s,at)=>{
+      const w=s.watch
+      if (!w || id!==w.id || w.stopped!==undefined || at>=w.expires) return false
+      if (type==='rejected' && !w.resource) {
+        w.expires=w.rejected=at
+        trace(s,at,'WATCH_REJECTED',{id})
+        return true
+      }
+      if ((w.resource && w.resource!==resource) || !providerId(resource)) return false
+      if (type==='stopped') {
+        if (!w.resource) return false
+        w.stopped=at
+        trace(s,at,'WATCH_STOPPED',{id})
+        return true
+      }
+      // A delayed acknowledgment can still identify a channel that needs
+      // cleanup after a stop. It cannot release a job or reopen the grant.
+      if (finalModes.has(s.mode) && !['ack','sync'].includes(type)) return false
+      if (type==='ack') {
+        if (w.ack!==undefined || !time(expires,at+1,s.deadline)) return false
+        w.ack=at
+        w.expires=expires
+      } else if (type==='sync') {
+        if (sequence!=='1' || w.sync!==undefined) return false
+        w.sync=at
+      } else if (type==='change') {
+        if (!/^[1-9][0-9]{0,19}$/.test(sequence) || BigInt(sequence)<=BigInt(w.last??1)) return false
+        w.last=sequence
+        w.events++
+      } else return false
+      if (!w.resource) {
+        w.resource=resource
+        w.confirmed=at
+        trace(s,at,'WATCH_CONFIRMED',{id,route:w.route})
+      }
+      trace(s,at,'WATCH_OBSERVED',{id,type,sequence})
+      return true
+    })
+  }
+  function signal(ticket, {type, id, triggerAt,evidence}) {
+    check(statuses.has(type) && (validId(id)||['located','prepared','sent','artifact','writing',
+      'verified-file','delivered'].includes(type)&&providerId(id)), 'Invalid observation')
+    return update((s,at) => {
+      if (!matches(s,ticket) || finalModes.has(s.mode)) return false
+      const j = s.current, o = j.offers.at(-1)
+      if (o.closed || s.log.some(x => x.offer === o.id && x.type === type && x.id === id)) return false
+      if (type==='marker-dispatch' && (s.mode!=='ACTIVE' || at>=ticket.until || id!==o.id || j.claim))
+        return false
+      if(o.staged){
+        if(['offline','dead-letter','unavailable','absent','auth-required'].includes(type))return false
+        if(type==='located'){
+          if(!s.autoRepair||o.route!=='gemini-email'||o.staged.candidate||o.staged.input||
+            s.mode!=='ACTIVE'||at>=ticket.until||j.claim)return false
+          o.staged.candidate=id
+        }
+        if(type==='unknown'&&o.staged.candidate&&o.staged.attempted===undefined)
+          j.due=Math.min(j.due,at+5000)
+        if(type==='prepared'){
+          if(o.staged.input||s.mode!=='ACTIVE'||at>=ticket.until||j.claim)return false
+          if(o.staged.candidate&&o.staged.candidate!==id)return false
+          o.staged.input=id
+        }
+        if(type==='marker-dispatch'){
+          if(!o.staged.input||o.staged.attempted!==undefined)return false
+          o.staged.attempted=at
+        }
+        if(type==='sent'){
+          if(o.staged.attempted===undefined||o.staged.sent)return false
+          o.staged.sent=id
+        }
+      }else if(['sent','prepared','located'].includes(type))return false
+      if (triggerAt !== undefined) {
+        check(time(triggerAt,o.created,at) && (o.triggerAt === undefined || triggerAt === o.triggerAt), 'Bad trigger clock')
+        o.triggerAt = triggerAt
+      }
+      if (type === 'delivered') {
+        check(!o.delivery || o.delivery === id, 'Conflicting delivery')
+        o.delivery = id
+      }
+      if (type==='client-ready') o.clientReadyAt ??= at
+      if(['artifact','writing','verified-file'].includes(type)&&o.staged?.attempted===undefined)return false
+      if(type==='artifact'&&o.staged.seenAt===undefined){
+        o.staged.seenAt=at
+        j.due=Math.min(j.due,at+20000)
+      }
+      if(type==='writing'&&o.staged.seenAt!==undefined&&!o.staged.writingAt){
+        o.staged.writingAt=at
+        j.due=Math.min(j.due,at+15000)
+      }
+      if(type==='verified-file')check(typeof evidence?.name==='string'&&evidence.name.length<=255&&
+        Number.isSafeInteger(evidence.modified)&&/^[a-f0-9]{64}$/.test(evidence.sha256),'Invalid artifact record')
+      if(type==='verified-file'){
+        check(!o.staged.verified&&s.log.some(e=>e.event==='SIGNAL'&&e.type==='artifact'&&
+          e.offer===o.id&&e.id===id),'Unbound verified file')
+        o.staged.verified={id,sha256:evidence.sha256}
+      }
+      trace(s,at,'SIGNAL',{offer:o.id,type,id,...(type==='verified-file'&&{evidence})})
+      if (!j.claim && ['offline','dead-letter','unavailable','absent','auth-required'].includes(type)) {
+        o.closed = type
+        scheduleRecovery(s,at,type,j.offers.length % s.routes[j.actor].length !== 0)
+      }
+      return true
+    })
+  }
+  function take(ticket, worker) {
+    check(validId(worker), 'Invalid worker')
+    return update((s,at) => {
+      if (s.mode !== 'ACTIVE' || !matches(s,ticket) || s.current.claim) return null
+      const j = s.current, o = j.offers.at(-1)
+      if (o.closed || (o.staged && o.staged.attempted===undefined)) return null
+      if (s.autoRepair&&o.route==='gemini-email'&&!o.staged?.capture)return null
+      const request = wire(j,storage)
+      delete o.replaceable
+      j.claim = {route:o.route, offer:o.id, token:key(), worker, at}
+      // One early read covers a missing first result notification. Later
+      // checks keep the ordinary recovery backoff.
+      j.due = Math.min(s.deadline, at + Math.min(s.pickupMs,s.recoveryMs))
+      trace(s,at,'PICKUP',{route:o.route,offer:o.id,worker})
+      return {ticket:{...notice(s),token:j.claim.token}, request}
+    })
+  }
+  // Keep a read-only snapshot before pickup. A crash after verification no
+  // longer depends on the provider retaining that revision. Suspect documents
+  // require two matching reads separated in time, even across a restart.
+  function captureFile(ticket,receipt,evidence) {
+    const request=stage(ticket)
+    if(!request||!request.header.autoRepair||ticket.route!=='gemini-email')return false
+    const {id,source,execution,original}=receipt
+    check(original?.bytes instanceof Uint8Array&&original.bytes.length>0&&source==='private-file'&&
+      providerId(id)&&id===execution&&typeof original.version==='string'&&original.version&&
+      policy.matchesOriginal(request,receipt,ticket.offer),'Unbound private capture')
+    const {bytes,version}=original,hash=sha256(bytes)
+    check(!evidence||evidence.sha256===hash,'Wrong captured bytes')
+    const problem=policy.certify(request,receipt).repair
+    return update((s,at)=>{
+      if(s.mode!=='ACTIVE'||!matches(s,ticket)||s.current.claim||at>=ticket.until)return false
+      const j=s.current,p=j.offers.at(-1).staged
+      if(p?.attempted===undefined||p.capture)return false
+      const fields={offer:ticket.offer,id,sha256:hash,version,size:bytes.length}
+      if(problem){
+        const prev=p.suspect
+        if(!prev||prev.id!==id||prev.sha256!==hash||prev.version!==version||prev.reason!==problem){
+          p.suspect={id,version,sha256:hash,at,reason:problem}
+          trace(s,at,'SUSPECT_FILE',{...fields,reason:problem})
+        }
+        j.due=Math.min(ticket.until,p.suspect.at+15000)
+        if(at<p.suspect.at+15000)return false
+      }
+      storage.write(bytes)
+      p.capture={id,version,sha256:hash,size:bytes.length,at,...(evidence&&{evidence}),
+        ...(problem&&{defect:problem})}
+      j.due=at
+      trace(s,at,'FILE_CAPTURED',{...fields,...(problem&&{defect:problem})})
+      return true
+    })
+  }
+  function running(ticket, {id, startedAt=null}) {
+    check(validId(id), 'Invalid execution')
+    return update((s,at) => {
+      if (!owns(s,ticket) || finalModes.has(s.mode)) return false
+      const j = s.current
+      if (j.result || j.execution) return false
+      check(startedAt === null || time(startedAt,j.claim.at,at), 'Invalid execution clock')
+      check(!s.jobs.some(x => x.execution?.id === id || x.result?.execution === id), 'Reused execution')
+      if ((startedAt ?? at) >= ticket.until) {
+        s.mode='WRAPPED'
+        trace(s,at,'LATE_START',{id,startedAt})
+        return false
+      }
+      j.execution = {id,startedAt}
+      trace(s,at,'EXECUTION',{id,startedAt})
+      return true
+    })
+  }
+  function receive(ticket, receipt) {
+    const {id, execution, source, job, input, challenge} = receipt
+    let {data,files}=receipt, mismatch=false
+    check(receiptSources.has(source) && receipt.final === true && providerId(id) && providerId(execution) &&
+      data && typeof data === 'object' && !Array.isArray(data) && Array.isArray(files), 'Missing original final evidence')
+    // Verify the exact input and the actual programs outside the writer lock.
+    // The transaction below fences every identity and time condition again.
+    if (policy.certify) {
+      const snapshot=read()
+      const target=expand(snapshot.current?.id===job?snapshot.current:snapshot.jobs.find(j=>j.id===job),storage)
+      check(target?.claim && target.claim.token===ticket?.token && target.digest===input &&
+        target.header.challenge===challenge,'Foreign receipt')
+      if (!finalModes.has(mode(snapshot,now()))) {
+        const request=wire(target,storage)
+        mismatch=!!receipt.original && !!policy.matchesOriginal &&
+          !policy.matchesOriginal(request,receipt,target.claim.offer)
+        if (!mismatch) {
+          // A timeout or unstable guest can return a different result on a
+          // third execution. A confirmed rejection cannot become an approval.
+          const rejected=target.offers.at(-1)?.staged?.capture?.defect
+          receipt=rejected&&policy.reject?policy.reject(receipt,rejected):policy.certify(request,receipt)
+        }
+        ;({data,files}=receipt)
+      }
+    }
+    return update((s,at) => {
+      const j = s.current?.id === job ? s.current : s.jobs.find(x => x.id === job)
+      check(j && j.claim && ticket?.token === j.claim.token && ticket.route === j.claim.route &&
+        ticket.offer === j.claim.offer && ticket.job === job && ticket.run === run && ticket.project === project &&
+        input === j.digest && challenge === (j.challenge ?? j.header.challenge), 'Foreign receipt')
+      check(!j.execution || execution === j.execution.id, 'Wrong execution')
+      check(s.environment!=='member' || receipt.original,'Missing member original')
+      const expected=j.offers.at(-1)?.staged?.verified
+      if(expected)check(expected.id===id&&source==='private-file'&&receipt.original&&
+        sha256(receipt.original.bytes)===expected.sha256,'Verified file changed before admission')
+      const frozen=j.offers.at(-1)?.staged?.capture
+      if(frozen)check(source==='private-file'&&frozen.id===id&&frozen.version===receipt.original?.version&&
+        frozen.sha256===sha256(receipt.original.bytes),'Captured original changed before admission')
+      const manifest = storage.put(files)
+      const dataSha = storage.write(Buffer.from(JSON.stringify(data)))
+      const digest = jsonHash({job,input,dataSha,manifest})
+      if (j.result?.digest === digest ||
+        s.archive.some(r=>r.digest===digest && r.reason!=='ORIGINAL_MISMATCH')) return 'DUPLICATE'
+      const result = {job, id, source, execution, input, dataSha, files:manifest, digest, received:at}
+      if (receipt.original) {
+        const {bytes,version}=receipt.original
+        check(bytes instanceof Uint8Array && bytes.length>0,'Empty original')
+        result.original = {sha256:storage.write(bytes),size:bytes.length,version:version ?? null}
+      }
+      if (mismatch) {
+        if (!s.archive.some(r=>r.digest===digest && r.original?.sha256===result.original.sha256)) {
+          s.archive.push({...result,reason:'ORIGINAL_MISMATCH'})
+          trace(s,at,'ORIGINAL_MISMATCH',{original:job,digest})
+        }
+        return 'MISMATCH'
+      }
+      if (receipt.repair) {
+        check(typeof receipt.repair === 'string' && manifest.length===1 &&
+          manifest[0].name==='unmodified.json', 'Invalid repair request')
+        result.repair = receipt.repair
+      }
+      if (j !== s.current || finalModes.has(s.mode) || j.result) {
+        s.archive.push({...result, reason:finalModes.has(s.mode) ? s.mode : 'SUPERSEDED'})
+        trace(s,at,'ARCHIVE',{original:job,digest})
+        return 'ARCHIVED'
+      }
+      check(!s.jobs.some(x => x.result?.id === id || x.result?.execution === execution ||
+        x.execution?.id===execution), 'Reused receipt')
+      j.result = result
+      j.due = at
+      trace(s,at,'ORIGINAL',{id,source,digest})
+      return 'RECEIVED'
+    })
+  }
+  function process() { return update((s,at) => processResult(s,at,storage,policy)) }
+  function pending() {
+    const s = currentState(), j = s.current, o = j?.offers.at(-1)
+    if (!j || !o || o.closed || j.result || mode(s,now()) !== 'ACTIVE') return null
+    return {ticket:{...notice(s), ...(j.claim && {token:j.claim.token})}, worker:j.claim?.worker,
+      execution:j.execution, delivery:o.delivery, created:o.created, triggerAt:o.triggerAt,
+      ...(o.staged&&{staged:o.staged}),
+      claimAt:j.claim?.at, due:j.due, claimed:!!j.claim, replaceable:!!o.replaceable}
+  }
+  function claimed(ticket,{metadataOnly=false}={}) {
+    const s = currentState()
+    if (!owns(s,ticket) || s.current.result || mode(s,now()) !== 'ACTIVE') return null
+    return metadataOnly ? {ticket} : {ticket,request:wire(s.current,storage)}
+  }
+  // Authenticated readback can defer a still-running job. Only proof of non-execution
+  // permits releasing an already claimed package to another worker.
+  function reconcile(ticket, evidence) {
+    return update((s,at) => {
+      const cancelling=s.mode==='PAUSED' && evidence.kind==='not-started'
+      if ((s.mode !== 'ACTIVE' && !cancelling) || !matches(s,ticket) || s.current.result) return false
+      const j=s.current, o=j.offers.at(-1)
+      if (o.closed || (j.claim && !owns(s,ticket))) return false
+      const {kind,id} = evidence
+      if (o.staged && !['uncertain','running'].includes(kind)) return false
+      check(validId(id) && ['running','uncertain','not-started','undelivered','auth-required','not-picked'].includes(kind),
+        'Unknown recovery proof')
+      if (kind === 'running') {
+        check(j.claim && (!evidence.worker || evidence.worker===j.claim.worker),'Wrong worker proof')
+        j.claim.confirmed=true
+      }
+      if (kind === 'not-picked') {
+        if (j.claim) return false
+        // During a backoff, keep the last notice useful. Replacing an offer
+        // and revoking it are atomic with respect to concurrent pickup.
+        if (at < j.due) return false
+        if (j.offers.length % s.routes[j.actor].length) o.closed = kind
+        else o.replaceable=true
+      } else if (kind === 'not-started' || kind === 'undelivered') {
+        if (j.claim?.confirmed || j.execution) return false
+        check(kind === 'not-started' ? j.claim && evidence.worker === j.claim.worker : !j.claim,
+          'Execution not ruled out')
+        o.closed = kind
+        delete j.claim
+      }
+      trace(s,at,'READBACK',{kind,id,offer:o.id})
+      scheduleRecovery(s,at,kind,!!o.closed && j.offers.length % s.routes[j.actor].length !== 0)
+      return true
+    })
+  }
+  function control(action) {
+    return update((s,at) => {
+      if (finalModes.has(s.mode)) return s.mode
+      if (action === 'stop') s.mode = 'STOPPED'
+      else if (action === 'pause' && s.mode === 'ACTIVE') s.mode = 'PAUSED'
+      else if (action === 'resume' && s.mode === 'PAUSED') {
+        s.mode = 'ACTIVE'
+        s.current.due = at
+      } else throw Error('Invalid transition')
+      trace(s,at,s.mode)
+      return s.mode
+    })
+  }
+  // Terminal failure is different from delivery uncertainty. A trusted local
+  // port must have a closed process and a definitive failed turn. Preserve its
+  // stream, release no result, and retry with a new attempt under the same grant.
+  function interrupted(ticket,{worker,kind,bytes}) {
+    return update((s,at)=>{
+      if (s.mode!=='ACTIVE' || !owns(s,ticket) || s.current.result) return false
+      const j=s.current
+      check(worker===j.claim.worker && ['failed','foreign','probe-failed','lost-client'].includes(kind) &&
+        (kind!=='probe-failed' || j.stage.endsWith('Check')) && bytes instanceof Uint8Array,
+        'Unverified interruption')
+      j.failure={kind,sha256:storage.write(bytes),size:bytes.length}
+      trace(s,at,'INTERRUPTED',{kind})
+      retryClosed(s,at,storage,policy,kind)
+      return true
+    })
+  }
+  function amendDelivery(s,at,{job,message,declared}) {
+    check(s.mode==='ACTIVE' && validId(message),'No active correction')
+    const target=expand([...s.jobs,s.current].find(j=>j?.id===job),storage)
+    check(target?.claim && target.offers.some(o=>o.id===target.claim.offer && o.delivery===message),
+      'Unbound correction')
+    const correction=correctionFor(wire(target,storage),message,declared)
+    if (!correction) return null
+    const prior=s.corrections.find(x=>x.job===job && x.message===message)
+    if (prior) {
+      check(prior.id===correction.id,'Conflicting declaration for one delivery')
+      return null
+    }
+    const record={...correction,at}
+    s.corrections.push(record)
+    trace(s,at,'CORRECTION',{id:record.id,originalJob:job})
+    return record
+  }
+  function correct(observation) {return update((s,at)=>amendDelivery(s,at,observation))}
+  function restore(ticket,{message,declared}) {
+    return update((s,at)=>{
+      check(s.mode==='ACTIVE' && owns(s,ticket) && !s.current.result && at<ticket.until,'Inactive receiver')
+      const job=ticket.job
+      const delta=amendDelivery(s,at,{job,message,declared})
+      const request=wire(s.current,storage)
+      const fix=delta??s.corrections.find(x=>x.job===job && x.message===message)
+      if (fix) applyCorrection({...request,manifest:fix.declared},message,fix)
+      return {request,correction:fix??null}
+    })
+  }
+  function reviseCurrent(s,at,{job,kind,reason}) {
+    const j=s.current
+    check(s.mode === 'HOLD' && j?.result && at < s.cutoff &&
+      ['revision','rerun'].includes(kind) && typeof reason === 'string' && reason.trim(), 'No matching hold')
+    const target=j.id===job ? j : expand(s.jobs.find(item=>item.id===job),storage)
+    check(target?.round===s.round && (target===j || policy.amendable?.(s.work).includes(job)),
+      'Not a current-round revision target')
+    const invalidated=target.stage.endsWith('Check') ? [] : policy.reopen?.(s.work,target.stage,job,kind)
+    trace(s,at,'SUPERSEDED',{kind,target:job,invalidated})
+    j.superseded = target===j?kind:'dependency'
+    finishJob(s, storage)
+    delete s.hold
+    delete s.recheck
+    s.mode = 'ACTIVE'
+    const {revision,attempt} = target.header
+    const amend={kind,job,reason,prior:target.result.digest}
+    if (kind==='revision') {
+      const {dataSha,files}=target.result
+      amend.original={sha256:dataSha,size:storage.read(dataSha).length}
+      amend.files=files
+    }
+    enqueue(s,policy,target.stage,at,kind==='revision'?revision+1:1,
+      kind==='rerun'?attempt+1:attempt,amend)
+    return s.current.id
+  }
+  function revise(change) {return update((s,at)=>{
+    if(s.autoRepair)trace(s,at,'OPERATOR_REVISION',{target:change.job,round:s.round})
+    return reviseCurrent(s,at,change)
+  })}
+  // A previous worker may have exhausted its per-author allowance despite
+  // an authenticated, located defect on a changed draft. Reconstruct only
+  // that proposal from the immutable review on an authorized resume. Never
+  // convert a generic objection, permission hold or missing result.
+  function recoverReview(){
+    return update((s,at)=>{
+      const j=s.current,r=j?.result
+      if(!s.autoRepair||s.mode!=='HOLD'||s.recheck||at>=s.cutoff||!r?.original||r.repair||
+        j.actor!=='host'||!policy.matchesOriginal||
+        !s.log.some(e=>e.job===j.id&&e.event==='RECOVERY_LIMIT'))return false
+      const request=wire(j,storage),data=JSON.parse(storage.read(r.dataSha))
+      if(!data.recheck||!data.location||data.hold!==s.hold)return false
+      const original={...r.original,bytes:storage.read(r.original.sha256)}
+      const receipt={...r,original,data,files:storage.get(r.files)}
+      if(!policy.matchesOriginal(request,receipt,j.claim.offer))return false
+      const record={id:j.id,data,files:r.files,digest:r.digest}
+      const {recheck}=policy.consume(structuredClone(s.work),j.stage,s.round,s.cap,record,j.header)
+      const lookup=id=>expand(s.jobs.find(x=>x.id===id),storage)
+      if(!recheck?.location||!recheckAllowed(s,recheck,at,lookup))return false
+      s.recheck=recheck
+      trace(s,at,'REVIEW_RESTORED',{target:recheck.job,round:s.round,digest:r.digest})
+      return true
+    })
+  }
+  function autoRecheck() {
+    return update((s,at)=>{
+      if (s.mode!=='HOLD' || !s.recheck || at>=s.cutoff) return false
+      trace(s,at,'AUTO_RECHECK',{target:s.recheck.job,round:s.round,...(s.recheck.slot&&{slot:s.recheck.slot}),
+        ...(s.recheck.location&&{location:s.recheck.location}),
+        ...(s.recheck.focus&&{focus:s.recheck.focus})})
+      return reviseCurrent(s,at,{...s.recheck,kind:'revision'})
+    })
+  }
+  function audit({withSummary=false}={}) {
+    const s = currentState(), observedAt=now()
+    storage.verify(s.inputs)
+    if(s.inputArchives)storage.verify(s.inputArchives)
+    s.jobs = s.jobs.map(j => expand(j,storage))
+    const jobs=validateLedger(s,policy)
+    for (const j of jobs.values()) {
+      wire(j,storage)
+      const captured=j.offers.at(-1)?.staged?.capture
+      if(captured)check(storage.read(captured.sha256).length===captured.size,'Invalid capture')
+      if (j.failure) check(storage.read(j.failure.sha256).length===j.failure.size,'Failure evidence changed')
+      if (j.result) {
+        const {dataSha, files:manifest} = j.result
+        storage.read(dataSha)
+        storage.verify(manifest)
+        if (j.result.original) storage.read(j.result.original.sha256)
+      }
+    }
+    for (const fix of s.corrections) {
+      const j=jobs.get(fix.job)
+      check(j?.offers.some(o=>o.id===j.claim?.offer && o.delivery===fix.message),'Wrong correction source')
+      applyCorrection({...wire(j,storage),manifest:fix.declared},fix.message,fix)
+    }
+    for (const item of s.archive) {
+      storage.read(item.dataSha)
+      storage.verify(item.files)
+      if (item.original) storage.read(item.original.sha256)
+    }
+    return withSummary ? {evidence:s,summary:{...summarize(s,policy,observedAt),observedAt}} : s
+  }
+  return Object.freeze({start,status,offer,stage,signal,captureFile,take,running,receive,process,pending,claimed,reconcile,
+    beginWatch,observeWatch,
+    control,correct,restore,revise,recoverReview,autoRecheck,interrupted,audit,bytes:storage.read,get closed(){return closed},
+    close(){if (!closed) db.close();closed=true}})
+}

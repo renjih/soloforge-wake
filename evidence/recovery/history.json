@@ -1,0 +1,1053 @@
+{
+  "schema": 1,
+  "unit": "ms",
+  "night": {
+    "sources": [
+      "Host export, both lane timelines",
+      "Relay message timestamps and delivery records",
+      "Gmail marker receipts",
+      "Host schedule execution history"
+    ],
+    "end": 28800000,
+    "takeoverAge": 900000,
+    "slots": [
+      [
+        0,
+        -196028,
+        497421,
+        "completed"
+      ],
+      [
+        3600000,
+        3863919,
+        4118615,
+        "completed"
+      ],
+      [
+        7200000,
+        7474402,
+        7573454,
+        "completed"
+      ],
+      [
+        10800000,
+        10644344,
+        10963994,
+        "completed"
+      ],
+      [
+        14400000,
+        14194349,
+        14587988,
+        "completed"
+      ],
+      [
+        18000000,
+        18028214,
+        18251245,
+        "completed"
+      ],
+      [
+        21600000,
+        23277313,
+        23364655,
+        "completed"
+      ],
+      [
+        25200000,
+        25212789,
+        25419125,
+        "completed"
+      ],
+      [
+        28800000,
+        28989333,
+        29413228,
+        "completed"
+      ]
+    ],
+    "rows": [
+      {
+        "lane": "A",
+        "n": 1,
+        "ask": 331000,
+        "mail": 375000,
+        "answer": 68058000,
+        "pushFailed": 4224000,
+        "plan": 251910,
+        "review": null
+      },
+      {
+        "lane": "B",
+        "n": 1,
+        "ask": 414000,
+        "mail": 452000,
+        "answer": 638000,
+        "pushFailed": 4224000,
+        "plan": 392827,
+        "review": 4008367
+      },
+      {
+        "lane": "B",
+        "n": 2,
+        "ask": 4065000,
+        "mail": 4091000,
+        "answer": 4212000,
+        "plan": 4041980,
+        "review": 4722045
+      },
+      {
+        "lane": "B",
+        "n": 3,
+        "ask": 4780000,
+        "mail": 4791000,
+        "answer": 5141000,
+        "plan": 4751961,
+        "review": 5288490
+      },
+      {
+        "lane": "B",
+        "n": 4,
+        "ask": 5343000,
+        "mail": 5355000,
+        "answer": 6099000,
+        "plan": 5316878,
+        "review": 6253943
+      },
+      {
+        "lane": "B",
+        "n": 5,
+        "ask": 6309000,
+        "mail": 6323000,
+        "answer": 6986000,
+        "plan": 6279568,
+        "review": 7156669
+      },
+      {
+        "lane": "B",
+        "n": 6,
+        "ask": 7211000,
+        "mail": 7221000,
+        "answer": 7858000,
+        "plan": 7181492,
+        "review": 8018272
+      },
+      {
+        "lane": "B",
+        "n": 7,
+        "ask": 8074000,
+        "mail": 8084000,
+        "answer": 8777000,
+        "plan": 8047131,
+        "review": 9034835
+      },
+      {
+        "lane": "B",
+        "n": 8,
+        "ask": 9111000,
+        "mail": 9124000,
+        "answer": 9772000,
+        "plan": 9075787,
+        "review": 9911035
+      },
+      {
+        "lane": "B",
+        "n": 9,
+        "ask": 9985000,
+        "mail": 9997000,
+        "answer": 10680000,
+        "plan": 9957106,
+        "review": 10895563
+      },
+      {
+        "lane": "B",
+        "n": 10,
+        "ask": 18219000,
+        "mail": 18230000,
+        "answer": 18378000,
+        "plan": 18188708,
+        "review": 18975741
+      },
+      {
+        "lane": "B",
+        "n": 11,
+        "ask": 19041000,
+        "mail": 19107000,
+        "answer": 19276000,
+        "plan": 19013405,
+        "review": 19476583
+      },
+      {
+        "lane": "B",
+        "n": 12,
+        "ask": 19551000,
+        "mail": 19562000,
+        "answer": 20292000,
+        "plan": 19523619,
+        "review": 20448664
+      },
+      {
+        "lane": "B",
+        "n": 13,
+        "ask": 20523000,
+        "mail": 20534000,
+        "answer": 21153000,
+        "plan": 20493223,
+        "review": 21662467
+      },
+      {
+        "lane": "B",
+        "n": 14,
+        "ask": 21736000,
+        "mail": 21749000,
+        "answer": 22034000,
+        "plan": 21707225,
+        "review": 22190536
+      },
+      {
+        "lane": "B",
+        "n": 15,
+        "ask": 22256000,
+        "mail": 22269000,
+        "answer": 22947000,
+        "plan": 22230237,
+        "review": 23114632
+      }
+    ],
+    "approvalCard": {
+      "source": "Archived conversation audit",
+      "lane": "A",
+      "observed": true,
+      "shownAt": null,
+      "confirmedAt": null
+    },
+    "sourceSha256": "7645ea2a23c95696c0829b3d5414557de5c454a6ebc6a218e6e443f771427e5d"
+  },
+  "offline": {
+    "sources": [
+      "Five-hour closure record",
+      "Both Gmail copies",
+      "Run owner's incident report (dead letter, missing listener verification)"
+    ],
+    "end": 18000000,
+    "ask": 118000,
+    "mail": 130000,
+    "matchingCopies": 2,
+    "relay": "queued_offline",
+    "deadLetter": true,
+    "deadLetterAt": null,
+    "confirmedListener": null,
+    "wake": null,
+    "answers": 0,
+    "independentLocalCalculations": 30,
+    "accepted": 0
+  },
+  "documents": {
+    "sources": [
+      "Two-account Gmail history",
+      "Drive file metadata",
+      "Condition watch record",
+      "Separate verification and handoff records"
+    ],
+    "events": [
+      {
+        "name": "R01-DOC",
+        "at": 0,
+        "copies": 2
+      },
+      {
+        "name": "R01-ANSWER",
+        "at": 644000,
+        "copies": 2
+      },
+      {
+        "name": "R01-CROSSREVIEW",
+        "at": 730000,
+        "copies": 2
+      },
+      {
+        "name": "R02-DOC",
+        "at": 10813000,
+        "copies": 2
+      },
+      {
+        "name": "R02-ANSWER",
+        "at": 11592000,
+        "copies": 2
+      },
+      {
+        "name": "R02-CROSSREVIEW",
+        "at": 11862000,
+        "copies": 2
+      },
+      {
+        "name": "R02-REVIEW",
+        "at": 12184000,
+        "copies": 2
+      },
+      {
+        "name": "R03-DOC",
+        "at": 12503000,
+        "copies": 2
+      },
+      {
+        "name": "R03-ANSWER",
+        "at": 13631000,
+        "copies": 2
+      },
+      {
+        "name": "R03-CROSSREVIEW",
+        "at": 14109000,
+        "copies": 2
+      },
+      {
+        "name": "R03-CORRECTION",
+        "at": 14612000,
+        "copies": 2
+      },
+      {
+        "name": "R03-HOLD",
+        "at": 15730000,
+        "copies": 2
+      }
+    ],
+    "monitor": {
+      "active": true,
+      "visibleRuns": 0,
+      "deliveryStatus": "unknown"
+    },
+    "publishedBeforeMail": [
+      {
+        "source": "Private document metadata",
+        "fileAt": 13168797,
+        "mailAt": 13631000
+      },
+      {
+        "source": "Private document metadata",
+        "fileAt": 12098116,
+        "mailAt": 12184000
+      },
+      {
+        "source": "Private document metadata",
+        "fileAt": 11504146,
+        "mailAt": 11592000
+      }
+    ],
+    "hashes": [
+      {
+        "declared": "b2f3c7aa359e36d41d82bf2f14bf6c048dbed857db2efdb5d3fdb71ce0abe6c7",
+        "corrected": "b2f3a59169e81c92142e17410789333aec5ec8cd4f80b6a6b9a181d208fbe6c7"
+      },
+      {
+        "declared": "3a3e2a1c86b6ee239efef4684e574b8df751bf279dc11a5b88a2104e493b6319",
+        "corrected": "3a3e121bf3adb5dff573fbec101fa21ee7549b9343ba066c640f98f38ef56319"
+      },
+      {
+        "declared": "01ce20f505ff8ba0452eb5a4d89825d8a953b0232012a56a1b6349b7e5e5bf8e",
+        "corrected": "01ce668256f77ce90e17c02c539c872ab84849dd422dfb711fa6fa2266cabf8e"
+      }
+    ],
+    "questionOnDisk": "b2f3a59169e81c92142e17410789333aec5ec8cd4f80b6a6b9a181d208fbe6c7",
+    "reviewOnDisk": "b2fc22700224c7f7a035f572e071579da23a065541b330a453e21157c521347a",
+    "reviewDeclared": "b2fc22700224c7f7a035f572e071579da23a065541b330a453e21157c521347a",
+    "missingForReverse": [
+      "host report",
+      "host verification archive"
+    ],
+    "r2Confirmations": {
+      "source": "Owner incident report",
+      "count": 2,
+      "timestamps": null
+    },
+    "priorReadOnlyChecks": [
+      {
+        "role": "peer-report",
+        "observed": "Existing Drive connection, historical round, read-only",
+        "private": true,
+        "matchedDocument": true,
+        "createdSame": true,
+        "modifiedSame": true,
+        "revisionObserved": true,
+        "paragraphs": 368,
+        "nonemptyParagraphs": 368,
+        "extractedCodePoints": 19234,
+        "allTabs": true,
+        "contentRetained": false
+      },
+      {
+        "role": "reverse-review",
+        "observed": "Existing Drive connection, historical round, read-only",
+        "private": true,
+        "matchedDocument": true,
+        "createdSame": true,
+        "modifiedSame": true,
+        "revisionObserved": true,
+        "paragraphs": 133,
+        "nonemptyParagraphs": 133,
+        "extractedCodePoints": 7985,
+        "allTabs": true,
+        "contentRetained": false
+      }
+    ]
+  },
+  "challenge": {
+    "source": "Owner incident report",
+    "type": "Google verification while setting up monitoring",
+    "occurredAt": null,
+    "completedAt": null
+  },
+  "web": [
+    {
+      "exportSha256": "492d4e19778c378b3b78876acc93ce93946d741248dca66c035c9ed5525c0d42",
+      "due": [
+        "DONE",
+        15,
+        0
+      ],
+      "revision": 47,
+      "timeMode": "window",
+      "source": "Web controller state export",
+      "items": [
+        {
+          "n": 1,
+          "askedAt": 72767641,
+          "armedAt": 72427660,
+          "answerAt": 72767641,
+          "reviewAt": 72767763,
+          "answerChars": 108,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 2,
+          "askedAt": 72856637,
+          "armedAt": 72768125,
+          "answerAt": 72856637,
+          "reviewAt": 72857093,
+          "answerChars": 105,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 3,
+          "askedAt": 72940961,
+          "armedAt": 72858092,
+          "answerAt": 72940961,
+          "reviewAt": 72941224,
+          "answerChars": 105,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 4,
+          "askedAt": 73073384,
+          "armedAt": 72941979,
+          "answerAt": 73073384,
+          "reviewAt": 73073819,
+          "answerChars": 108,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 5,
+          "askedAt": 73253277,
+          "armedAt": 73075015,
+          "answerAt": 73253277,
+          "reviewAt": 73253754,
+          "answerChars": 107,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": true
+        },
+        {
+          "n": 6,
+          "askedAt": 73334891,
+          "armedAt": 73254563,
+          "answerAt": 73334891,
+          "reviewAt": 73335623,
+          "answerChars": 109,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 7,
+          "askedAt": 73650008,
+          "armedAt": 73336651,
+          "answerAt": 73650008,
+          "reviewAt": 73650510,
+          "answerChars": 108,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 8,
+          "askedAt": 73766399,
+          "armedAt": 73651377,
+          "answerAt": 73766399,
+          "reviewAt": 73766908,
+          "answerChars": 109,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 9,
+          "askedAt": 73927015,
+          "armedAt": 73767800,
+          "answerAt": 73927015,
+          "reviewAt": 73927594,
+          "answerChars": 109,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 10,
+          "askedAt": 74163961,
+          "armedAt": 73928593,
+          "answerAt": 74163961,
+          "reviewAt": 74164681,
+          "answerChars": 108,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": true
+        },
+        {
+          "n": 11,
+          "askedAt": 74308269,
+          "armedAt": 74165875,
+          "answerAt": 74308269,
+          "reviewAt": 74308970,
+          "answerChars": 108,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 12,
+          "askedAt": 74481970,
+          "armedAt": 74310154,
+          "answerAt": 74481970,
+          "reviewAt": 74482761,
+          "answerChars": 107,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 13,
+          "askedAt": 78419179,
+          "armedAt": 74484103,
+          "answerAt": 78419179,
+          "reviewAt": 78420436,
+          "answerChars": 109,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 14,
+          "askedAt": 85629220,
+          "armedAt": 78636879,
+          "answerAt": 85629220,
+          "reviewAt": 85630716,
+          "answerChars": 106,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 15,
+          "askedAt": 85785397,
+          "armedAt": 85632575,
+          "answerAt": 85785397,
+          "reviewAt": 85786721,
+          "answerChars": 98,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": true
+        }
+      ]
+    },
+    {
+      "exportSha256": "e40798c2b4fecc2c28359b618113ade7456a730839c986afac6e3a3dd22cf050",
+      "due": [
+        "DONE",
+        15,
+        0
+      ],
+      "revision": 50,
+      "timeMode": "window",
+      "source": "Web controller state export",
+      "items": [
+        {
+          "n": 1,
+          "askedAt": 72941994,
+          "armedAt": 72829454,
+          "answerAt": 72941994,
+          "reviewAt": 72942065,
+          "answerChars": 106,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 2,
+          "askedAt": 73075038,
+          "armedAt": 72942316,
+          "answerAt": 73075038,
+          "reviewAt": 73075249,
+          "answerChars": 109,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 3,
+          "askedAt": 73254575,
+          "armedAt": 73075735,
+          "answerAt": 73254575,
+          "reviewAt": 73254776,
+          "answerChars": 103,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 4,
+          "askedAt": 73336666,
+          "armedAt": 73255269,
+          "answerAt": 73336666,
+          "reviewAt": 73336987,
+          "answerChars": 105,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 5,
+          "askedAt": 73651386,
+          "armedAt": 73337794,
+          "answerAt": 73651386,
+          "reviewAt": 73651679,
+          "answerChars": 108,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": true
+        },
+        {
+          "n": 6,
+          "askedAt": 73767811,
+          "armedAt": 73652253,
+          "answerAt": 73767811,
+          "reviewAt": 73768171,
+          "answerChars": 107,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 7,
+          "askedAt": 73928602,
+          "armedAt": 73768860,
+          "answerAt": 73928602,
+          "reviewAt": 73929013,
+          "answerChars": 107,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 8,
+          "askedAt": 74165885,
+          "armedAt": 73929797,
+          "answerAt": 74165885,
+          "reviewAt": 74166366,
+          "answerChars": 109,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 9,
+          "askedAt": 74310165,
+          "armedAt": 74167257,
+          "answerAt": 74310165,
+          "reviewAt": 74310705,
+          "answerChars": 107,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 10,
+          "askedAt": 74484114,
+          "armedAt": 74311689,
+          "answerAt": 74484114,
+          "reviewAt": 74484715,
+          "answerChars": 109,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": true
+        },
+        {
+          "n": 11,
+          "askedAt": 78421254,
+          "armedAt": 74485863,
+          "answerAt": 78421254,
+          "reviewAt": 78422042,
+          "answerChars": 109,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 12,
+          "askedAt": 78529610,
+          "armedAt": 78423257,
+          "answerAt": 78529610,
+          "reviewAt": 78530451,
+          "answerChars": 108,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 13,
+          "askedAt": 78622709,
+          "armedAt": 78531763,
+          "answerAt": 78622709,
+          "reviewAt": 78623898,
+          "answerChars": 106,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 14,
+          "askedAt": 85632593,
+          "armedAt": 78637910,
+          "answerAt": 85632593,
+          "reviewAt": 85633612,
+          "answerChars": 104,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 15,
+          "askedAt": 85788032,
+          "armedAt": 85635313,
+          "answerAt": 85788032,
+          "reviewAt": 85789020,
+          "answerChars": 104,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": true
+        }
+      ]
+    },
+    {
+      "exportSha256": "addda95f5a0b25fb9886e8d20612b2bdf6202d3130c96a10c731140ec8363ca4",
+      "due": [
+        "READ_REPLY",
+        10,
+        0
+      ],
+      "revision": 41,
+      "timeMode": "rounds",
+      "source": "Web controller state export",
+      "items": [
+        {
+          "n": 1,
+          "askedAt": 86162736,
+          "armedAt": 86068271,
+          "answerAt": 87524285,
+          "reviewAt": 87524374,
+          "answerChars": 107,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 2,
+          "askedAt": 145842865,
+          "armedAt": 87524647,
+          "answerAt": 145842865,
+          "reviewAt": 145843013,
+          "answerChars": 108,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 3,
+          "askedAt": 146095302,
+          "armedAt": 145927802,
+          "answerAt": 147264011,
+          "reviewAt": 147264201,
+          "answerChars": 109,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 4,
+          "askedAt": 147412697,
+          "armedAt": 147368493,
+          "answerAt": 147549998,
+          "reviewAt": 147550381,
+          "answerChars": 98,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 5,
+          "askedAt": 147582648,
+          "armedAt": 147551038,
+          "answerAt": 147709561,
+          "reviewAt": 147709876,
+          "answerChars": 105,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": true
+        },
+        {
+          "n": 6,
+          "askedAt": 147745401,
+          "armedAt": 147710521,
+          "answerAt": 147834448,
+          "reviewAt": 147834826,
+          "answerChars": 104,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 7,
+          "askedAt": 147869516,
+          "armedAt": 147835528,
+          "answerAt": 147913930,
+          "reviewAt": 147914360,
+          "answerChars": 103,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 8,
+          "askedAt": 147947324,
+          "armedAt": 147915125,
+          "answerAt": 148011320,
+          "reviewAt": 148011812,
+          "answerChars": 104,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 9,
+          "askedAt": 148040826,
+          "armedAt": 148012643,
+          "answerAt": 148111599,
+          "reviewAt": 148112113,
+          "answerChars": 108,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 10,
+          "askedAt": 148137346,
+          "armedAt": 148113027,
+          "answerAt": null,
+          "reviewAt": null,
+          "answerChars": null,
+          "hadShortInstruction": true,
+          "oldOutcome": null,
+          "copiedEvidence": null,
+          "routePresent": false
+        }
+      ]
+    },
+    {
+      "exportSha256": "4b47ebbb9dbba88e64a04784105b93c93a381feac551733114fe3ebe0f8d1715",
+      "due": [
+        "READ_REPLY",
+        10,
+        0
+      ],
+      "revision": 41,
+      "timeMode": "rounds",
+      "source": "Web controller state export",
+      "items": [
+        {
+          "n": 1,
+          "askedAt": 86162751,
+          "armedAt": 86068359,
+          "answerAt": 87524659,
+          "reviewAt": 87524717,
+          "answerChars": 104,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 2,
+          "askedAt": 145843163,
+          "armedAt": 87524921,
+          "answerAt": 145843163,
+          "reviewAt": 145843292,
+          "answerChars": 102,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 3,
+          "askedAt": 146095312,
+          "armedAt": 145927989,
+          "answerAt": 147264408,
+          "reviewAt": 147264576,
+          "answerChars": 100,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 4,
+          "askedAt": 147412707,
+          "armedAt": 147368713,
+          "answerAt": 147551048,
+          "reviewAt": 147551285,
+          "answerChars": 102,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 5,
+          "askedAt": 147582659,
+          "armedAt": 147551748,
+          "answerAt": 147710531,
+          "reviewAt": 147710882,
+          "answerChars": 107,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": true
+        },
+        {
+          "n": 6,
+          "askedAt": 147745411,
+          "armedAt": 147711477,
+          "answerAt": 147835539,
+          "reviewAt": 147835894,
+          "answerChars": 108,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 7,
+          "askedAt": 147869526,
+          "armedAt": 147836597,
+          "answerAt": 147915134,
+          "reviewAt": 147915514,
+          "answerChars": 104,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 8,
+          "askedAt": 147947333,
+          "armedAt": 147916247,
+          "answerAt": 148012652,
+          "reviewAt": 148013093,
+          "answerChars": 104,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 9,
+          "askedAt": 148040836,
+          "armedAt": 148013904,
+          "answerAt": 148113036,
+          "reviewAt": 148113530,
+          "answerChars": 100,
+          "hadShortInstruction": true,
+          "oldOutcome": "supported",
+          "copiedEvidence": true,
+          "routePresent": false
+        },
+        {
+          "n": 10,
+          "askedAt": 148137357,
+          "armedAt": 148114451,
+          "answerAt": null,
+          "reviewAt": null,
+          "answerChars": null,
+          "hadShortInstruction": true,
+          "oldOutcome": null,
+          "copiedEvidence": null,
+          "routePresent": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import {handoff,owner} from './handoff.mjs'
 import {RunStore} from './storage/run-store.mjs'
+export {openResearch} from './research/controller.mjs'
 
 // Explicit opt-in. No timer, network, credentials or implicit cloud binding.
 export function openHandoff(path,{now=Date.now}={}){

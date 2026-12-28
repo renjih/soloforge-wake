@@ -7,9 +7,10 @@ import {posix} from 'node:path'
 // legacy and receipt code cannot become implicit dependencies of dispatch.
 const base=new URL('../src/',import.meta.url)
 const deps={
-  'wake.mjs':['handoff.mjs','storage'],
+  'wake.mjs':['handoff.mjs','storage','research'],
   'handoff.mjs':['runs','identity','dispatch','relay','receipts'],
   shared:[],identity:[],storage:[],adapters:['recovery'],scheduler:['setup'],
+  research:['storage','runs'],autoresearch:['research'],
   setup:['identity'],protocol:['identity','shared'],
   relay:['identity','protocol','shared'],
   runs:['identity','protocol','shared'],
@@ -20,6 +21,7 @@ const deps={
   compat:['runs','storage','recovery','receipts']
 }
 const platform={
+  'research/files.mjs':['node:crypto'],
   'storage/run-store.mjs':['node:sqlite'],'storage/receipt-store.mjs':['node:sqlite'],
   'runs/state.mjs':['node:crypto'],'recovery/verified-reads.mjs':['node:timers/promises'],
   'dispatch/file-marker.mjs':['node:fs/promises','node:path']

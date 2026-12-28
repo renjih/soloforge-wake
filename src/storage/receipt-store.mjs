@@ -1,4 +1,5 @@
 import {DatabaseSync} from 'node:sqlite'
+import {immediate} from './transaction.mjs'
 
 // Use a single local database for all ingress paths. The same logical result
 // must never be recorded twice, including after an event-ID change or restart.
@@ -14,13 +15,11 @@ export class ReceiptStore{
   }
   close(){this.db.close()}
   insert(ref,ask,message,source,now){
-    this.db.exec('BEGIN IMMEDIATE')
-    try{
+    return immediate(this.db,()=>{
       const write=this.db.prepare('INSERT INTO wake_receipts VALUES(?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING')
         .run(...ref,ask,message,source,now)
       const stored=this.db.prepare('SELECT ask,message,origin FROM wake_receipts WHERE workspace=? AND conversation=? AND project=? AND run=?').get(...ref)
-      this.db.exec('COMMIT')
       return {inserted:write.changes===1,stored}
-    }catch(e){this.db.exec('ROLLBACK');throw e}
+    })
   }
 }

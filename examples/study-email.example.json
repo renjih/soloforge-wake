@@ -1,0 +1,26 @@
+{
+  "project": "OneProject",
+  "run": "00000000000000000000",
+  "cap": 1,
+  "autoRepair": true,
+  "durationMinutes": 55,
+  "wrapMinutes": 5,
+  "funding": "included-quota-only",
+  "brief": {
+    "objective": "Compare two scheduling rules on a bounded, reproducible workload.",
+    "baseline": "Choose the earliest finishing feasible job.",
+    "acceptance": "Specify the job model, test controls and counterexamples, and return independent pure JavaScript programs and exact predictions for all cases."
+  },
+  "clients": [
+    {
+      "client": "codex"
+    },
+    {
+      "client": "gemini-email",
+      "account": "replacewithowner@gmail.com",
+      "mailLink": "link_replace",
+      "channelEnabled": true
+    }
+  ],
+  "inputs": []
+}
