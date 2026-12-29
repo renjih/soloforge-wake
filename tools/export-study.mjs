@@ -17,6 +17,7 @@ export function exportStudy(db, target) {
   }
   const write=(name,data)=>file(name,Buffer.from(JSON.stringify(data,null,2)+'\n'))
   const objects=new Set(s.inputs.map(f=>f.sha256))
+  for(const e of s.log)if(e.event==='FILE_OBSERVED')objects.add(e.sha256)
   for(const f of s.inputArchives??[])objects.add(f.sha256)
   function include(result) {
     for (const f of result.files) objects.add(f.sha256)

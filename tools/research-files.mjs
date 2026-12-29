@@ -9,11 +9,11 @@ const stages={peerCheck:['Gemini-Ready'],answer:['Gemini','Gemini-Report'],
 const two=n=>String(n).padStart(2,'0')
 export function researchNames(ticket){
   const [run,round,stage,attempt,revision]=ticket.job.split(':')
-  check(run===ticket.run&&/^[A-Za-z0-9][A-Za-z0-9_.-]{0,78}$/.test(ticket.project)&&
+  check(run===ticket.run&&/^[A-Za-z0-9][A-Za-z0-9_.-]{0,119}$/.test(ticket.project)&&
     Object.hasOwn(stages,stage)&&[round,attempt,revision].every(x=>/^[1-9][0-9]*$/.test(x)),
     'Invalid file assignment')
   return stages[stage].flatMap(role=>{
-    const stem=ticket.project+'-R'+two(round)+'-'+role+
+    const stem=ticket.project+'-R'+two(ticket.projectRound??round)+'-'+role+
       (attempt==='1'?'':'-a'+two(attempt))+'-v'+two(revision)
     return [stem+'.md',stem+'.zip']
   })

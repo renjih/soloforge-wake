@@ -1,4 +1,4 @@
-import {key} from '../runs/state.mjs'
+import {key} from '../shared/key.mjs'
 import {packageRetry,recheckAllowed} from './repair.mjs'
 import {requireThat as check, requireEvidence, EvidenceError, jsonHash, packet} from './files.mjs'
 
@@ -20,14 +20,17 @@ export function initial(config, policy, at) {
   check([deadline, cutoff, pickupMs, recoveryMs, at].every(Number.isSafeInteger) &&
     deadline >= cutoff && cutoff > at && pickupMs > 0 && recoveryMs > 0, 'Invalid authorization window')
   checkEnvironment(environment,config.binding,policy)
+  check(config.protocol===undefined||config.protocol===2,'Unknown delivery protocol')
   const all = [routes?.host, routes?.peer]
   check(all.every(v => Array.isArray(v) && v.length && v.every(validId)) &&
     new Set(all.flat()).size === all.flat().length, 'Pin distinct authorized routes')
   check(validId(policy.first) && typeof policy.id === 'string', 'Missing research policy')
+  if(config.protocol===2)check(routes.peer.length===1&&policy.matchesOriginal&&policy.certify&&policy.repairIdentity,
+    'File delivery requires an exclusive peer and a verifiable policy')
   return {owner:OWNER, policy:policy.id, project, run, cap, created:at, changed:at, deadline, cutoff,
     routes:{host:routes.host, peer:routes.peer}, environment, binding:config.binding ?? null,
-    ...(config.autoRepair===true&&{autoRepair:true}),
-    pickupMs, recoveryMs, brief, round:1, revision:0, mode:'ACTIVE', work:policy.init(brief),
+    ...(config.autoRepair===true&&{autoRepair:true}),...(config.protocol&&{protocol:config.protocol}),
+    pickupMs, recoveryMs, brief, round:1, revision:0, mode:'ACTIVE', work:policy.init(brief,config),
     verified:{}, jobs:[], current:null, log:[], archive:[], corrections:[]}
 }
 
@@ -76,6 +79,10 @@ export function enqueue(s, policy, stage, at, revision, attempt=1, amend) {
   const header = {id, project:s.project, run:s.run, round:s.round, actor, stage, attempt,
     revision, deadline:s.deadline, challenge:key(), details}
   if(s.autoRepair)header.autoRepair=true
+  if(s.protocol)header.protocol=s.protocol
+  if(s.protocol&&policy.edition)header.edition=policy.edition
+  const projectRound=policy.projectRound?.(s.work,s.round)
+  if(projectRound)header.projectRound=projectRound
   if (amend) header.amendment = amend
   const manifest = inputManifest(files,amend)
   s.current = {id, actor, stage, round:s.round, newWork:probe || !!prepared.newWork,
@@ -135,7 +142,8 @@ export function notice(s) {
   const j = s.current, o = j?.offers.at(-1)
   if (!o) return null
   return {project:s.project, run:s.run, job:j.id, actor:j.actor, route:o.route,
-    offer:o.id, until:j.newWork ? s.cutoff:s.deadline, digest:j.digest}
+    offer:o.id, until:j.newWork ? s.cutoff:s.deadline, digest:j.digest,...(s.protocol&&{protocol:s.protocol}),
+    ...(j.header.projectRound&&{projectRound:j.header.projectRound})}
 }
 
 export function matches(s, ticket) {
@@ -192,7 +200,7 @@ export function processResult(s, at, storage, policy) {
   if (!repair) {
     try {
       if (j.stage === 'hostCheck' || j.stage === 'peerCheck') {
-        if(s.autoRepair&&typeof data.hold==='string'&&data.hold.trim())hold=data.hold
+        if((s.autoRepair||s.protocol)&&typeof data.hold==='string'&&data.hold.trim())hold=data.hold
         else{
           requireEvidence(data.challenge === j.header.challenge, 'Challenge mismatch')
           s.verified[j.actor] = {at, route:j.claim.route, execution:result.execution}
@@ -211,22 +219,23 @@ export function processResult(s, at, storage, policy) {
   }
   if (repair) {
     const probe=j.stage==='hostCheck' || j.stage==='peerCheck'
-    if (probe && !s.autoRepair && (!result.repair || j.header.amendment?.kind==='repair')) {
+    if (probe && !s.autoRepair && !s.protocol && (!result.repair || j.header.amendment?.kind==='repair')) {
       trace(s,at,'PROBE_FAILED')
       retryClosed(s,at,storage,policy,'challenge')
       return true
     }
-    const sequence=packageRetry(s,j,at)
+    const fault=s.protocol===2?policy.repairIdentity?.(j,repair,storage.read):undefined
+    const sequence=packageRetry(s,j,at,fault)
     if (sequence) {
       const original=result.repair ? result.files[0] :
         {sha256:result.dataSha,size:storage.read(result.dataSha).length}
       const reason=policy.repairAdvice?.(j.header,repair,sequence)??repair
-      trace(s,at,'REPAIR_DUE',{reason:repair,...(s.autoRepair&&{stage:j.stage,round:j.round,sequence})})
+      trace(s,at,'REPAIR_DUE',{reason:repair,...(fault&&{fault}),...(s.autoRepair&&{stage:j.stage,round:j.round,sequence})})
       j.superseded='repair'
       finishJob(s,storage)
       enqueue(s,policy,j.stage,at,j.header.revision+1,j.header.attempt,
         {kind:'repair',job:j.id,reason,original,files:result.repair?[]:result.files,
-          ...(s.autoRepair&&{sequence,prior:result.digest})})
+          ...(result.reusable&&{reusable:true}),...(s.autoRepair&&{sequence,prior:result.digest})})
       return true
     }
     hold='The requested amendment did not restore a verifiable package'

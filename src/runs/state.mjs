@@ -1,10 +1,10 @@
-import {randomBytes} from 'node:crypto'
+import {key} from '../shared/key.mjs'
+export {key}
 import {millis} from '../shared/time.mjs'
 import {agentNames} from '../identity/pair.mjs'
 import {limits} from '../protocol/sfw1.mjs'
 
 const valid=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(x)
-export const key=()=>randomBytes(10).toString('hex').toUpperCase()
 export const summary=(s,now)=>({project:s.project,run:s.run,round:s.round,phase:s.phase,
   mode:now>=millis(s.until)&&!['STOPPED','COMPLETE'].includes(s.mode)?'EXPIRED':s.mode,
   deadline:s.until,changed:s.changed,source:s.source,checks:s.checks})

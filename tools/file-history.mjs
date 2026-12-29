@@ -22,7 +22,7 @@ export function fileHistory(s){
     const descriptor=proof?.evidence
     const result=job.result
     const original=result?.source==='private-file'&&result.original?.version?.startsWith('study-file/')
-    const ticket={job:job.id,project:s.project,run:s.run}
+    const ticket={job:job.id,project:s.project,run:s.run,projectRound:job.header.projectRound}
     if(original||proof||offer.staged.verified){
       const found=events.find(e=>e.type==='artifact'&&e.id===proof?.id)
       check(verified.length===1&&found&&found.at>=offer.staged.attempted&&
@@ -40,14 +40,17 @@ export function fileHistory(s){
       ({peerCheck:'plan',answer:'review',reverse:'decide'})[job.stage]===next.stage
       ?next.offers.find(o=>o.triggerAt)?.triggerAt??null:null
     const seen=stamp('artifact')
-    const {capture,suspect}=offer.staged
+    const {capture,preview}=offer.staged
+    const suspect=offer.staged.suspect??(preview?.defect?preview:null)
     const repair=next?.header.amendment?.kind==='repair'&&next.header.amendment.job===job.id?next:null
     const nextOffer=repair?.offers[0]?.id
     const resent=byOffer.get(nextOffer)?.find(e=>e.type==='sent')?.at??null
     rows.push({round:job.round,stage:job.stage,offer:offer.id,
       phase:result?.repair||repair?'REPAIR':job.finished?'PROCESSED':result?'RECEIVED':proof?'VERIFIED':
         capture?'CAPTURED':suspect?'RECHECKING':
-        seen?'WAITING_FOR_SEAL':stamp('sent')?'SENT':'PENDING',
+        preview?'PROVISIONAL':seen?'WAITING_FOR_SEAL':stamp('sent')?'SENT':'PENDING',
+      ...(preview&&{observed:preview.at,stableMs:duration(preview.at,capture?.at),
+        sourceConfirmed:s.log.find(e=>e.event==='SOURCE_CONFIRMED'&&e.parent===job.id)?.at??null}),
       ...(s.autoRepair&&{
         attempt:job.header.attempt,revision:job.header.revision,
         suspect:suspect?.at??null,captured:capture?.at??null,defect:capture?.defect??null,

@@ -3,11 +3,12 @@
 import {readFileSync} from 'node:fs'
 import {isAbsolute} from 'node:path'
 import {requireThat as check, sha256} from '../src/research/files.mjs'
+import {checkMailboxes} from './study-bindings.mjs'
+export {checkMailboxes}
 
 const gmail = 'https://gmail.googleapis.com/gmail/v1/users/me'
 const drive = 'https://www.googleapis.com/drive/v3'
 const tokenURL = 'https://oauth2.googleapis.com/token'
-const email = x => typeof x === 'string' && /^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(x)
 const id = x => typeof x === 'string' && /^[a-zA-Z0-9_-]+$/.test(x)
 const docType='application/vnd.google-apps.document'
 const fields='id,name,mimeType,parents,trashed,shared,owners(emailAddress),lastModifyingUser(emailAddress),createdTime,version,sha256Checksum'
@@ -61,10 +62,6 @@ function client(grant, request, account) {
     if (res.status===204 || url===drive+'/channels/stop') return
     return bytes ? Buffer.from(await res.arrayBuffer()) : res.json()
   }
-}
-
-export function checkMailboxes({sender,receiver,folder}) {
-  check(email(sender) && email(receiver) && sender!==receiver && id(folder),'Invalid private mailbox pair')
 }
 
 export function authorizedWorkspace(spec) {

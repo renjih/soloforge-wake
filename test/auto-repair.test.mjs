@@ -64,6 +64,35 @@ test('a bound damaged ZIP control can request correction, never from an invalid 
   assert.throws(()=>read(raw.subarray(0,raw.length-2)))
   assert.throws(()=>privateResponse(raw,offer,{...header,autoRepair:false},true))
 })
+test('a sealed legacy report with unfinished control returns to its author without accepting inferred bytes',async t=>{
+  let damaged
+  const f=simulated(t,{change(bytes,{header:h},ticket){
+    if(h.stage!=='reverse'||h.revision!==1)return bytes
+    const text=bytes.toString().replace(/\}\nWAKE-END$/,'\nWAKE-END')
+    damaged=Buffer.from(text)
+    const read=v=>privateResponse(Buffer.from(v),ticket.offer,h,true)
+    assert.equal(read(text.replace(/\nWAKE-END$/,'')),null)
+    assert.throws(()=>read(text.replace(h.challenge,key())))
+    assert.throws(()=>read(text.replace(ticket.offer,key())))
+    assert.throws(()=>read(text.replace('"hold":""','"hold":"blocked"')))
+    assert.throws(()=>read(text.replace('\nWAKE-END','\nWAKE-BEGIN\nWAKE-END')))
+    assert.throws(()=>read(text.slice(text.indexOf('WAKE-BEGIN'))))
+    const control=text.split('WAKE-BEGIN\n')[1].split('\nWAKE-END')[0]
+    assert.equal(privateResponse(Buffer.from(control),ticket.offer,h,false),null)
+    assert.match(read(text).damage,/Invalid private envelope/)
+    return damaged
+  }})
+  const s=await f.finish()
+  accept(s)
+  assert.equal(s.recovery.packageRepairs,1)
+  const a=f.db.audit(),jobs=a.jobs.filter(j=>j.stage==='reverse')
+  assert.equal(jobs.length,2)
+  assert.equal(jobs[0].result.original.sha256,sha256(damaged))
+  assert.match(jobs[0].result.repair,/Invalid private envelope/)
+  assert.equal(a.work.accepted[0].records.reverse,jobs[1].id)
+  assert.equal(a.jobs.filter(j=>j.stage==='answer').length,1)
+  verify(f)
+})
 function refer(a,slot,focus){
   a.hold='Confidential reviewer text: do not send this to the blind solver.'
   Object.assign(a.data,{verdict:'revise-'+slot,focus,anchor:'A passage to review.'})

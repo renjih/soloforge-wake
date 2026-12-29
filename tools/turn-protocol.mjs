@@ -79,7 +79,7 @@ export function recordedTurn(request,r,offer,bytes) {
   let body
   if (r.source==='private-file') {
     check(typeof r.original?.version==='string'&&r.original.version,'Wrong private original')
-    body=privateResponse(bytes,offer,request.header,r.original.version.startsWith('study-file/'))
+    body=privateResponse(bytes,offer,request.header,r.original.version.startsWith('study-file/'),request)
     check(body,'Missing private original')
   }else body={raw:new TextDecoder('utf-8',{fatal:true}).decode(bytes)}
   return parseOriginal(request,{source:r.source,id:r.id,execution:r.execution,...body})
@@ -105,7 +105,15 @@ export function parseOriginal(request, {source, id, execution, raw,damage}) {
     const validated=validateData(request,value)
     return {...envelope,...validated}
   } catch (e) {
-    return repair(envelope,raw,repairReason(e))
+    const rejected=repair(envelope,raw,repairReason(e))
+    // Only authenticated, completely decoded submissions can retain
+    // intact files when a field or a different file is missing.
+    if(request.header.protocol===2&&source==='private-file'&&value.hold===''&&
+      /^(Missing review fields|Incomplete file manifest|Incomplete route check|Invalid verdict)$/.test(e.message)){
+      describe(value.files)
+      rejected.reusable='partial'
+    }
+    return rejected
   }
 }
 function repair(envelope, raw, reason) {

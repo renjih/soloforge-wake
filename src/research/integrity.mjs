@@ -3,6 +3,7 @@
 import {requireThat as check,jsonHash} from './files.mjs'
 import {checkEnvironment,finalModes,OWNER,inputManifest} from './flow.mjs'
 import {packageRetry,recheckAllowed} from './repair.mjs'
+import {fileOffer,sameFile,verifySettlement} from './settlement.mjs'
 
 function amendment(j,jobs) {
   const a=j.header.amendment
@@ -14,7 +15,7 @@ function amendment(j,jobs) {
     (!a.prior || prior.result?.digest===a.prior),'Unbound amendment')
   if (a.kind==='repair' || a.kind==='revision') {
     const r=prior.result, raw=a.kind==='repair' && r?.repair
-    check(r && a.original?.sha256===(raw?r.files[0].sha256:r.dataSha) &&
+    check(r && !!a.reusable===(a.kind==='repair'&&!!r.reusable) && a.original?.sha256===(raw?r.files[0].sha256:r.dataSha) &&
       jsonHash(a.files)===jsonHash(raw?[]:r.files),'Wrong amendment source')
   } else check(['dependency','rerun'].includes(a.kind) && !a.original && !a.files,'Unexpected amendment')
 }
@@ -28,12 +29,11 @@ function resultFor(j,r) {
 function checkCapture(j,o,events,until){
   const p=o.staged,c=p?.capture
   if(!events.length&&!c&&!p?.suspect){
-    check(!(j.header.autoRepair&&o.route==='gemini-email'&&j.result),'Missing captured result')
+    check(!(fileOffer(j.header,o.route)&&j.result&&o.id===j.claim?.offer),'Missing captured result')
     return
   }
-  check(j.header.autoRepair&&o.route==='gemini-email'&&p?.attempted!==undefined,
+  check(fileOffer(j.header,o.route)&&p?.attempted!==undefined,
     'Unexpected file observation')
-  const same=(a,b)=>a&&b&&a.id===b.id&&a.version===b.version&&a.sha256===b.sha256
   let prior,complete
   for(const e of events){
     check(!complete&&e.job===j.id&&Number.isSafeInteger(e.at)&&e.at>=(prior?.at??p.attempted)&&
@@ -46,11 +46,11 @@ function checkCapture(j,o,events,until){
     }
     else complete=e
   }
-  check((!p.suspect&&!prior)||(same(p.suspect,prior)&&prior.at===p.suspect.at&&
+  check((!p.suspect&&!prior)||(sameFile(p.suspect,prior)&&prior.at===p.suspect.at&&
     (!p.suspect.reason||prior.reason===p.suspect.reason)),'Wrong suspect file')
   if(!complete&&!c&&!j.result)return
-  check(same(c,complete)&&complete.at===c.at&&complete.defect===c.defect&&complete.size===c.size&&
-    (!c.defect||same(c,prior)&&c.at-prior.at>=15000&&prior.reason===c.defect&&prior.size===c.size)&&
+  check(sameFile(c,complete)&&complete.at===c.at&&complete.defect===c.defect&&complete.size===c.size&&
+    (j.header.protocol===2||!c.defect||sameFile(c,prior)&&c.at-prior.at>=15000&&prior.reason===c.defect&&prior.size===c.size)&&
     (!c.evidence||c.evidence.sha256===c.sha256),
     'Unconfirmed file capture')
   if(j.result){
@@ -65,7 +65,7 @@ function checkCapture(j,o,events,until){
 // limits from the earlier events only. A restarted worker has no new budget.
 function checkRecovery(s,jobs){
   const byJob=new Map(),limited=new Map(),restored=new Map()
-  const history={autoRepair:true,cutoff:s.cutoff,log:[]}
+  const history={autoRepair:true,protocol:s.protocol,cutoff:s.cutoff,log:[]}
   for(const e of s.log){
     if(e.event==='RECOVERY_LIMIT'){
       const source=jobs.get(e.job)
@@ -86,7 +86,9 @@ function checkRecovery(s,jobs){
       e.at<s.cutoff&&!byJob.has(e.job),'Invalid recovery origin')
     history.round=e.round
     if(e.event==='REPAIR_DUE'){
-      const seq=packageRetry(history,source,e.at)
+      if(s.protocol===2)check(/^[a-f0-9]{64}$/.test(e.fault?.key)&&
+        e.fault.category===(source.result.reusable===true?'verification':'format'),'Invalid fault identity')
+      const seq=packageRetry(history,source,e.at,e.fault)
       check(seq>0&&seq===e.sequence&&source.stage===e.stage&&source.superseded==='repair'&&
         e.reason&&(!source.result.repair||source.result.repair===e.reason),'Invalid repair sequence')
     }else if(e.event==='AUTO_RECHECK'){
@@ -97,7 +99,7 @@ function checkRecovery(s,jobs){
         target?.result?.files.some(f=>f.name===e.location.name&&f.sha256===e.location.sha256),
         'Unverified revision location')
       check(target?.round===e.round&&target.finished<=e.at&&(!e.slot||e.slot===target.stage)&&
-        recheckAllowed(history,{job:e.target,slot:e.slot,location:e.location},e.at,id=>jobs.get(id)),
+        recheckAllowed(history,{job:e.target,slot:e.slot,location:e.location,focus:e.focus},e.at,id=>jobs.get(id)),
         'Invalid automatic revision')
     }
     byJob.set(e.job,e)
@@ -133,7 +135,7 @@ function outbox(s,j,o,until,events) {
   }
   const expected=[['STAGED',undefined,p.at]]
   if(p.candidate!==undefined){
-    check(j.header.autoRepair&&o.route==='gemini-email'&&(!p.input||p.input===p.candidate),
+    check(fileOffer(j.header,o.route)&&(!p.input||p.input===p.candidate),
       'Unbound input reservation')
     expected.push(['located',p.candidate])
   }
@@ -153,8 +155,9 @@ function outbox(s,j,o,until,events) {
     }),'Invalid outbox history')
 }
 
-export function validateLedger(s,policy) {
+export function validateLedger(s,policy,read) {
   checkEnvironment(s.environment,s.binding,policy)
+  check(s.protocol===undefined||s.protocol===2,'Unknown delivery protocol')
   check(s.owner===OWNER && s.policy===policy.id && Number.isInteger(s.cap) && s.cap>0 && s.cap<=30 &&
     s.created<s.cutoff && s.cutoff<=s.deadline &&
     (finalModes.has(s.mode) || ['ACTIVE','PAUSED','HOLD'].includes(s.mode)),
@@ -176,7 +179,8 @@ export function validateLedger(s,policy) {
   for (const j of [...s.jobs,s.current].filter(Boolean)) {
     const h=j.header, until=j.newWork?s.cutoff:s.deadline
     check(!jobs.has(j.id) && h.project===s.project && h.run===s.run && h.deadline===s.deadline &&
-      h.autoRepair===s.autoRepair &&
+      h.autoRepair===s.autoRepair && h.protocol===s.protocol &&
+      h.projectRound===policy.projectRound?.(s.work,j.round)&&
       ['id','stage','round','actor'].every(k=>h[k]===j[k]) &&
       j.id===[s.run,j.round,j.stage,h.attempt,h.revision].join(':') &&
       j.created>=s.created && j.created<s.deadline,'Invalid or repeated action')
@@ -216,6 +220,10 @@ export function validateLedger(s,policy) {
     }
   }
   check(mail.size===0&&captures.size===0,'Unbound outbox event')
+  verifySettlement(s,jobs,policy,read)
+  if(s.protocol===2&&read)for(const e of s.log)if(e.event==='REPAIR_DUE')
+    check(jsonHash(e.fault)===jsonHash(policy.repairIdentity(jobs.get(e.job),e.reason,read)),
+      'Mismatch between repair and original evidence')
   if(s.autoRepair)checkRecovery(s,jobs)
   for (const r of s.archive) resultFor(jobs.get(r.job),r)
   for (const [actor,proof] of Object.entries(s.verified))
@@ -223,6 +231,6 @@ export function validateLedger(s,policy) {
       j.claim?.route===proof.route && j.result?.execution===proof.execution),'Invalid capability proof')
   if ([...jobs.values()].some(j=>!j.stage.endsWith('Check')))
     check(s.verified.host && s.verified.peer,'Missing prior capability evidence')
-  policy.audit?.(s,jobs)
+  policy.audit?.(s,jobs,read)
   return jobs
 }

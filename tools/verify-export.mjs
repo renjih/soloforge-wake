@@ -6,14 +6,14 @@ import {fileHistory} from './file-history.mjs'
 import {join,resolve} from 'node:path'
 import {isDeepStrictEqual as equal} from 'node:util'
 import {applyCorrection,describe,jsonHash,packet,sha256,requireThat as check} from '../src/research/files.mjs'
-import {autoResearch} from '../src/autoresearch/policy.mjs'
+import {autoResearch,projectHistory} from '../src/autoresearch/policy.mjs'
 import {summarize} from '../src/research/metrics.mjs'
 import {validateLedger} from '../src/research/integrity.mjs'
 import {inputManifest} from '../src/research/flow.mjs'
 import {reproducible,reproduce} from './reproduction.mjs'
 import {recordedTurn} from './turn-protocol.mjs'
 
-export function verifyExport(folder) {
+export function verifyExport(folder,{continuation}={}) {
   const root=resolve(folder)
   const index=JSON.parse(readFileSync(join(root,'manifest.json'),'utf8'))
   check(Array.isArray(index) && lstatSync(join(root,'objects')).isDirectory(),'Invalid evidence directory')
@@ -54,7 +54,9 @@ export function verifyExport(folder) {
     const extracted=describe(unpack(raw).map(f=>({...f,name:prefix+f.name})))
     check(extracted.every(f=>s.inputs.some(x=>equal(x,f))),'Study ZIP inputs changed')
   }
-  const jobs=validateLedger(s,policy)
+  const jobs=validateLedger(s,policy,bytes)
+  for(const e of s.log)if(e.event==='FILE_OBSERVED')
+    check(bytes(e.sha256).length===e.size,'Wrong provisional source')
   fileHistory(s)
   let originals=0
   function compareOriginal(j,request,r=j.result) {
@@ -63,6 +65,7 @@ export function verifyExport(folder) {
     const submitted=recordedTurn(request,r,j.claim.offer,bytes(r.original.sha256))
     const {verification,...data}=JSON.parse(bytes(r.dataSha))
     if (r.repair) {
+      if(s.protocol===2)check(r.reusable===(submitted.repair?submitted.reusable:true),'Invalid reuse declaration')
       const text=submitted.repair?submitted.files[0].text:JSON.stringify({data:submitted.data,files:submitted.files})
       check(equal(data,{}) && equal(r.files,describe([{name:'unmodified.json',text}])),
         'Unmatched amendment source')
@@ -112,13 +115,8 @@ export function verifyExport(folder) {
     check(j?.offers.some(o=>o.id===j.claim?.offer && o.delivery===r.message),'Unbound correction')
     applyCorrection({header:j.header,files:materialize(j.files),manifest:r.declared},r.message,r)
   }
-  for(const event of s.log.filter(e=>e.event==='AUTO_RECHECK'&&e.location)){
-    const source=jobs.get(event.job),target=jobs.get(event.target)
-    const data=JSON.parse(bytes(source.result.dataSha))
-    check(data.recheck===target.stage&&data.focus===event.focus&&data.location?.line===event.location.line&&
-      event.location.name.endsWith('/'+data.location.name),'Revision location differs from the actual review')
-  }
-  const work=policy.init(s.brief)
+  const work=policy.init(s.brief,{protocol:s.protocol,validation:s.work.validation,history:s.work.history,
+    project:s.project,run:s.run,cap:s.cap})
   let programs=0
   for (const row of s.work.accepted) {
     const n=work.accepted.length+1
@@ -134,7 +132,8 @@ export function verifyExport(folder) {
       if (policy.certify && stage!=='decide') {
         const {verification,...submitted}=data
         const files=materialize(r.files).filter(f=>!f.name.endsWith('/log/wake-verification.json'))
-        const fresh=reproduce(packet(j.header,materialize(j.files)),{data:submitted,files})
+        const fresh=reproduce(packet(j.header,materialize(j.files)),{data:submitted,files},
+          policy.reference?.(work,n,{get:materialize}))
         check(equal(fresh.data.verification,verification),'Verification cannot be reproduced')
         programs++
       }
@@ -143,8 +142,14 @@ export function verifyExport(folder) {
     }
   }
   check(equal(s.work.accepted,work.accepted) && equal(s.work.routes,work.routes),'History or route checks changed')
+  if(continuation){
+    check(continuation.project===s.project&&continuation.run!==s.run&&s.environment===continuation.environment&&
+      policy===reproducible&&['COMPLETE','WRAPPED','EXPIRED','STOPPED'].includes(s.mode)&&work.accepted.length,
+      'Use a closed, verified export of this project under a different grant')
+    return projectHistory(s)
+  }
   return {mode:s.mode,environment:s.environment,jobs:jobs.size,objects:index.length-2,
-    replayedAcceptances:work.accepted.length,routeRounds:work.routes.map(r=>r.n),reproducedPrograms:programs,
+    replayedAcceptances:work.accepted.length,routeRounds:work.routes.map(r=>r.projectRound??r.n),reproducedPrograms:programs,
     matchedOriginals:originals,providerAuthenticityVerified:false}
 }
 

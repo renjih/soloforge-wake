@@ -2,7 +2,7 @@
 
 Use this mode for a private study that moves complete Markdown reports, source and measurements between Gemini and a local ChatGPT host. Start from the [example](../examples/study-files.example.json) in a fresh private directory. Use a unique project prefix and a new run. Follow the [direct route setup](gemini-email.md) and the [study guide](research.md) for the account, quotas, authorization, time limits and stop controls. The operator must have permission for both member clients to see the inputs.
 
-The switch is `"handoff": "research-files"` on the `gemini-email` client. Existing configurations keep the JSON route. Never edit an active configuration. A new run cannot ingest an older project's submissions by dropping a file with the right name into Drive.
+The direct email adapter uses protocol 2 for new studies, including configurations with `"handoff": "research-files"`. The controller reads the recorded protocol on resume. Keep running configurations unchanged. A matching filename alone cannot authorize a handoff.
 
 ## Submit complete inputs
 
@@ -20,9 +20,9 @@ The host retains the original archive and maps its entries to logical names such
 ## Retrieve and review
 
 1. The local supervisor verifies the two clients and the host seals a solution. Only the question and permitted inputs go to the blind solver. The direct email contains a pointer to the private assignment. No separate foreground confirmation is part of the file protocol.
-2. Gemini saves a private Google Doc with a Markdown title. It includes the readable report, source, expected output and a final control block. The host watches exact names in the optional Drive desktop directory and reconciles with Drive on recovery deadlines. A pointer, an email receipt or an empty file cannot satisfy an assignment.
+2. Gemini saves a private Google Doc with a Markdown title. It includes a leading offer, readable fields, report, source, expected output and the closing challenge. The host watches exact names in the optional Drive desktop directory and reconciles with Drive on recovery deadlines. A pointer, an email receipt or an empty file cannot satisfy an assignment.
 3. The host checks creation time, owner, permissions, file type, active offer, private challenge and completeness. It checks the document revision across the read. When an empty Doc has already appeared, a short bounded set of revision checks catches a later save even if the listing time stays stale. Normal reconciliation continues when no change event arrives.
-4. The host pins the returned identity and digest, records the original bytes, reproduces the work and releases a fresh local Codex process using the authorized membership. Forward review leads to a separate Gemini review and a host decision. This does not write to any existing chat. The machine must remain awake, connected and authorized.
+4. The host records both valid and damaged candidates. It confirms the same file, version and digest across a quiet interval and checks again before releasing the next local Codex worker or outbound amendment. See the [release and recovery rules](automatic-repair.md). Forward review leads to a separate Gemini review and a host decision. This does not write to any existing chat. The machine must remain awake, connected and authorized.
 5. A successful decision commits the acceptance and the next authorized plan together, up to the round cap and cutoff. Every fifth round needs both route reviews. For a one-round study, the host records the next direction and stops. The private round directory contains the question, host and peer reports, both reviews, decision, evidence ZIP and manifest.
 
 New studies enable [automatic repair](automatic-repair.md) for authenticated damaged submissions and specific reviewer requests. For example, a reviewer can set `revise-answer` with a defect in `hold`, a category, a location and the complete review report. The blind solver gets its own evidence and the original blind inputs. A new review and decision remain mandatory.
@@ -39,17 +39,50 @@ The standard Gemini route writes a single document. A project adapter can instea
 
 For example, `RailStudy-R01-Gemini-v01.md` and `RailStudy-R01-Review-Gemini-v01.md` identify the first attempt. An amendment changes the version. A new attempt inserts `-a02` before the version. The adapter exports `researchNames(ticket)` for exact names. Use a fresh study prefix up to 79 ASCII letters, digits, dots, underscores or hyphens, starting with a letter or digit.
 
-A Markdown submission starts with a full nonempty report. End with a literal line `WAKE-BEGIN`, one UTF-8 JSON object and a literal line `WAKE-END`. Here is the control block for a capability check only.
+## Plain text submission
+
+Copy the assigned markers exactly. A probe has only the first and last lines. A blind answer uses the following layout. The specimen illustrates the framing alone. An actual submission needs the whole argument, evidence and all predictions.
 
 ```text
-WAKE-BEGIN
-{"final":true,"offer":"<offer>","answer":{"challenge":"<challenge>","hold":"","data":{},"files":[]}}
-WAKE-END
+WAKE-BEGIN <offer>
+WAKE-FIELD method
+Describe the independent derivation.
+WAKE-FIELD conclusion
+State the conclusion and supporting evidence.
+WAKE-FIELD limitations
+Identify the applicable domain.
+WAKE-FILE solution/report.md
+Write the full report here.
+WAKE-JS solution/source/main.js
+xs => xs.map(x => x @STAR@ x)
+WAKE-FILE solution/data/expected.json
+[1,4,9]
+WAKE-END <challenge>
 ```
 
-Research stages require the assigned data fields and complete remaining files. The reader derives `solution/report.md` or `review/report.md` from the body. Use `{name,text}` for source and `{name,base64}` for other binary material. Use literal straight quotes. Do not add commentary after the end line. Preserve the original output in the ledger even when a correction is needed.
+Each marker starts a new line. Write code at column one without Markdown fences or automatic code block formatting. For an indented code line, put `WAKE-LITERAL ` before the indentation. Formatting characters in the actual code are never silently deleted. The locally declared `WAKE-JS` encoding substitutes one ASCII asterisk for each literal `@STAR@`. It preserves straight quotes and line breaks. Use a plain `WAKE-FILE` section for exact source that contains the reserved token itself. Other sections retain their content. Prefix a literal marker line with `WAKE-LITERAL ` followed by its exact contents. Never infer an absent operator. Place a standalone JSON array only in the predictions file. The caller constructs the outer object locally. For a blocker, place only `WAKE-HOLD` and a truthful reason between the binding lines.
 
-For a ZIP producer, call `researchArchive(ticket,answer)` from `tools/research-files.mjs` with complete files including the report. It returns the exact name and bytes without posting anything. The ZIP contains the logical files and a root `wake.json` with the same control object and an empty embedded files list. A separate byte-identical Markdown report with the same stem can accompany it when Drive supplies a checksum. Binary discovery requires the connector to index that file type and return the SHA-256 checksum. If unavailable, use the single Google Doc format. Local copies can save a download only when they match the cloud size and checksum.
+A reverse review uses the assigned fields and `review/` paths. On project rounds divisible by five, also supply the requested `route.` fields. On a correction, a line such as `WAKE-KEEP solution/source/main.js` can reference an eligible unchanged file from the same author's bound earlier work. The host resolves its bytes from the ledger and recomputes verification. No verifier log, host solution or file from a different stage can be retained by the blind solver.
+
+For new requests tagged with `edition: 2`, `WAKE-JS` also encodes a vertical bar as `@BAR@` to avoid table formatting. For example, logical OR becomes `@BAR@@BAR@`. Two more tokens describe layout. A line-leading U+EC03 immediately before code and a matching line-leading U+EC02 on an otherwise blank line or before a closing bracket (`}`, `)` or `]`) each decode to one ASCII space. The raw original, line count and column positions remain available. The parser does not remove unmatched tokens or interpret pairs in programs with potential multiline strings, templates or block comments. Use `WAKE-FILE` for literal source containing reserved tokens. A marked snapshot still needs the longer observation interval even if its decoded program verifies. Older contracts retain their previous grammar.
+
+A `WAKE-KEEP` directive in this edition may also be the sole nonblank item under the matching file header. It must name that exact path. Conflicting content, repeated paths and foreign files are rejected. The recorded request determines the grammar during export verification. Older requests preserve their original interpretation.
+
+### Binary packages
+
+For a ZIP producer, call `researchArchive(ticket,answer)` from `tools/research-files.mjs` with complete files including the report. It returns the exact name and bytes without posting anything. The ZIP contains the logical files and a root `wake.json` containing the offer, challenge, fields and an empty embedded file list. A separate byte-identical Markdown report with the same stem can accompany it when Drive supplies a checksum. Binary discovery requires the connector to index that file type and return the SHA-256 checksum. If unavailable, use the single Google Doc format. Local copies can save a download only when they match the cloud size and checksum.
+
+## Private controls and project continuity
+
+All four programs must reproduce their public predictions and pass the same withheld cases. Every test batch is also reordered, repeated and sampled in isolation. The plan privately seals `solution/data/holdout.json` unless the operator supplies a local `validation` list, one reference per round. Each reference contains distinct `cases` and an `expected` array with different outcomes. Choose unused boundary cases in the task domain. For example, a square function on public inputs 1, 2 and 3 might use the following private configuration entry.
+
+```json
+"validation": [{"cases":[0,4,17],"expected":[0,16,289]}]
+```
+
+Use an independent reference or a separately checked derivation whenever possible. Keep it out of `inputs`. A finite suite can reject a public-answer lookup and still miss a general error. Both reviews and the decision remain mandatory. A blind task is only as private as the public question and the files supplied by its author.
+
+For an authorized new grant in the same project, set `continueFrom` to the path of a previously exported, closed study. Validation replays that export locally. The new run needs a fresh run ID and time limit. Prior accepted questions and route decisions carry forward. Pending offers, credentials, unsettled work and private controls do not. Project round numbers drive filenames and every fifth joint route review. Local round numbers still select evidence directories and CLI commands. The host cannot discover grants outside the supplied history or authenticate the exporter. Keep the chain of evidence under private control.
 
 ## Inspect and recover locally
 

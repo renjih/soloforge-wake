@@ -4,7 +4,7 @@ import {once} from 'node:events'
 import {join} from 'node:path'
 import {commandFor,finalEvent,privateEnv,inspectReady,terminalFailure} from './membership.mjs'
 import {finishTurn,prompt,turnSchema} from './turn-protocol.mjs'
-import {key} from '../src/runs/state.mjs'
+import {key} from '../src/shared/key.mjs'
 import {requireThat as check} from '../src/research/files.mjs'
 
 function persist(file,content) {
@@ -48,7 +48,7 @@ function watchOutput(file,client,ready,done) {
 
 // The CLI writes to a file descriptor, not a pipe owned by the supervisor.
 // A restarted reader can recover the final turn without invoking the model again.
-export function memberPort({db, root, spec, onChange, now=Date.now}, offline) {
+export function memberPort({db, root, spec, onChange, confirm, now=Date.now}, offline) {
   const live=db.status().environment==='member'
   check(live ? !offline : offline?.fixture===true && typeof offline.inspect==='function' &&
     typeof offline.command==='function', 'Separate test and member transports')
@@ -74,7 +74,9 @@ export function memberPort({db, root, spec, onChange, now=Date.now}, offline) {
     const files=paths(ticket)
     mkdirSync(files.cwd,{recursive:true,mode:0o700})
     const worker='pid-'+process.pid+'-'+key()
-    const claim=db.take(ticket,worker)
+    const proof=await confirm?.(ticket)
+    if(proof===false)return
+    const claim=db.take(ticket,worker,proof)
     if (!claim) return
     const {request}=claim
     let fd,err,child,watcher

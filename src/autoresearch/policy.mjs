@@ -2,6 +2,7 @@
 // Wake handles exclusive delivery, identity, storage and time. No project-specific prompts.
 import {requireEvidence as requireThat, jsonHash} from '../research/files.mjs'
 
+export const programReply='The cited implementation needs a response. Correct source/main.js or, if the code is justified, include a separate new rebuttal.md beside report.md with a checkable defense. A report edit alone does not address this objection.'
 const actors = {plan: 'host', answer: 'peer', review: 'host', reverse: 'peer', decide: 'host'}
 const roles={hostCheck:'host',peerCheck:'peer',...actors}
 const startsWork=stage=>['hostCheck','peerCheck','plan','answer'].includes(stage)
@@ -26,6 +27,17 @@ const packages = {
 }
 const routeFields = ['goals', 'evidence', 'counterexamples', 'retain', 'discard', 'nextExperiment']
 const routeDue = (stage, n) => n % 5 === 0 && ['reverse','decide'].includes(stage)
+const offset=state=>state.history?.accepted.length??0
+const projectRows=state=>state.history?[...state.history.accepted,
+  ...state.accepted.map(r=>({...r,n:r.n+offset(state)}))]:state.accepted
+
+// Carry forward only accepted research and route decisions. A new grant
+// never inherits an offer, an open job, private cases or delivery authority.
+export function projectHistory(s){
+  const w=s.work
+  return {project:s.project,run:s.run,accepted:projectRows(w),
+    routes:[...(w.history?.routes??[]),...w.routes.map(r=>({...r,n:r.n+offset(w)}))]}
+}
 const hasText = x => typeof x === 'string' && !!x.trim()
 const normalized=x=>x.normalize('NFKC').toLowerCase().trim().replace(/\s+/gu,' ')
 // Replacing decimal literals detects a reissued template with a changed
@@ -38,20 +50,34 @@ const subset = (obj, keys) => Object.fromEntries(keys.map(k => [k, obj[k]]))
 const prefix = (label, files) => files.map(f => ({...f, name: label + '/' + f.name}))
 const design=record=>({
   publicFields:subset(record.data,required.plan.filter(k=>!independent.includes(k))),
-  files:record.files.filter(f=>f.name.startsWith('question/'))
+  files:record.files.filter(f=>f.name.startsWith('question/')||f.name==='solution/data/holdout.json')
 })
+
+// A new delivery ID, file ordering or rerun log cannot resolve a referral.
+// Keep only fingerprints, including across an intervening package repair.
+function revisionKey(stage,{data,files}){
+  const root=stage==='answer'||stage==='plan'?'solution/':'review/'
+  const fields=[...required[stage].map(k=>data[k].trim()),
+    ...routeFields.map(k=>hasText(data.route?.[k])?data.route[k].trim():null)]
+  const material=files.filter(f=>!f.name.includes('/log/')).map(f=>[f.name,
+    (f.name===root+'report.md'&&data.verification?.report)||
+    (f.name===root+'data/expected.json'&&data.verification?.output)||f.sha256])
+  return jsonHash([fields,material.sort(([a],[b])=>a<b?-1:a>b?1:0)])
+}
 
 function dataFor(state, stage, n, cap, brief, inputs) {
   const row = state.active
+  const sequence=n+offset(state)
   const sources = {plan: [], answer: [], review: ['plan','answer'],
     reverse: ['plan','answer','review'], decide: ['plan','answer','review','reverse']}[stage]
   const files = prefix('inputs', inputs)
   const details = {round: n, cap, brief: subset(brief,['objective','baseline','acceptance']), instructions: directions[stage],
     requiredFields: required[stage], requiredFilePrefixes: packages[stage],
     format: 'Use separate nonempty files for every prefix. Include actual source, data and run logs. Never invent an execution. Report a hold if evidence is unavailable.'}
+  if(state.history)details.projectRound=sequence
   if (stage === 'plan') {
-    details.history = state.accepted.slice(-5)
-    details.route = state.routes.at(-1)
+    details.history = projectRows(state).slice(-5)
+    details.route = state.routes.at(-1)??state.history?.routes.at(-1)
     details.constraints = 'Do not shorten the question or fragment a parameter sweep into rounds. A change of numbers is not a new research question. Give separate evidence for methods and conclusions. Files under question/ and only the question field will be disclosed for blind solving.'
   } else if (stage === 'answer') {
     details.question = row.plan.data.question
@@ -63,8 +89,8 @@ function dataFor(state, stage, n, cap, brief, inputs) {
   }
   if (stage === 'review' || stage === 'reverse') details.verdicts = ['pass', 'dispute']
   if (stage === 'decide') details.verdicts = ['accept','dispute']
-  if (routeDue(stage, n)) {
-    details.group = state.accepted.slice(-4)
+  if (routeDue(stage, sequence)) {
+    details.group = projectRows(state).slice(-4)
     details.route = {required: routeFields, instruction: 'Review this group of five rounds including the current one. Add a route object to data.'}
     if (stage === 'decide') details.route.instruction += ' Address the peer route explicitly in route.response.'
   }
@@ -77,6 +103,7 @@ function validate(text, fields) {
 
 function consume(state, stage, n, cap, record) {
   const {data, files} = record
+  const sequence=n+offset(state)
   const active = state.active
   if (onHold(data)) return {hold: data.hold}
   validate(data, required[stage])
@@ -88,10 +115,11 @@ function consume(state, stage, n, cap, record) {
   if (stage === 'plan') {
     requireThat(data.conclusion.trim() !== data.question.trim(), 'Blind question contains the solution')
     const hash = jsonHash(data.question.trim())
-    requireThat(!state.accepted.some(item => item.questionHash === hash), 'Repeated question')
+    const prior=projectRows(state)
+    requireThat(!prior.some(item => item.questionHash === hash), 'Repeated question')
     const pattern=questionPattern(data.question)
     const experiment=experimentPattern(data)
-    requireThat(!state.accepted.some(item=>item.questionPattern===pattern ||
+    requireThat(!prior.some(item=>item.questionPattern===pattern ||
       (experiment && item.experimentPattern===experiment)),
       'Repeated question template. Consolidate parameter changes and test a new hypothesis')
     const blind = files.filter(f => f.name.startsWith('question/'))
@@ -117,13 +145,22 @@ function consume(state, stage, n, cap, record) {
     }
   }
   if (stage === 'decide') requireThat(['accept','dispute'].includes(data.verdict), 'Invalid decision')
-  if (routeDue(stage, n) && data.verdict !== 'dispute') {
+  if (routeDue(stage, sequence) && data.verdict !== 'dispute') {
     validate(data.route, routeFields)
     if (stage === 'decide') {
       validate(data.route, ['response'])
       requireThat(active.reverse.data.route && data.route.response.trim() !== active.reverse.data.route.nextExperiment.trim(),
         'Missing response to the peer route')
     }
+  }
+  if(state.revisions?.[stage]?.includes(revisionKey(stage,record)))
+    return {hold:'This revision repeats an earlier submission. The objection remains unresolved.'}
+  const issue=state.contested
+  if(issue?.stage===stage&&data.verdict!=='dispute'){
+    const original=files.some(f=>f.name===issue.name&&f.sha256===issue.sha256)
+    const defense=files.find(f=>f.name===issue.reply)
+    requireThat(!original||defense?.size>0&&defense.sha256!==issue.before,programReply)
+    delete state.contested
   }
   active[stage] = record
   if (stage==='plan' && active.answer) return {next:'review'}
@@ -132,27 +169,46 @@ function consume(state, stage, n, cap, record) {
   if (stage !== 'decide') return {next: {plan:'answer', answer:'review', review:'reverse', reverse:'decide'}[stage]}
   requireThat(active.review.data.verdict === 'pass' && active.reverse.data.verdict === 'pass',
     'Both reviews must pass')
-  if (n % 5 === 0) state.routes.push({n, peer: active.reverse.data.route, host: data.route})
+  if (sequence % 5 === 0) state.routes.push({n,...(state.history&&{projectRound:sequence}),
+    peer: active.reverse.data.route, host: data.route})
   const experiment=experimentPattern(active.plan.data)
-  state.accepted.push({n, questionHash: jsonHash(active.plan.data.question.trim()),
+  state.accepted.push({n,...(state.history&&{projectRound:sequence}),questionHash: jsonHash(active.plan.data.question.trim()),
     questionPattern:questionPattern(active.plan.data.question),
     ...(experiment && {experimentPattern:experiment}),
     ...subset(active.plan.data, ['hypothesis','baseline','prediction']), ...subset(data, ['reason','nextDirection']),
     records: Object.fromEntries(Object.keys(actors).map(k=>[k,active[k].id]))})
   state.active = {}
+  delete state.revisions
   return {advance: true, next: n === cap ? null : 'plan'}
 }
 
 export const autoResearch = Object.freeze({
   id: 'autoresearch/1', first: 'plan',
-  init(brief) {
+  projectRound(state,n){return state.history?offset(state)+n:undefined},
+  init(brief,{history,project,run}={}) {
     validate(brief, ['objective','baseline','acceptance'])
-    return {active: {}, accepted: [], routes: []}
+    if(history)requireThat(history.run!==run&&history.project===project&&history.accepted.length>0&&
+      history.accepted.every((r,i)=>r.n===i+1&&r.questionHash)&&
+      history.routes.length===Math.floor(history.accepted.length/5)&&
+      history.routes.every((r,i)=>r.n===5*(i+1)&&r.peer&&r.host),'Invalid project history')
+    return {active: {}, accepted: [], routes: [],...(history&&{history})}
   },
   prepare: dataFor,
   consume,
-  audit(s,jobs) {
+  audit(s,jobs,read) {
     const {active,accepted}=s.work
+    if(read)for(const event of s.log){
+      if(event.event!=='AUTO_RECHECK'||(!event.location&&s.protocol!==2))continue
+      const source=jobs.get(event.job),target=jobs.get(event.target)
+      const data=JSON.parse(read(source.result.dataSha))
+      const point=event.location
+      if(data.recheck){
+        requireThat(data.recheck===target.stage&&data.focus===event.focus&&
+          (point?data.location?.line===point.line&&point.name.endsWith('/'+data.location.name):!data.location),
+          'Revision differs from the actual review')
+      }else requireThat(source.stage==='decide'&&data.verdict==='accept'&&!point&&
+        event.focus===(s.autoRepair?'implementation':undefined),'Missing outlier decision')
+    }
     let plan
     for (const j of jobs.values()) {
       requireThat(j.newWork===startsWork(j.stage) && j.actor===roles[j.stage],'Invalid study phase or worker')
@@ -177,7 +233,7 @@ export const autoResearch = Object.freeze({
   },
   amendable(state) { return Object.values(state.active).map(r=>r.id) },
   locked(state,stage) {return stage==='plan' ? state.design:undefined},
-  reopen(state, stage, job, kind) {
+  reopen(state, stage, job, kind, referral) {
     // Invalidate only downstream decisions of the current experiment.
     // An accepted round is immutable.
     const order=Object.keys(actors)
@@ -185,6 +241,17 @@ export const autoResearch = Object.freeze({
     requireThat(index>=0 && (!state.active[stage] || state.active[stage].id===job),
       'Stale revision target')
     const invalidated=[]
+    delete state.contested
+    if(state.withheld&&kind==='revision'&&state.active[stage]){
+      state.revisions??={}
+      ;(state.revisions[stage]??=[]).push(revisionKey(stage,state.active[stage]))
+      const point=referral?.location
+      if(referral?.job===job&&referral.focus==='implementation'&&point?.name.endsWith('/source/main.js')){
+        const reply=point.name.replace('source/main.js','rebuttal.md')
+        const before=state.active[stage].files.find(f=>f.name===reply)?.sha256
+        state.contested={stage,name:point.name,sha256:point.sha256,reply,before}
+      }
+    }
     const keepAnswer=stage==='plan' && kind==='revision' && !!state.active.answer
     if (keepAnswer && state.active.plan) state.design=design(state.active.plan)
     if (stage==='plan' && !keepAnswer) delete state.design
@@ -203,7 +270,8 @@ export const autoResearch = Object.freeze({
       originalAnswers: n + Number(!!answer),
       independent: n + Number(!!plan),
       crossReviews: n + Number(!!review && !!reverse),
-      accepted: n, routeChecks: state.routes.length
+      accepted: n, routeChecks: state.routes.length,...(state.history&&{
+        projectAccepted:n+offset(state),projectRouteChecks:state.history.routes.length+state.routes.length})
     }
   }
 })

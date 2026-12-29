@@ -13,7 +13,10 @@ export class RunStore{
   constructor(path,owner,{artifacts=false}={}){
     this.#owner=owner
     this.#db=new DatabaseSync(path)
-    this.#db.exec('PRAGMA busy_timeout=2000; CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, entry TEXT NOT NULL)')
+    // A research commit also flushes the original files. Give a concurrent
+    // reader time to finish that commit without weakening FULL durability.
+    this.#db.exec(`PRAGMA busy_timeout=${artifacts?6000:2000};
+      CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, entry TEXT NOT NULL)`)
     this.#select=this.#db.prepare('SELECT entry FROM runs WHERE id=?')
     this.#update=this.#db.prepare('UPDATE runs SET entry=? WHERE id=?')
     if(artifacts){

@@ -13,6 +13,24 @@ function ready(f) {
   assert.equal(f.db.status().stage,'answer')
 }
 
+test('a wall-clock jump invalidates a local timing sample without losing the claimed turn',async t=>{
+  for(const drift of [-100,100]){
+    const f=fixture(t)
+    const o=f.db.offer()
+    const delivered={type:'delivered',id:o.offer,triggerAt:f.now()+drift}
+    assert.throws(()=>f.db.signal(o,delivered),/Bad trigger clock/)
+    const claim=f.db.take(o,'worker')
+    assert(f.db.signal(o,delivered))
+    assert.equal(f.db.receive(claim.ticket,receipt(claim,key())),'RECEIVED')
+    const end=await simulated(f).wake()
+    assert.equal(end.mode,'COMPLETE')
+    const s=f.db.audit()
+    assert.equal(s.jobs.length,12)
+    assert.equal(s.jobs[0].offers[0].triggerAt,undefined)
+    assert.equal(s.log.filter(e=>e.event==='TRIGGER_CLOCK_MISMATCH').length,1)
+  }
+})
+
 test('a false readiness claim switches the initial probe and reuses the working receiver',async t=>{
   const f=fixture(t)
   step(f)

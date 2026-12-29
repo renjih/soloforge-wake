@@ -3,6 +3,7 @@
 // an answer, infer a verdict or execute source from a partial parse.
 import {asText,assembleSubmission,isZip,reportPath,submissionParts} from './research-files.mjs'
 import {requireThat as check} from '../src/research/files.mjs'
+import {sectionResponse} from './sections.mjs'
 
 function brokenControl(text,parts,offer,header,error){
   if(!header?.autoRepair||header.stage.endsWith('Check'))return
@@ -21,16 +22,20 @@ function brokenControl(text,parts,offer,header,error){
   // An intact, fixed-order header must precede the damaged payload. No
   // substring matching in the report or guessing through a missing field.
   const prefix=/^\{\s*"final"\s*:\s*true\s*,\s*"offer"\s*:\s*"([A-Z0-9]{20})"\s*,\s*"answer"\s*:\s*\{\s*"challenge"\s*:\s*"([A-Z0-9]{20})"\s*,\s*"hold"\s*:\s*""\s*,\s*"(?:data|files)"\s*:/.exec(control)
-  if(!prefix||prefix[1]!==offer||prefix[2]!==header.challenge||!/\}\s*\}$/.test(control))return
+  if(!prefix||prefix[1]!==offer||prefix[2]!==header.challenge)return
+  // A legacy Markdown report has a separate end marker. It can carry
+  // unfinished control text back for correction, never for acceptance.
+  if(!/\}\s*\}$/.test(control)&&(!report?.trim()||parts.zip||/^\s*WAKE-(BEGIN|END)\s*$/m.test(control)))return
   if(/"(?:offer|challenge|final|answer|hold)"\s*:/.test(control.slice(prefix[0].length)))return
   const offset=/at position (\d+)/.exec(error.message)?.[1]
   return {raw,report,damage:'Invalid private envelope JSON'+(offset?' at offset '+offset:'')+
     '. Serialize all data and files using a JSON encoder. Escape embedded quotes and newlines. Reparse and verify before saving the complete corrected package.'}
 }
 
-export function privateResponse(bytes,offer,header,markdown){
+export function privateResponse(bytes,offer,header,markdown,request){
   const text=isZip(bytes)?null:asText(bytes)
   if(text!==null&&!text.trim())return null
+  if(header?.protocol===2&&text!==null)return sectionResponse(text,offer,request)
   const parts=markdown?submissionParts(bytes,header.stage):null
   if(markdown&&!parts)return null
   let value

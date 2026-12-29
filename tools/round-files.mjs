@@ -17,7 +17,7 @@ const layouts=[
 export function roundFiles(db,root,n){
   const s=db.audit(),record=s.work.accepted.find(x=>x.n===n)
   check(record&&Number.isInteger(n)&&n>0,'Collect only an accepted round')
-  const name='R'+String(n).padStart(2,'0'),prefix=s.project+'-'+name+'-'
+  const name='R'+String(n).padStart(2,'0'),prefix=s.project+'-R'+String(record.projectRound??n).padStart(2,'0')+'-'
   const path=join(root,'rounds'),dest=join(path,name)
   if(!existsSync(path))mkdirSync(path,{mode:0o700})
   check(lstatSync(path).isDirectory(),'Expected a private rounds directory')
@@ -66,7 +66,7 @@ export function collectRounds(db,root,from=0){
 // local pack. Its supervisor can reconstruct that pack without a member turn.
 export function finishCollections(config,db){
   const s=db.status()
-  if(!s.counts.accepted||s.mode==='ACTIVE'||!config.clients.some(c=>c.handoff==='research-files'))return s
+  if(!s.counts.accepted||s.mode==='ACTIVE'||s.protocol!==2&&!config.clients.some(c=>c.handoff==='research-files'))return s
   try{
     return {...s,roundFiles:collectRounds(db,config.root)}
   }catch{

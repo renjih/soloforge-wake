@@ -1,11 +1,12 @@
 import {RunStore} from '../storage/run-store.mjs'
-import {key} from '../runs/state.mjs'
+import {key} from '../shared/key.mjs'
 import {vault, jsonHash, sha256, correctionFor, applyCorrection, requireThat as check} from './files.mjs'
 import {OWNER, initial, finalModes, mode, trace, enqueue, wire, reserve, notice, matches,
   owns, scheduleRecovery, processResult, validId, finishJob, expand, retryClosed} from './flow.mjs'
 import {summarize} from './metrics.mjs'
 import {validateLedger} from './integrity.mjs'
 import {recheckAllowed} from './repair.mjs'
+import {fileOffer,needsCheck,observe,release,reopen,resetPreview,sameFile} from './settlement.mjs'
 
 const time = (x, lo, hi) => Number.isSafeInteger(x) && x >= lo && x <= hi
 const providerId=x=>typeof x==='string' && /^[A-Za-z0-9_.-]{1,256}$/.test(x)
@@ -133,7 +134,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
       if(o.staged){
         if(['offline','dead-letter','unavailable','absent','auth-required'].includes(type))return false
         if(type==='located'){
-          if(!s.autoRepair||o.route!=='gemini-email'||o.staged.candidate||o.staged.input||
+          if(!fileOffer(j.header,o.route)||o.staged.candidate||o.staged.input||
             s.mode!=='ACTIVE'||at>=ticket.until||j.claim)return false
           o.staged.candidate=id
         }
@@ -146,6 +147,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
         }
         if(type==='marker-dispatch'){
           if(!o.staged.input||o.staged.attempted!==undefined)return false
+          release(s,at,evidence)
           o.staged.attempted=at
         }
         if(type==='sent'){
@@ -154,8 +156,15 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
         }
       }else if(['sent','prepared','located'].includes(type))return false
       if (triggerAt !== undefined) {
-        check(time(triggerAt,o.created,at) && (o.triggerAt === undefined || triggerAt === o.triggerAt), 'Bad trigger clock')
-        o.triggerAt = triggerAt
+        check(time(triggerAt,0,Number.MAX_SAFE_INTEGER) &&
+          (o.triggerAt===undefined||triggerAt===o.triggerAt),'Bad trigger clock')
+        if(time(triggerAt,o.created,at))o.triggerAt=triggerAt
+        else{
+          // Wall time can move between a local spawn and its acknowledgment.
+          // Keep the existing exclusive claim. Discard only the timing sample.
+          check(type==='delivered'&&!o.staged&&id===o.id&&j.claim?.offer===id,'Bad trigger clock')
+          trace(s,at,'TRIGGER_CLOCK_MISMATCH',{offer:o.id,triggerAt})
+        }
       }
       if (type === 'delivered') {
         check(!o.delivery || o.delivery === id, 'Conflicting delivery')
@@ -186,13 +195,14 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
       return true
     })
   }
-  function take(ticket, worker) {
+  function take(ticket, worker,proof) {
     check(validId(worker), 'Invalid worker')
     return update((s,at) => {
       if (s.mode !== 'ACTIVE' || !matches(s,ticket) || s.current.claim) return null
       const j = s.current, o = j.offers.at(-1)
       if (o.closed || (o.staged && o.staged.attempted===undefined)) return null
-      if (s.autoRepair&&o.route==='gemini-email'&&!o.staged?.capture)return null
+      if (fileOffer(j.header,o.route)&&!o.staged?.capture)return null
+      if(!o.staged)release(s,at,proof)
       const request = wire(j,storage)
       delete o.replaceable
       j.claim = {route:o.route, offer:o.id, token:key(), worker, at}
@@ -203,25 +213,50 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
       return {ticket:{...notice(s),token:j.claim.token}, request}
     })
   }
-  // Keep a read-only snapshot before pickup. A crash after verification no
-  // longer depends on the provider retaining that revision. Suspect documents
-  // require two matching reads separated in time, even across a restart.
+  function sourceFor(ticket){
+    const s=currentState()
+    if(s.mode!=='ACTIVE'||!matches(s,ticket)||!needsCheck(s))return null
+    const j=expand(s.jobs.at(-1),storage),o=j.offers.at(-1)
+    check(j.id===s.guard.job&&o.staged.capture,'Wrong release guard')
+    return {ticket:notice({...s,current:j}),request:wire(j,storage),earliest:o.staged.attempted,
+      captured:o.staged.capture}
+  }
+  function fileChanged(ticket,parent){
+    return update((s,at)=>{
+      if(s.mode!=='ACTIVE'||!matches(s,ticket)||s.current.claim)return false
+      if(!parent)return resetPreview(s,at)
+      if(s.guard?.job!==parent)return false
+      reopen(s,at)
+      return true
+    })
+  }
+  // A provisional read cannot be claimed. Both valid and invalid versions
+  // must survive a fresh read and a separate gate at downstream release.
   function captureFile(ticket,receipt,evidence) {
     const request=stage(ticket)
-    if(!request||!request.header.autoRepair||ticket.route!=='gemini-email')return false
+    if(!request||!fileOffer(request.header,ticket.route))return false
     const {id,source,execution,original}=receipt
     check(original?.bytes instanceof Uint8Array&&original.bytes.length>0&&source==='private-file'&&
       providerId(id)&&id===execution&&typeof original.version==='string'&&original.version&&
       policy.matchesOriginal(request,receipt,ticket.offer),'Unbound private capture')
     const {bytes,version}=original,hash=sha256(bytes)
     check(!evidence||evidence.sha256===hash,'Wrong captured bytes')
-    const problem=policy.certify(request,receipt).repair
+    const snapshot=read(),prior=snapshot.current?.offers.at(-1)?.staged?.preview
+    // The first read classifies the candidate. Admission reruns the
+    // verifier. An unchanged positive preview needs no third execution.
+    const repeated=sameFile(prior,{id,version,sha256:hash})&&!prior.defect
+    const problem=repeated?undefined:policy.certify(request,receipt,
+      policy.reference?.(snapshot.work,request.header.round,storage)).repair
     return update((s,at)=>{
       if(s.mode!=='ACTIVE'||!matches(s,ticket)||s.current.claim||at>=ticket.until)return false
       const j=s.current,p=j.offers.at(-1).staged
       if(p?.attempted===undefined||p.capture)return false
       const fields={offer:ticket.offer,id,sha256:hash,version,size:bytes.length}
-      if(problem){
+      if(s.protocol===2){
+          const editing=policy.extendedRead?.(j.header,bytes)
+          const candidate={...fields,...(editing&&{editing}),...(problem&&{defect:problem})}
+          if(!observe(s,at,ticket.until,candidate,storage,bytes))return false
+      }else if(problem){
         const prev=p.suspect
         if(!prev||prev.id!==id||prev.sha256!==hash||prev.version!==version||prev.reason!==problem){
           p.suspect={id,version,sha256:hash,at,reason:problem}
@@ -276,7 +311,8 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
           // A timeout or unstable guest can return a different result on a
           // third execution. A confirmed rejection cannot become an approval.
           const rejected=target.offers.at(-1)?.staged?.capture?.defect
-          receipt=rejected&&policy.reject?policy.reject(receipt,rejected):policy.certify(request,receipt)
+          receipt=rejected&&policy.reject?policy.reject(receipt,rejected):
+            policy.certify(request,receipt,policy.reference?.(snapshot.work,target.round,storage))
         }
         ;({data,files}=receipt)
       }
@@ -316,6 +352,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
         check(typeof receipt.repair === 'string' && manifest.length===1 &&
           manifest[0].name==='unmodified.json', 'Invalid repair request')
         result.repair = receipt.repair
+        if(s.protocol===2&&receipt.reusable)result.reusable=receipt.reusable
       }
       if (j !== s.current || finalModes.has(s.mode) || j.result) {
         s.archive.push({...result, reason:finalModes.has(s.mode) ? s.mode : 'SUPERSEDED'})
@@ -444,7 +481,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
     const target=j.id===job ? j : expand(s.jobs.find(item=>item.id===job),storage)
     check(target?.round===s.round && (target===j || policy.amendable?.(s.work).includes(job)),
       'Not a current-round revision target')
-    const invalidated=target.stage.endsWith('Check') ? [] : policy.reopen?.(s.work,target.stage,job,kind)
+    const invalidated=target.stage.endsWith('Check') ? [] : policy.reopen?.(s.work,target.stage,job,kind,s.recheck)
     trace(s,at,'SUPERSEDED',{kind,target:job,invalidated})
     j.superseded = target===j?kind:'dependency'
     finishJob(s, storage)
@@ -504,7 +541,9 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
     storage.verify(s.inputs)
     if(s.inputArchives)storage.verify(s.inputArchives)
     s.jobs = s.jobs.map(j => expand(j,storage))
-    const jobs=validateLedger(s,policy)
+    const jobs=validateLedger(s,policy,storage.read)
+    for(const event of s.log)if(event.event==='FILE_OBSERVED')
+      check(storage.read(event.sha256).length===event.size,'Invalid provisional source')
     for (const j of jobs.values()) {
       wire(j,storage)
       const captured=j.offers.at(-1)?.staged?.capture
@@ -529,7 +568,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
     }
     return withSummary ? {evidence:s,summary:{...summarize(s,policy,observedAt),observedAt}} : s
   }
-  return Object.freeze({start,status,offer,stage,signal,captureFile,take,running,receive,process,pending,claimed,reconcile,
+  return Object.freeze({start,status,offer,stage,signal,captureFile,sourceFor,fileChanged,take,running,receive,process,pending,claimed,reconcile,
     beginWatch,observeWatch,
     control,correct,restore,revise,recoverReview,autoRecheck,interrupted,audit,bytes:storage.read,get closed(){return closed},
     close(){if (!closed) db.close();closed=true}})

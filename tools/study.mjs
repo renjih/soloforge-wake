@@ -1,13 +1,10 @@
 import {fileURLToPath} from 'node:url'
 import {parseStudy,inspectApp} from './study-config.mjs'
 import {inspectReady} from './membership.mjs'
-import {startGateway} from './gemini-app.mjs'
-import {authorizedWorkspace} from './google-workspace.mjs'
 import {connectedApps} from './connected-apps.mjs'
 import {workspaceMail} from './gemini-email.mjs'
 import {dirname} from 'node:path'
 import {acquireHost,host,nudge} from './study-host.mjs'
-import {inspectWeb} from './legacy-evidence.mjs'
 import {readFileSync} from 'node:fs'
 import {exportStudy} from './export-study.mjs'
 import {roundBundle} from './round-bundle.mjs'
@@ -15,7 +12,7 @@ import {collectRounds,finishCollections} from './round-files.mjs'
 import {fileHistory} from './file-history.mjs'
 import {supervise,runnable} from './supervisor.mjs'
 import {requireThat as check} from '../src/research/files.mjs'
-import {key} from '../src/runs/state.mjs'
+import {key} from '../src/shared/key.mjs'
 
 const self=fileURLToPath(import.meta.url)
 function print(data) { console.log(JSON.stringify(data)) }
@@ -30,7 +27,10 @@ export async function main([action,filename,...args]) {
     return {clients,modelTurns:0,messages:0}
   }
   check(filename,'See docs/research.md for commands')
-  if (action==='inspect-legacy') return inspectWeb(JSON.parse(readFileSync(filename,'utf8')))
+  if (action==='inspect-legacy') {
+    const {inspectWeb}=await import('./legacy-evidence.mjs')
+    return inspectWeb(JSON.parse(readFileSync(filename,'utf8')))
+  }
   const config=parseStudy(filename)
   if (action==='discover' || action==='check-storage') {
     const email=config.clients.find(c=>c.client==='gemini-email')
@@ -44,10 +44,12 @@ export async function main([action,filename,...args]) {
     const app=config.clients.find(c=>c.client==='gemini-app')
     check(app,'No App route configured')
     if (action==='check-storage') {
+      const {authorizedWorkspace}=await import('./google-workspace.mjs')
       await authorizedWorkspace(app).verify()
       return {profilesMatched:2,privateFolderVerified:true,subscriptionVerified:false,
         executionVerified:false,modelTurns:0,messages:0,subscriptionsCreated:0}
     }
+    const {startGateway}=await import('./gemini-app.mjs')
     const gateway=await startGateway({port:app.port,origin:app.origin,proxySecret:process.env.WAKE_PROXY_SECRET,
       app:{pickup:()=>null},changed:()=>{}})
     print({mode:'DISCOVERY_ONLY',port:gateway.port,researchAccess:false})
@@ -87,7 +89,7 @@ export async function main([action,filename,...args]) {
     if (action==='worker') {
       if (!runnable(state)) return state
       let prior,collected=0
-      const collect=config.clients.some(c=>c.handoff==='research-files')
+      const collect=db.status().protocol===2||config.clients.some(c=>c.handoff==='research-files')
       return await host(config,db,{onState:s=>{
         if(collect&&s.counts.accepted>collected){
           try{

@@ -3,12 +3,9 @@ import {join} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
 import {researchDriver,serve} from '../src/research/driver.mjs'
 import {memberPort} from './member-port.mjs'
-import {authorizedWorkspace} from './google-workspace.mjs'
-import {geminiAppPort,startGateway} from './gemini-app.mjs'
 import {emailPort,resultHint,resultName} from './gemini-email.mjs'
 import {researchNames} from './research-files.mjs'
-import {driveEvents} from './drive-events.mjs'
-import {key} from '../src/runs/state.mjs'
+import {key} from '../src/shared/key.mjs'
 import {requireThat as check} from '../src/research/files.mjs'
 
 export function nudge(config) {
@@ -101,7 +98,7 @@ export async function host(config,db,{onState=()=>{},onError=()=>{},signal,offli
               if(!db.closed&&db.signal(ticket,{type:'event',id}))changed()
             }catch(e){onError(e)}
           }
-          const reports=spec.handoff==='research-files'
+          const reports=db.status().protocol===2||spec.handoff==='research-files'
           follow=followPointer(spec.syncedFolder,hint,offline?.pointerInterval,reports)
           try{
             const w=watch(spec.syncedFolder,(_kind,name)=>{
@@ -119,6 +116,9 @@ export async function host(config,db,{onState=()=>{},onError=()=>{},signal,offli
           }catch(e){onError(e)}
         }
       }else if (spec.client==='gemini-app') {
+        const {authorizedWorkspace}=await import('./google-workspace.mjs')
+        const {geminiAppPort,startGateway}=await import('./gemini-app.mjs')
+        const {driveEvents}=await import('./drive-events.mjs')
         const google=live ? authorizedWorkspace(spec) : offline.google
         check(google,'Missing private storage')
         const proxySecret=live ? process.env.WAKE_PROXY_SECRET:offline.proxySecret
@@ -130,7 +130,8 @@ export async function host(config,db,{onState=()=>{},onError=()=>{},signal,offli
         if (spec.syncedFolder) {
           try {watchFolder(spec.syncedFolder,name=>name.startsWith('SFW3-'))} catch(e) {onError(e)}
         }
-      } else ports[spec.client]=memberPort({db,root,spec,onChange:changed},offline)
+      } else ports[spec.client]=memberPort({db,root,spec,onChange:changed,
+        confirm:ticket=>ports['gemini-email']?.confirm(ticket)},offline)
     }
     const driver=researchDriver(db,ports,{onError})
     const final=await serve(driver,fn=>{

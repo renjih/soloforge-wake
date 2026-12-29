@@ -9,6 +9,8 @@
   "scripts": {
     "test": "node --test --test-concurrency=1 \"test/*.test.mjs\"",
     "replay": "node tools/replay-history.mjs",
+    "settled-drill": "node test/settled-study.mjs",
+    "settled-crash": "node test/settlement-process.mjs",
     "rehearse": "node tools/rehearse.mjs",
     "app-drill": "node test/app-study.mjs",
     "idle-drill": "node test/app-study.mjs --defaults",

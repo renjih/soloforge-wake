@@ -1,4 +1,4 @@
-import {key} from '../runs/state.mjs'
+import {key} from '../shared/key.mjs'
 import {requireThat as check} from './files.mjs'
 
 // Each port receives only its own opaque notice. Local clients must win take()

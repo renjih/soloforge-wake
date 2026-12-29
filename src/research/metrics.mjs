@@ -80,6 +80,7 @@ export function summarize(s, policy, at) {
   const counts=metrics(s, policy.counts(s.work,jobs), terminal,jobs)
   const live=s.environment==='member'
   return {project, run, mode:effective, environment:s.environment, binding:s.binding, round:s.round, cap:s.cap,
+    ...(s.protocol&&{protocol:s.protocol}),
     assurance:live?'member-adapter':policy.certify?'offline-reproduction':'offline-protocol',
     memberEvidence:{communications:live?counts.communications:0,executions:live?counts.executions:0,
       timedStarts:live?counts.timedStarts:0,rawAnswerSubmissions:live?counts.rawAnswerSubmissions:0,

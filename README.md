@@ -13,6 +13,8 @@ npm ci --ignore-scripts
 npm test
 npm run replay
 npm run drill
+npm run settled-drill
+npm run settled-crash
 npm run app-drill
 npm run idle-drill
 npm run idle-drill -- --long
@@ -25,6 +27,8 @@ npm run timing
 | `test` | Local protocol checks, HTTP loopback tests and process-level crash recovery |
 | `replay` | Redacted historical observations for W01–W12 and separate simulated recovery branches |
 | `drill` | Two virtual clocks with the same 17 incidents, reaching the round cap or the time boundary |
+| `settled-drill` | Thirty virtual rounds using sectioned files, corrected versions, withheld controls and canceled actions |
+| `settled-crash` | A real-time local process drill with seven abrupt exits and a file change just before repair dispatch |
 | `app-drill` | Six rounds with the resident host, loopback App and file services, a dropped HTTP response, an interrupted reader and an actual restart |
 | `idle-drill` | Same resident-host exercise with production timeouts, a delayed file, no result hint and measured readback times. Allow several minutes. |
 | `idle-drill -- --long` | Thirty rounds on the loopback App route with six host deaths, six faulty submissions, one subscription and every five-round checkpoint |
@@ -38,11 +42,11 @@ Use the [research file workflow](docs/research-files.md) for project-named Markd
 [Automatic repair](docs/automatic-repair.md) can return a damaged submission to its author, recover after a worker exit and repeat affected reviews within the original grant.
 
 1. The host sets a blind question, records its own solution and seals the private materials.
-2. The peer sees only the public inputs and solves the task.
+2. The peer sees the permitted inputs and the blind question. The direct route keeps source code separate from JSON metadata and verifies the selected revision before releasing downstream work.
 3. The host reviews the peer's answer. The peer checks the host's solution and that review.
-4. A decision can advance the study only when all required evidence is present. Every fifth round includes both participants' route assessment.
+4. A decision can advance the study only when all required evidence is present. Every fifth project round includes both route assessments.
 
-AutoResearch chooses what to ask and how to assess it. Wake coordinates handoffs, lifecycle and recovery. The included verifier supports deterministic per-case JavaScript experiments in an isolated WebAssembly runtime. Supply another policy for other types of work. Matching outputs do not establish scientific truth or authorship.
+AutoResearch chooses what to ask and how to assess it. Wake coordinates handoffs, lifecycle and recovery. The included verifier runs deterministic per-case JavaScript in an isolated WebAssembly runtime. New direct studies also require separate withheld controls for all four programs. Supply another policy for other types of work. Matching outputs do not establish scientific truth or authorship.
 
 [The study guide](docs/research.md) covers a ChatGPT-authenticated Codex client, two Gemini App routes and an explicitly selected Google Antigravity CLI route. The CLI is a separate product from Gemini App. Only an authorized live start or continuation may invoke a real member client. Do not point an experiment at an existing project or conversation.
 

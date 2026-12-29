@@ -10,7 +10,7 @@ const deps={
   'wake.mjs':['handoff.mjs','storage','research'],
   'handoff.mjs':['runs','identity','dispatch','relay','receipts'],
   shared:[],identity:[],storage:[],adapters:['recovery'],scheduler:['setup'],
-  research:['storage','runs'],autoresearch:['research'],
+  research:['storage','shared'],autoresearch:['research'],
   setup:['identity'],protocol:['identity','shared'],
   relay:['identity','protocol','shared'],
   runs:['identity','protocol','shared'],
@@ -23,7 +23,7 @@ const deps={
 const platform={
   'research/files.mjs':['node:crypto'],
   'storage/run-store.mjs':['node:sqlite'],'storage/receipt-store.mjs':['node:sqlite'],
-  'runs/state.mjs':['node:crypto'],'recovery/verified-reads.mjs':['node:timers/promises'],
+  'shared/key.mjs':['node:crypto'],'recovery/verified-reads.mjs':['node:timers/promises'],
   'dispatch/file-marker.mjs':['node:fs/promises','node:path']
 }
 test('module contracts: feature dependencies flow one way, no cycles or implicit provider access',()=>{
@@ -48,6 +48,13 @@ test('module contracts: feature dependencies flow one way, no cycles or implicit
   }
   paths.forEach(visit)
   assert.equal(visited.size,paths.length)
+})
+test('the isolated verifier cannot import a provider, controller or research policy',()=>{
+  const src=readFileSync(new URL('../tools/verifier.mjs',base),'utf8')
+  const allowed=['node:util','node:perf_hooks','@jitl/quickjs-wasmfile-release-sync',
+    'quickjs-emscripten-core','../src/research/files.mjs']
+  assert.doesNotMatch(src,/\b(?:require|import|fetch)\s*\(|\bprocess\./)
+  for(const [,name] of src.matchAll(/(?:import|from)\s*['"]([^'"]+)['"]/g))assert(allowed.includes(name),name)
 })
 test('preserve existing programmatic interfaces without copying their implementations',async()=>{
   const cases={
