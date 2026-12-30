@@ -123,29 +123,45 @@ export function commandFor({client,model},schemaFile,requestText) {
 // Parse only terminal outputs. Streamed prose, tools and authentication cards do not count.
 export function finalEvent(client, text) {
   const lines=text.split(/\r?\n/).filter(x=>x.trim())
-  let id, message, finished=false, started=false
+  let id, message, finished=false, started=false, final=false, unphased=0
   for (const line of lines) {
     if (finished) return null
     let e
     try {e=JSON.parse(line)} catch {return null}
     if (!e || typeof e!=='object') return null
     if (client==='codex') {
-      if (e.type==='thread.started' && id) return null
+      if (e.type==='thread.started' && (id || started)) return null
       if (e.type==='thread.started') id=e.thread_id
       if (e.type==='turn.started') {
         if (started || message) return null
         started=true
       }
-      if (e.type==='item.completed' && e.item?.type==='agent_message' && e.item.phase!=='commentary')
-        message=e.item.text
+      if (e.type==='item.completed' && e.item?.type==='agent_message') {
+        const {phase,text}=e.item
+        if (phase && phase!=='final_answer') continue
+        if (!started) return null
+        // A single legacy message is usable only if no explicit final was emitted.
+        if (phase==='final_answer') {
+          if (final) return null
+          final=true
+          message=text
+        } else if (!final) {
+          unphased++
+          message=unphased===1?text:undefined
+        }
+      }
       if (e.type==='turn.failed') return null
       if (e.type==='turn.completed') finished=true
-    } else if (client==='agy' && e.event==='result') {
+    } else if ((client==='agy' || client==='agy-web') && e.event==='result') {
       const r=e.result
       if (r?.status!=='SUCCESS') return null
       id=r.conversation_id
-      message=r.structured_output && typeof r.structured_output==='object'
-        ? JSON.stringify(r.structured_output):r.response
+      // The display buffer may include multiple drafts. Never splice or extract
+      // fragments. The normal envelope parser handles a malformed raw final.
+      if (r.structured_output!=null) {
+        if (typeof r.structured_output!=='object' || Array.isArray(r.structured_output)) return null
+        message=JSON.stringify(r.structured_output)
+      } else message=r.response
       finished=true
     }
   }

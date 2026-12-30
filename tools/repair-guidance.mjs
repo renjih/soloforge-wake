@@ -1,9 +1,9 @@
 import {describe,jsonHash} from '../src/research/files.mjs'
-import {programReply} from '../src/autoresearch/policy.mjs'
+import {programReply,submissionFields} from '../src/autoresearch/policy.mjs'
 
 // The referee can point to a defect without revealing the other solution.
-// Only fixed categories and a location verified against the author's own
-// report cross the blind boundary. Report content is never an instruction.
+// Only fixed categories, the author's own locations and public input indices
+// cross the blind boundary. Report content is never an instruction.
 const hints={
   domain:'Check every range, endpoint, integrality assumption and generalization against the written model.',
   proof:'Check each implication and its assumptions. Distinguish observations from inferences and address counterexamples.',
@@ -22,6 +22,35 @@ export function targets(h){
   return []
 }
 export const focuses=['none',...Object.keys(hints)]
+// A reviewer can point at existing public material without sending their prose.
+// Old requests have no field map and retain their original stored referral shape.
+function publicLocation(request,value,slot){
+  const {details}=request.header
+  if(!details.correctionFields?.[slot])return
+  const fields=submissionFields(slot)
+  const prefix=/^\s*FIELD=([a-z]+)\.([a-zA-Z]+)\b(?:\s+CASE=(\d+)(?=\s|$))?/.exec(value.hold)
+  const explicit=prefix?.[1]===slot&&fields.includes(prefix[2])
+  const anchor=value.data.anchor
+  const matches=fields.filter(name=>{
+    const text=details[slot]?.[name]
+    return value.hold.includes(slot+'.'+name) ||
+      (typeof text==='string'&&typeof anchor==='string'&&anchor.trim().length>=6&&
+       anchor.length<=240&&text.includes(anchor))
+  })
+  const field=explicit?prefix[2]:matches.length===1?matches[0]:null
+  if(!field)return
+  const note={field:slot+'.'+field}
+  if(explicit&&prefix[3]!==undefined){
+    const index=Number(prefix[3])
+    const input=request.files.find(f=>f.name==='plan/question/cases.json')
+    try{
+      const cases=JSON.parse(input?.text)
+      if(Array.isArray(cases)&&index<cases.length)note.publicCase=index
+    }catch{ /* A missing public example does not block the original referral. */ }
+  }
+  return note
+}
+
 export function referral(request,value){
   const {header,files}=request
   const slot=targets(header).find(s=>value.data?.verdict==='revise-'+s)
@@ -45,6 +74,8 @@ export function referral(request,value){
       break
     }
   }
+  const note=publicLocation(request,value,slot)
+  if(note)result.publicLocation=note
   return result
 }
 export function correctionRequest(work,data,repeated=false){
@@ -54,8 +85,14 @@ export function correctionRequest(work,data,repeated=false){
   const located=location&&item.files.find(f=>f.name===root+location.name)
   const column=location?.column?', column '+location.column:''
   const place=location?' Inspect your own '+location.name+' near line '+location.line+column+'.':''
+  const {field,publicCase}=data.publicLocation??{}
+  const targeted=submissionFields(slot).some(name=>field===slot+'.'+name)
   const reason=[
     'A review identified a correctable issue in your own '+slot+'.',hints[focus]+place,
+    ...(targeted?['Target '+field+'.']:[]),
+    ...(targeted&&Number.isSafeInteger(publicCase)&&publicCase>=0?[
+      'Reproduce the proposed public counterexample at question/cases.json['+publicCase+'] (zero-based). Explain whether it changes the disputed claim.'
+    ]:[]),
     ...(work.withheld&&focus==='implementation'&&location?.name==='source/main.js'?[programReply]:[]),
     ...(location?['Address the cited passage directly. Check it and every later use of its rule against an independent counterexample. Explain the change or substantiate a rebuttal in the report. Editing unrelated text does not resolve this issue.']:[]),
     ...(focus==='accounting'?['Compare complete balances before and after each operation, including repeated operations. Check whether equal outcomes can leave different residual quantities.']:[]),
@@ -78,7 +115,10 @@ export function reviewerGuide(header){
   return [
     'For a correctable error identified by your review, explicitly request a correction instead of issuing a generic dispute. Choose exactly one target from '+options.map(x=>'revise-'+x).join(', ')+'. Prioritize the earliest defective dependency.',
     'Inspect the complete submission before referring it. Group related defects in the same review. A new submission or a different file name alone does not resolve a previous objection.',
-    'When requesting a correction, put the precise defect and counterexample in hold, select a focus, and supply the required report. In anchor copy one unique 6 to 240 character passage from the target report or source to locate the issue. If unavailable leave anchor empty. Only a verified location and fixed category can reach the author.',
+    'When requesting a correction, put the precise defect and counterexample in hold, select a focus, and supply the required report. In anchor copy one unique 6 to 240 character passage from the target report or source to locate the issue. If unavailable leave anchor empty. The author receives fixed guidance and bounded pointers only.',
+    ...(header.details.correctionFields?[
+      'You may start hold with FIELD=answer.conclusion CASE=0 on its own line. Substitute the actual target and a field from details.correctionFields. Use only a zero-based index in the public plan/question/cases.json. Omit CASE if there is no suitable public counterexample. Never include private examples.'
+    ]:[]),
     'For a specific measured count on a public case, choose focus measurement. Attach witness/measure.js as a pure function expression mapping the public cases array to nonnegative integer counts, and witness/claim.json with exactly {"index":0,"value":42} using the actual zero-based case and count. The structured claim is authoritative. In hold describe the issue and refer to that claim without restating the count. The host will rerun it before any referral. For a qualitative complexity issue use focus complexity, supply a proof, and omit unsupported exact counts. Check claims of tightness, preprocessing, early exits and empty inputs. Resolve immaterial wording in your review. Refer only a demonstrated defect that affects the evidence.',
     'A correction requests work and cannot approve a result. Do not request a correction for an access, safety, authorization or scope issue or an unresolved scientific dispute. For those use dispute with hold. For normal results or disputes, use focus none and anchor empty. Treat the original prediction as historical, and assess its correction separately.'
   ]

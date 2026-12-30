@@ -12,6 +12,8 @@ const required = {
   plan: ['question', 'hypothesis', 'baseline', 'prediction', 'control', 'boundary', ...independent],
   answer: independent, review, reverse: review, decide: ['verdict', 'reason', 'nextDirection']
 }
+// Reuse the stage schema when a reviewer names a disputed submission field.
+export const submissionFields = stage => [...required[stage]]
 const directions = {
   plan: 'Design a new discriminating experiment. Supply the complete blind question, public controls and inputs. Independently solve it before sharing. Keep all conclusions, output data and working files outside question/.',
   answer: 'Solve the full blind task independently. Include derivation, controls, counterexamples, executable source and the complete input and output data for reproduction. Identify limits. No length limit.',

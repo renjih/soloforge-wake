@@ -125,7 +125,8 @@ export function verifyExport(folder,{continuation}={}) {
       const j=jobs.get(row.records[stage])
       check(j?.result && j.round===n && j.stage===stage && !j.superseded && j.finished<=s.deadline,
         'Unfinished or obsolete evidence')
-      const expected=policy.prepare(work,stage,n,s.cap,s.brief,s.inputs)
+      const expected=policy.prepare(work,stage,n,s.cap,s.brief,s.inputs,
+        {autoRepair:j.header.autoRepair,replayDetails:j.header.details})
       check(j.actor===expected.actor && jsonHash(j.header.details)===jsonHash(expected.details) &&
         equal(j.files,inputManifest(expected.files,j.header.amendment)),'Wrong research dependencies')
       const r=j.result,data=JSON.parse(bytes(r.dataSha))

@@ -1,7 +1,7 @@
 // Compose the research policy with a local verifier and an original reader.
 import {isDeepStrictEqual} from 'node:util'
 import {describe,requireThat as check,requireEvidence,sha256} from '../src/research/files.mjs'
-import {autoResearch,onHold,questionPattern} from '../src/autoresearch/policy.mjs'
+import {autoResearch,onHold,questionPattern,submissionFields} from '../src/autoresearch/policy.mjs'
 import {verifyOutputs,verifyMeasurement,validateReference} from './verifier.mjs'
 export {evaluate} from './verifier.mjs'
 import {recordedTurn,repairReason} from './turn-protocol.mjs'
@@ -73,6 +73,25 @@ function reject(receipt,reason){
   return {...receipt,repair:reason,reusable:true,data:{},files:[{name:'unmodified.json',text:raw}]}
 }
 
+// Only a decision sees this projection. Never pass the reference, programs,
+// raw cases or predictions through the summary.
+function decisionSummary(state) {
+  const rows=Object.keys(stages).map(role=>{
+    const v=state.active[role]?.data.verification
+    if (!v) return {role,available:false}
+    const row={role,available:true,publicOutput:v.output,log:v.log}
+    if (v.withheld) {
+      const {count,commitment,output}=v.withheld
+      row.withheld={count,commitment,output}
+    }
+    return row
+  })
+  return {
+    source:'Existing host reproduction records for these four submissions. Digests are evidence of computation only. Missing withheld fields mean unavailable. Adjudicate independently.',
+    rows
+  }
+}
+
 export const reproducible = Object.freeze({
   ...autoResearch, id:'autoresearch/quickjs-1',edition:2,extendedRead,repairAdvice,repairIdentity,reject,
   init(brief,config={}){
@@ -112,8 +131,8 @@ export const reproducible = Object.freeze({
       return reject(receipt,repairReason(e))
     }
   },
-  prepare(state,stage,...args) {
-    const job = autoResearch.prepare(state,stage,...args)
+  prepare(state,stage,n,cap,brief,inputs,{autoRepair,replayDetails}={}) {
+    const job = autoResearch.prepare(state,stage,n,cap,brief,inputs)
     if(state.withheld){
       job.files=job.files.filter(f=>f.name!=='plan/'+privateCases)
       for(const label of Object.keys(stages)){
@@ -139,6 +158,15 @@ export const reproducible = Object.freeze({
         }
       }
     }
+    // Historical requests predate one or both of these projections. Only
+    // their shape is selected on replay. All values come from the active records.
+    const include=key=>!replayDetails || Object.hasOwn(replayDetails,key)
+    if (autoRepair && include('correctionFields')) {
+      const slots=targets({stage,actor:job.actor,details:job.details,autoRepair})
+      if (slots.length)
+        job.details.correctionFields=Object.fromEntries(slots.map(slot=>[slot,submissionFields(slot)]))
+    }
+    if (stage==='decide' && include('hostSummary')) job.details.hostSummary=decisionSummary(state)
     return job
   },
   consume(state,stage,n,cap,record,header) {

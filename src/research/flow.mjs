@@ -69,7 +69,7 @@ export function enqueue(s, policy, stage, at, revision, attempt=1, amend) {
   const prepared = probe ?
     {actor:stage === 'hostCheck' ? 'host':'peer', files:[],
       details:{instructions:'Echo the exact challenge at the top level with empty data and files. Do no research.'}} :
-    policy.prepare(s.work, stage, s.round, s.cap, s.brief, s.inputs)
+    policy.prepare(s.work, stage, s.round, s.cap, s.brief, s.inputs, {autoRepair:s.autoRepair})
   const {actor, details, files} = prepared
   const locked=policy.locked?.(s.work,stage)
   if (amend && locked) amend={...amend,locked}

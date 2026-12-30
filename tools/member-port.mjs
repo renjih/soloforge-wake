@@ -181,7 +181,9 @@ export function memberPort({db, root, spec, onChange, confirm, now=Date.now}, of
       // With both processes gone, an unfinished isolated CLI stream cannot
       // acquire any more bytes. Preserve it before a distinct retry attempt.
       if (!/"turn\.completed"|"status"\s*:\s*"SUCCESS"/.test(text)) return failure('lost-client')
-      return claim.request.header.stage.endsWith('Check')?failure('probe-failed'):null
+      // A closed stream with an unusable terminal record cannot improve on reread.
+      // Preserve the stream as an interruption, never as proof of non-delivery.
+      return failure(claim.request.header.stage.endsWith('Check')?'probe-failed':'failed')
     }
     try {
       const receipt=await finishTurn(claim,{source:'execution-log',id:ticket.offer,

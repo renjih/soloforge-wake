@@ -2,20 +2,16 @@
 // cannot be inferred from a task acknowledgment or a file creation time.
 import {requireThat as check} from '../src/research/files.mjs'
 import {researchNames} from './research-files.mjs'
+import {groupOffers,selectedOffer} from './offer-history.mjs'
 
 const duration=(a,b)=>Number.isSafeInteger(a)&&Number.isSafeInteger(b)&&b>=a?b-a:null
 export function fileHistory(s){
   const rows=[],jobs=[...s.jobs,s.current].filter(Boolean)
-  const byOffer=new Map()
-  for(const event of s.log){
-    if(event.event!=='SIGNAL')continue
-    if(!byOffer.has(event.offer))byOffer.set(event.offer,[])
-    byOffer.get(event.offer).push(event)
-  }
+  const {signals,history}=groupOffers(s)
   for(const [index,job] of jobs.entries()){
-    const offer=job.offers.at(-1)
+    const offer=selectedOffer(job)
     if(!offer?.staged)continue
-    const events=byOffer.get(offer.id)??[]
+    const events=signals(job,offer)
     const stamp=type=>events.find(e=>e.type===type)?.at??null
     const verified=events.filter(e=>e.type==='verified-file')
     const proof=verified[0]
@@ -38,13 +34,12 @@ export function fileHistory(s){
     const next=jobs[index+1]
     const launched=next?.actor==='host'&&next.round===job.round&&
       ({peerCheck:'plan',answer:'review',reverse:'decide'})[job.stage]===next.stage
-      ?next.offers.find(o=>o.triggerAt)?.triggerAt??null:null
+      ?selectedOffer(next)?.triggerAt??null:null
     const seen=stamp('artifact')
     const {capture,preview}=offer.staged
     const suspect=offer.staged.suspect??(preview?.defect?preview:null)
     const repair=next?.header.amendment?.kind==='repair'&&next.header.amendment.job===job.id?next:null
-    const nextOffer=repair?.offers[0]?.id
-    const resent=byOffer.get(nextOffer)?.find(e=>e.type==='sent')?.at??null
+    const resent=repair?signals(repair,selectedOffer(repair)).find(e=>e.type==='sent')?.at??null:null
     rows.push({round:job.round,stage:job.stage,offer:offer.id,
       phase:result?.repair||repair?'REPAIR':job.finished?'PROCESSED':result?'RECEIVED':proof?'VERIFIED':
         capture?'CAPTURED':suspect?'RECHECKING':
@@ -65,5 +60,5 @@ export function fileHistory(s){
       providerModifiedToReceiptMs:duration(descriptor?.modified,result?.received),
       providerModelStart:null})
   }
-  return {run:s.run,mode:s.mode,accepted:s.work.accepted.length,rows}
+  return {run:s.run,mode:s.mode,accepted:s.work.accepted.length,rows,offerHistory:history}
 }
