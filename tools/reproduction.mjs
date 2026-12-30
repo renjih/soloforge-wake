@@ -80,10 +80,8 @@ function decisionSummary(state) {
     const v=state.active[role]?.data.verification
     if (!v) return {role,available:false}
     const row={role,available:true,publicOutput:v.output,log:v.log}
-    if (v.withheld) {
-      const {count,commitment,output}=v.withheld
-      row.withheld={count,commitment,output}
-    }
+    // The host retains both private digests. Only completed runs have a certificate.
+    if (v.withheld) row.withheld={completed:true,count:v.withheld.count}
     return row
   })
   return {
