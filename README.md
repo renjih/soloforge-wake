@@ -1,4 +1,10 @@
-# SoloForge Wake
+# SoloForge Wake · 原融合版
+
+> **原融合版 `797a3a6` · 错误的融合方向。AI 惹的祸。**
+>
+> 旧版把研究任务的评审、复算、返修和裁决与传话流程耦合在一起。Wake 的职责是完整传递原话和附件，收到回复就立即回传。研究决策由 AutoResearch 独立负责。
+
+以下保留原版说明和操作命令，供查阅旧版本时使用。
 
 [Run a study](docs/research.md) · [Email with Gemini](docs/gemini-email.md) · [App gateway](docs/gemini-app.md) · [Recovery and maintenance](docs/operations.md) · [Adapter API](docs/research-api.md) · [Contributing](CONTRIBUTING.md)
 
