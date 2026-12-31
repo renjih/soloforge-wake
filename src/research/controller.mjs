@@ -7,6 +7,7 @@ import {summarize} from './metrics.mjs'
 import {validateLedger} from './integrity.mjs'
 import {recheckAllowed} from './repair.mjs'
 import {fileOffer,needsCheck,observe,release,reopen,resetPreview,sameFile} from './settlement.mjs'
+import {clientBlockerMessage,isClientBlocker,validServiceModel} from './client-pin.mjs'
 
 const time = (x, lo, hi) => Number.isSafeInteger(x) && x >= lo && x <= hi
 const providerId=x=>typeof x==='string' && /^[A-Za-z0-9_.-]{1,256}$/.test(x)
@@ -16,11 +17,11 @@ const statuses = new Set(['configured','subscribed','event','delivered','dead-le
   'artifact','writing','verified-file'])
 
 // This is a trusted host interface. Untrusted answers are data, never control operations.
-export function openResearch(path, {project, run}, {policy, now = Date.now} = {}) {
-  check(validId(project) && validId(run) && policy && typeof now === 'function', 'Missing study binding')
+export function openResearch(path, {project, run}, {policy, now = Date.now, readOnly = false} = {}) {
+  check(validId(project) && validId(run) && policy && typeof now === 'function' && typeof readOnly === 'boolean', 'Missing study binding')
   check(typeof path === 'string' && (path === ':memory:' || path.endsWith('.wake.sqlite')), 'Use a private .wake.sqlite')
   const ref = {project,run}
-  const db = new RunStore(path, OWNER, {artifacts:true})
+  const db = new RunStore(path, OWNER, {artifacts:true, readOnly})
   const storage = vault(db,run)
   let closed=false
   function read() {
@@ -29,6 +30,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
     return s
   }
   function update(fn) {
+    check(!readOnly, 'Read-only research database')
     return db.update(ref, s => {
       const at = Math.max(s.changed,now())
       check(s.policy === policy.id && time(at, s.changed, Number.MAX_SAFE_INTEGER), 'Invalid time or policy')
@@ -41,6 +43,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
     })
   }
   function start(config) {
+    check(!readOnly, 'Read-only research database')
     const at = now(), s = initial({...config,...ref}, policy, at)
     db.create(s, () => {
       s.inputs = storage.put(config.files ?? [])
@@ -52,16 +55,30 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
   // Expiry is a durable fence, even when first observed through a status
   // query. A later wall-clock correction cannot re-open a closed grant.
   function currentState() {
+    check(!readOnly, 'Read-only research database')
     const s=read()
     return mode(s,now())===s.mode ? s : update(state=>state)
   }
-  function status() {return summarize(currentState(),policy,now())}
+  function status() {
+    if (!readOnly) return summarize(currentState(),policy,now())
+    const s=read(), at=now(), effective=mode(s,at)
+    return summarize(effective===s.mode ? s : {...s,mode:effective},policy,at)
+  }
+  function clientPins() {
+    const s = read()
+    return s.clientPins ? structuredClone(s.clientPins) : null
+  }
+  function grant() {
+    const s = read()
+    return {environment:s.environment,binding:s.binding,
+      clientPins:s.clientPins ? structuredClone(s.clientPins) : null}
+  }
   function offer() { return update(reserve) }
   // Reserve one private outbox, without attributing a pickup to the recipient.
   // A staged payload can be visible remotely. It cannot rotate on a missing hint.
   function stage(ticket) {
     return update((s,at)=>{
-      if(s.mode!=='ACTIVE'||!matches(s,ticket)||at>=ticket.until)return null
+      if(s.mode!=='ACTIVE'||s.blocker||!matches(s,ticket)||at>=ticket.until)return null
       const j=s.current,o=j.offers.at(-1)
       if(j.claim||o.closed||o.replaceable||s.routes[j.actor].length!==1)return null
       if(!o.staged){
@@ -75,7 +92,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
   // its identity before the request so a callback can beat the HTTP reply.
   function beginWatch(ticket) {
     return update((s,at)=>{
-      if (s.mode!=='ACTIVE' || !matches(s,ticket) || at>=ticket.until ||
+      if (s.mode!=='ACTIVE' || s.blocker || !matches(s,ticket) || at>=ticket.until ||
           s.current.offers.at(-1).closed || (s.watch && s.watch.expires>at)) return null
       s.watch={route:ticket.route,id:key(),requested:at,expires:s.deadline,events:0}
       trace(s,at,'WATCH_REQUESTED',{route:ticket.route,id:s.watch.id})
@@ -100,7 +117,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
       }
       // A delayed acknowledgment can still identify a channel that needs
       // cleanup after a stop. It cannot release a job or reopen the grant.
-      if (finalModes.has(s.mode) && !['ack','sync'].includes(type)) return false
+      if ((finalModes.has(s.mode) || s.blocker) && !['ack','sync'].includes(type)) return false
       if (type==='ack') {
         if (w.ack!==undefined || !time(expires,at+1,s.deadline)) return false
         w.ack=at
@@ -126,7 +143,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
     check(statuses.has(type) && (validId(id)||['located','prepared','sent','artifact','writing',
       'verified-file','delivered'].includes(type)&&providerId(id)), 'Invalid observation')
     return update((s,at) => {
-      if (!matches(s,ticket) || finalModes.has(s.mode)) return false
+      if (!matches(s,ticket) || finalModes.has(s.mode) || s.blocker) return false
       const j = s.current, o = j.offers.at(-1)
       if (o.closed || s.log.some(x => x.offer === o.id && x.type === type && x.id === id)) return false
       if (type==='marker-dispatch' && (s.mode!=='ACTIVE' || at>=ticket.until || id!==o.id || j.claim))
@@ -198,7 +215,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
   function take(ticket, worker,proof) {
     check(validId(worker), 'Invalid worker')
     return update((s,at) => {
-      if (s.mode !== 'ACTIVE' || !matches(s,ticket) || s.current.claim) return null
+      if (s.mode !== 'ACTIVE' || s.blocker || !matches(s,ticket) || s.current.claim) return null
       const j = s.current, o = j.offers.at(-1)
       if (o.closed || (o.staged && o.staged.attempted===undefined)) return null
       if (fileOffer(j.header,o.route)&&!o.staged?.capture)return null
@@ -215,7 +232,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
   }
   function sourceFor(ticket){
     const s=currentState()
-    if(s.mode!=='ACTIVE'||!matches(s,ticket)||!needsCheck(s))return null
+    if(s.mode!=='ACTIVE'||s.blocker||!matches(s,ticket)||!needsCheck(s))return null
     const j=expand(s.jobs.at(-1),storage),o=j.offers.at(-1)
     check(j.id===s.guard.job&&o.staged.capture,'Wrong release guard')
     return {ticket:notice({...s,current:j}),request:wire(j,storage),earliest:o.staged.attempted,
@@ -223,7 +240,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
   }
   function fileChanged(ticket,parent){
     return update((s,at)=>{
-      if(s.mode!=='ACTIVE'||!matches(s,ticket)||s.current.claim)return false
+      if(s.mode!=='ACTIVE'||s.blocker||!matches(s,ticket)||s.current.claim)return false
       if(!parent)return resetPreview(s,at)
       if(s.guard?.job!==parent)return false
       reopen(s,at)
@@ -248,7 +265,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
     const problem=repeated?undefined:policy.certify(request,receipt,
       policy.reference?.(snapshot.work,request.header.round,storage)).repair
     return update((s,at)=>{
-      if(s.mode!=='ACTIVE'||!matches(s,ticket)||s.current.claim||at>=ticket.until)return false
+      if(s.mode!=='ACTIVE'||s.blocker||!matches(s,ticket)||s.current.claim||at>=ticket.until)return false
       const j=s.current,p=j.offers.at(-1).staged
       if(p?.attempted===undefined||p.capture)return false
       const fields={offer:ticket.offer,id,sha256:hash,version,size:bytes.length}
@@ -276,7 +293,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
   function running(ticket, {id, startedAt=null}) {
     check(validId(id), 'Invalid execution')
     return update((s,at) => {
-      if (!owns(s,ticket) || finalModes.has(s.mode)) return false
+      if (!owns(s,ticket) || finalModes.has(s.mode) || s.blocker) return false
       const j = s.current
       if (j.result || j.execution) return false
       check(startedAt === null || time(startedAt,j.claim.at,at), 'Invalid execution clock')
@@ -292,6 +309,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
     })
   }
   function receive(ticket, receipt) {
+    check(!readOnly, 'Read-only research database')
     const {id, execution, source, job, input, challenge} = receipt
     let {data,files}=receipt, mismatch=false
     check(receiptSources.has(source) && receipt.final === true && providerId(id) && providerId(execution) &&
@@ -336,6 +354,22 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
       if (j.result?.digest === digest ||
         s.archive.some(r=>r.digest===digest && r.reason!=='ORIGINAL_MISMATCH')) return 'DUPLICATE'
       const result = {job, id, source, execution, input, dataSha, files:manifest, digest, received:at}
+      if (receipt.modelEvidence !== undefined) {
+        const m = receipt.modelEvidence
+        check(m && typeof m === 'object' && !Array.isArray(m) &&
+          m.client === j.claim.route && m.attempt === j.header.attempt &&
+          typeof m.started === 'boolean' && validServiceModel(m.serviceModel) &&
+          (m.threadId === undefined || m.threadId === null || providerId(m.threadId)),
+          'Invalid model evidence')
+        if ((m.client === 'codex' || m.client === 'agy') && m.threadId) check(m.threadId === execution, 'Mismatched thread evidence')
+        const pinned = s.clientPins?.[j.claim.route]?.effectiveModel
+        if (pinned && m.serviceModel !== 'unknown')
+          check(m.serviceModel === pinned, 'Observed service model does not match pinned model')
+        result.modelEvidence = {client:m.client,attempt:m.attempt,started:m.started,
+          serviceModel:m.serviceModel,...(m.threadId && {threadId:m.threadId})}
+      } else if (s.clientPins?.[j.claim.route] && source === 'execution-log') {
+        check(false, 'Missing model evidence')
+      }
       if (receipt.original) {
         const {bytes,version}=receipt.original
         check(bytes instanceof Uint8Array && bytes.length>0,'Empty original')
@@ -354,8 +388,8 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
         result.repair = receipt.repair
         if(s.protocol===2&&receipt.reusable)result.reusable=receipt.reusable
       }
-      if (j !== s.current || finalModes.has(s.mode) || j.result) {
-        s.archive.push({...result, reason:finalModes.has(s.mode) ? s.mode : 'SUPERSEDED'})
+      if (j !== s.current || finalModes.has(s.mode) || s.blocker || j.result) {
+        s.archive.push({...result, reason:finalModes.has(s.mode) ? s.mode : s.blocker ? 'CLIENT_BLOCKED' : 'SUPERSEDED'})
         trace(s,at,'ARCHIVE',{original:job,digest})
         return 'ARCHIVED'
       }
@@ -370,7 +404,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
   function process() { return update((s,at) => processResult(s,at,storage,policy)) }
   function pending() {
     const s = currentState(), j = s.current, o = j?.offers.at(-1)
-    if (!j || !o || o.closed || j.result || mode(s,now()) !== 'ACTIVE') return null
+    if (!j || !o || o.closed || j.result || s.blocker || mode(s,now()) !== 'ACTIVE') return null
     return {ticket:{...notice(s), ...(j.claim && {token:j.claim.token})}, worker:j.claim?.worker,
       execution:j.execution, delivery:o.delivery, created:o.created, triggerAt:o.triggerAt,
       ...(o.staged&&{staged:o.staged}),
@@ -378,7 +412,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
   }
   function claimed(ticket,{metadataOnly=false}={}) {
     const s = currentState()
-    if (!owns(s,ticket) || s.current.result || mode(s,now()) !== 'ACTIVE') return null
+    if (!owns(s,ticket) || s.current.result || s.blocker || mode(s,now()) !== 'ACTIVE') return null
     return metadataOnly ? {ticket} : {ticket,request:wire(s.current,storage)}
   }
   // Authenticated readback can defer a still-running job. Only proof of non-execution
@@ -386,7 +420,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
   function reconcile(ticket, evidence) {
     return update((s,at) => {
       const cancelling=s.mode==='PAUSED' && evidence.kind==='not-started'
-      if ((s.mode !== 'ACTIVE' && !cancelling) || !matches(s,ticket) || s.current.result) return false
+      if ((s.mode !== 'ACTIVE' && !cancelling) || s.blocker || !matches(s,ticket) || s.current.result) return false
       const j=s.current, o=j.offers.at(-1)
       if (o.closed || (j.claim && !owns(s,ticket))) return false
       const {kind,id} = evidence
@@ -420,8 +454,9 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
     return update((s,at) => {
       if (finalModes.has(s.mode)) return s.mode
       if (action === 'stop') s.mode = 'STOPPED'
-      else if (action === 'pause' && s.mode === 'ACTIVE') s.mode = 'PAUSED'
+      else if (action === 'pause' && s.mode === 'ACTIVE' && !s.blocker) s.mode = 'PAUSED'
       else if (action === 'resume' && s.mode === 'PAUSED') {
+        check(!s.blocker, 'Client blocker prevents resume under this grant')
         s.mode = 'ACTIVE'
         s.current.due = at
       } else throw Error('Invalid transition')
@@ -429,16 +464,92 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
       return s.mode
     })
   }
+  function blockClient(scope, {code, client, id} = {}) {
+    check(isClientBlocker(code) && validId(id), 'Invalid client blocker')
+    check(scope && typeof scope === 'object', 'Invalid blocker scope')
+    return update((s, at) => {
+      if (finalModes.has(s.mode) || s.blocker) return false
+      const j = s.current
+      if (!j || scope.project !== s.project || scope.run !== s.run || scope.job !== j.id) return false
+      if (scope.revision !== undefined && s.revision !== scope.revision) return false
+      if (scope.mode !== undefined && s.mode !== scope.mode) return false
+      if (scope.digest !== undefined && j.digest !== scope.digest) return false
+      const o = j.offers.at(-1)
+      let offer
+      if (scope.offer !== undefined) {
+        if (!o || o.id !== scope.offer) return false
+        if (s.mode === 'ACTIVE') {
+          if (o.closed || !matches(s, scope)) return false
+        } else {
+          if (scope.route !== undefined && o.route !== scope.route) return false
+        }
+        offer = o.id
+      } else if (s.mode === 'ACTIVE') {
+        check(Number.isSafeInteger(scope.revision), 'Active client blocker requires offer or revision scope')
+        if (j.claim || j.result || (o && !o.closed)) return false
+      } else {
+        check(s.mode === 'PAUSED' || s.mode === 'HOLD', 'Invalid mode for client blocker')
+      }
+      const target = client ?? scope.route ?? o?.route
+      check(validId(target) && [...s.routes.host, ...s.routes.peer].includes(target), 'Invalid client blocker')
+      s.blocker = {code, client:target, job:j.id, ...(offer && {offer}), id, at, fromMode:s.mode,
+        ...(s.hold !== undefined && {priorHold:s.hold})}
+      s.mode = 'HOLD'
+      s.hold = clientBlockerMessage(code)
+      trace(s, at, 'CLIENT_BLOCKED', {code, client:target, ...(offer && {offer}), id})
+      return true
+    })
+  }
   // Terminal failure is different from delivery uncertainty. A trusted local
   // port must have a closed process and a definitive failed turn. Preserve its
   // stream, release no result, and retry with a new attempt under the same grant.
-  function interrupted(ticket,{worker,kind,bytes}) {
+  function interrupted(ticket,{worker,kind,bytes,attempt,started,serviceModel,threadId,modelConflict}) {
     return update((s,at)=>{
-      if (s.mode!=='ACTIVE' || !owns(s,ticket) || s.current.result) return false
+      if (s.mode!=='ACTIVE' || s.blocker || !owns(s,ticket) || s.current.result) return false
       const j=s.current
-      check(worker===j.claim.worker && ['failed','foreign','probe-failed','lost-client'].includes(kind) &&
+      const permanent=kind==='model-unavailable' || kind==='client-drift'
+      check(worker===j.claim.worker &&
+        ['failed','foreign','probe-failed','lost-client','model-unavailable','client-drift'].includes(kind) &&
         (kind!=='probe-failed' || j.stage.endsWith('Check')) && bytes instanceof Uint8Array,
         'Unverified interruption')
+      if (permanent) {
+        if (kind==='model-unavailable') check(j.claim.route==='codex','Model unavailable only applies to codex')
+        const reported=serviceModel ?? 'unknown'
+        check((attempt===undefined || attempt===j.header.attempt) && typeof started==='boolean' &&
+          validServiceModel(reported) && (threadId===undefined || threadId===null || providerId(threadId)) &&
+          (modelConflict===undefined || typeof modelConflict==='boolean'),
+          'Invalid client failure metadata')
+        if (kind==='client-drift') {
+          const pinned=s.clientPins?.[j.claim.route]?.effectiveModel
+          check(modelConflict!==false && bytes.length>0 && (
+            (reported!=='unknown' && (!pinned || reported!==pinned)) ||
+            (reported==='unknown' && modelConflict===true)
+          ),'Invalid client drift evidence')
+        } else {
+          check(modelConflict===undefined || modelConflict===false,'Unexpected model conflict metadata')
+        }
+        if (started && threadId) {
+          if (j.execution) check(j.execution.id===threadId,'Wrong execution')
+          else {
+            check(!s.jobs.some(x=>x.execution?.id===threadId || x.result?.execution===threadId),'Reused execution')
+            j.execution={id:threadId,startedAt:null}
+            trace(s,at,'EXECUTION',{id:threadId,startedAt:null})
+          }
+        }
+        if (!started) check(!j.execution,'Unexpected failure execution')
+        const conflict=modelConflict===true
+        j.failure={kind,sha256:storage.write(bytes),size:bytes.length,attempt:j.header.attempt,
+          started,serviceModel:reported,...(threadId && {threadId}),...(conflict && {modelConflict:true})}
+        const blockId=key()
+        s.blocker={code:kind,client:j.claim.route,job:j.id,offer:j.claim.offer,id:blockId,at,fromMode:s.mode,
+          ...(s.hold !== undefined && {priorHold:s.hold})}
+        s.mode='HOLD'
+        s.hold=clientBlockerMessage(kind)
+        trace(s,at,'INTERRUPTED',{kind,attempt:j.header.attempt,started,serviceModel:reported,
+          ...(threadId && {threadId}),...(conflict && {modelConflict:true})})
+        trace(s,at,'CLIENT_BLOCKED',{code:kind,client:j.claim.route,offer:j.claim.offer,id:blockId})
+        return true
+      }
       j.failure={kind,sha256:storage.write(bytes),size:bytes.length}
       trace(s,at,'INTERRUPTED',{kind})
       retryClosed(s,at,storage,policy,kind)
@@ -446,7 +557,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
     })
   }
   function amendDelivery(s,at,{job,message,declared}) {
-    check(s.mode==='ACTIVE' && validId(message),'No active correction')
+    check(s.mode==='ACTIVE' && !s.blocker && validId(message),'No active correction')
     const target=expand([...s.jobs,s.current].find(j=>j?.id===job),storage)
     check(target?.claim && target.offers.some(o=>o.id===target.claim.offer && o.delivery===message),
       'Unbound correction')
@@ -465,7 +576,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
   function correct(observation) {return update((s,at)=>amendDelivery(s,at,observation))}
   function restore(ticket,{message,declared}) {
     return update((s,at)=>{
-      check(s.mode==='ACTIVE' && owns(s,ticket) && !s.current.result && at<ticket.until,'Inactive receiver')
+      check(s.mode==='ACTIVE' && !s.blocker && owns(s,ticket) && !s.current.result && at<ticket.until,'Inactive receiver')
       const job=ticket.job
       const delta=amendDelivery(s,at,{job,message,declared})
       const request=wire(s.current,storage)
@@ -476,6 +587,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
   }
   function reviseCurrent(s,at,{job,kind,reason}) {
     const j=s.current
+    check(!s.blocker, 'Client blocker prevents revision under this grant')
     check(s.mode === 'HOLD' && j?.result && at < s.cutoff &&
       ['revision','rerun'].includes(kind) && typeof reason === 'string' && reason.trim(), 'No matching hold')
     const target=j.id===job ? j : expand(s.jobs.find(item=>item.id===job),storage)
@@ -510,7 +622,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
   function recoverReview(){
     return update((s,at)=>{
       const j=s.current,r=j?.result
-      if(!s.autoRepair||s.mode!=='HOLD'||s.recheck||at>=s.cutoff||!r?.original||r.repair||
+      if(s.blocker||!s.autoRepair||s.mode!=='HOLD'||s.recheck||at>=s.cutoff||!r?.original||r.repair||
         j.actor!=='host'||!policy.matchesOriginal||
         !s.log.some(e=>e.job===j.id&&e.event==='RECOVERY_LIMIT'))return false
       const request=wire(j,storage),data=JSON.parse(storage.read(r.dataSha))
@@ -529,7 +641,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
   }
   function autoRecheck() {
     return update((s,at)=>{
-      if (s.mode!=='HOLD' || !s.recheck || at>=s.cutoff) return false
+      if (s.blocker || s.mode!=='HOLD' || !s.recheck || at>=s.cutoff) return false
       trace(s,at,'AUTO_RECHECK',{target:s.recheck.job,round:s.round,...(s.recheck.slot&&{slot:s.recheck.slot}),
         ...(s.recheck.location&&{location:s.recheck.location}),
         ...(s.recheck.focus&&{focus:s.recheck.focus})})
@@ -537,7 +649,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
     })
   }
   function audit({withSummary=false}={}) {
-    const s = currentState(), observedAt=now()
+    const s = readOnly ? read() : currentState(), observedAt=now()
     storage.verify(s.inputs)
     if(s.inputArchives)storage.verify(s.inputArchives)
     s.jobs = s.jobs.map(j => expand(j,storage))
@@ -568,8 +680,8 @@ export function openResearch(path, {project, run}, {policy, now = Date.now} = {}
     }
     return withSummary ? {evidence:s,summary:{...summarize(s,policy,observedAt),observedAt}} : s
   }
-  return Object.freeze({start,status,offer,stage,signal,captureFile,sourceFor,fileChanged,take,running,receive,process,pending,claimed,reconcile,
+  return Object.freeze({start,status,clientPins,grant,offer,stage,signal,captureFile,sourceFor,fileChanged,take,running,receive,process,pending,claimed,reconcile,
     beginWatch,observeWatch,
-    control,correct,restore,revise,recoverReview,autoRecheck,interrupted,audit,bytes:storage.read,get closed(){return closed},
+    control,blockClient,correct,restore,revise,recoverReview,autoRecheck,interrupted,audit,bytes:storage.read,get closed(){return closed},
     close(){if (!closed) db.close();closed=true}})
 }

@@ -27,7 +27,7 @@ Use a separate local directory outside version control, shared folders and publi
 2. Generate a fresh run identifier using `node tools/study.mjs key`. Replace the all-zero template value. Use a unique project name. Keep letters, numbers, underscores, dots and hyphens in identifiers.
 3. Replace every example objective, baseline and acceptance criterion. Set `cap` from 1 through 30, `durationMinutes` from 1 through 1440 and `wrapMinutes` below the duration. Keep the funding setting. Choose actual models available to the account.
 4. Add any input files using paths relative to the configuration. Use regular, dedicated files within that directory. The host rejects paths into a run store, configuration, grant or external directory. At start it captures the original bytes. Both actors may receive every input. Do not include the private host solution here.
-5. Validate locally and check the installed clients. PowerShell users can invoke `npm.cmd` if their policy blocks shell shims.
+5. Validate locally and check the installed clients. Read [client binding and legacy audit](client-binding.md) before changing a client or moving a study. PowerShell users can invoke `npm.cmd` if their policy blocks shell shims.
 
 ```json
 {

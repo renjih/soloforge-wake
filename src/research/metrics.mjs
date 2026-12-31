@@ -89,8 +89,10 @@ export function summarize(s, policy, at) {
     deadline:s.deadline, cutoff:s.cutoff, revision:s.revision, verified:s.verified,
     ...(s.watch && {watch:s.watch}),
     stage:j?.stage ?? null, job:j?.id ?? null, actor:j?.actor ?? null, hold:s.hold ?? null,
-    recheckDue:effective==='HOLD' && !!s.recheck && at<s.cutoff,
-    ...(effective==='HOLD' && {amendable:[...new Set([...(policy.amendable?.(s.work)??[]),j.id])]}),
+    ...(s.blocker && {blocker:{code:s.blocker.code,client:s.blocker.client,job:s.blocker.job,
+      ...(s.blocker.offer && {offer:s.blocker.offer}),at:s.blocker.at}}),
+    recheckDue:effective==='HOLD' && !s.blocker && !!s.recheck && at<s.cutoff,
+    ...(effective==='HOLD' && {amendable:s.blocker ? [] : [...new Set([...(policy.amendable?.(s.work)??[]),j.id])]}),
     route:j?.offers.at(-1)?.route ?? null, attempts:j?.offers.length ?? 0,
     phase:terminal ? 'CLOSED' : s.mode === 'HOLD' ? 'HOLD' : j?.result ? 'RECEIVED' :
       j?.execution ? 'EXECUTING' : j?.claim ? 'CLAIMED' : j?.offers.length ? 'OFFERED' : 'PENDING',

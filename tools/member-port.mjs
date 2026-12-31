@@ -1,11 +1,12 @@
 import {spawn} from 'node:child_process'
 import {closeSync,existsSync,fsyncSync,mkdirSync,openSync,readFileSync,readSync,watch,writeFileSync} from 'node:fs'
 import {once} from 'node:events'
-import {join} from 'node:path'
-import {commandFor,finalEvent,privateEnv,inspectReady,terminalFailure} from './membership.mjs'
+import {isAbsolute,join} from 'node:path'
+import * as membership from './membership.mjs'
 import {finishTurn,prompt,turnSchema} from './turn-protocol.mjs'
 import {key} from '../src/shared/key.mjs'
-import {requireThat as check} from '../src/research/files.mjs'
+import {jsonHash,requireThat as check} from '../src/research/files.mjs'
+import {isClientBlocker,pinDrifted,validateClientPin} from '../src/research/client-pin.mjs'
 
 function persist(file,content) {
   const fd=openSync(file,'wx',0o600)
@@ -48,12 +49,23 @@ function watchOutput(file,client,ready,done) {
 
 // The CLI writes to a file descriptor, not a pipe owned by the supervisor.
 // A restarted reader can recover the final turn without invoking the model again.
-export function memberPort({db, root, spec, onChange, confirm, now=Date.now}, offline) {
+export function memberPort({db, root, spec, onChange, confirm, now=Date.now, inspect: liveInspect}, offline) {
   const live=db.status().environment==='member'
   check(live ? !offline : offline?.fixture===true && typeof offline.inspect==='function' &&
     typeof offline.command==='function', 'Separate test and member transports')
-  const inspect=live ? inspectReady:offline.inspect
-  const command=live ? commandFor:offline.command
+  const inspect=live ? (liveInspect ?? membership.inspectReady) : offline.inspect
+  const command=live ? membership.commandFor:offline.command
+  const boundSpec=(()=>{
+    if (!live) return spec
+    const dbPin=db.clientPins?.()?.[spec.client]
+    validateClientPin(spec.client,dbPin,spec)
+    if (spec.pin!==undefined) check(jsonHash(spec.pin)===jsonHash(dbPin),'Pinned client mismatch')
+    return Object.freeze({
+      client:spec.client,
+      ...(spec.model!==undefined&&{model:spec.model}),
+      pin:Object.freeze({...dbPin,evidence:Object.freeze({...dbPin.evidence})})
+    })
+  })()
   const active=new Map()
   let stopped=false,resumed
   const releaseWatch=()=>{resumed?.watcher.close();resumed=null}
@@ -67,40 +79,113 @@ export function memberPort({db, root, spec, onChange, confirm, now=Date.now}, of
       schema:join(dir,'format.json'),absent:join(dir,'not-started'),done:join(dir,'closed'),
       release:join(dir,'release')}
   }
+  const activeOffer=ticket=>{
+    if (stopped || db.closed || now()>=ticket.until) return null
+    const pending=db.pending()
+    return pending && !pending.claimed && pending.ticket.offer===ticket.offer ? pending : null
+  }
+  async function preflight(ticket) {
+    let ok
+    try {
+      ok=await inspect(boundSpec)
+    } catch (e) {
+      if (isClientBlocker(e?.code)) {
+        db.blockClient(ticket,{code:e.code,client:boundSpec.client,id:key()})
+        return {blocked:true}
+      }
+      throw e
+    }
+    if (!ok?.eligible) {
+      if (isClientBlocker(ok?.code)) {
+        db.blockClient(ticket,{code:ok.code,client:boundSpec.client,id:key()})
+        return {blocked:true}
+      }
+      return {blocked:false,signal:{type:'auth-required',id:key()}}
+    }
+    if (live ? (!ok.pin || pinDrifted(boundSpec.pin,ok.pin)) :
+        (boundSpec.pin && ok.pin && pinDrifted(boundSpec.pin,ok.pin))) {
+      db.blockClient(ticket,{code:'client-drift',client:boundSpec.client,id:key()})
+      return {blocked:true}
+    }
+    return {blocked:false}
+  }
   async function notify(ticket) {
     releaseWatch()
-    const ok=await inspect(spec)
-    if (!ok.eligible) return {type:'auth-required',id:key()}
+    if (!activeOffer(ticket)) return
+    const first=await preflight(ticket)
+    if (first.blocked) return
+    if (first.signal) return first.signal
+    if (!activeOffer(ticket)) return
+    let proof
+    if (confirm) {
+      try {
+        proof=await confirm(ticket)
+      } catch (e) {
+        if (isClientBlocker(e?.code)) {
+          db.blockClient(ticket,{code:e.code,client:e.client??'codex',id:key()})
+          return
+        }
+        throw e
+      }
+      if (proof===false || !activeOffer(ticket)) return
+      if (live) {
+        try {
+          membership.assertDispatchPin(boundSpec)
+        } catch (e) {
+          if (isClientBlocker(e?.code)) {
+            db.blockClient(ticket,{code:e.code,client:boundSpec.client,id:key()})
+            return
+          }
+          throw e
+        }
+      }
+    }
+    if (!activeOffer(ticket)) return
     const files=paths(ticket)
-    mkdirSync(files.cwd,{recursive:true,mode:0o700})
     const worker='pid-'+process.pid+'-'+key()
-    const proof=await confirm?.(ticket)
-    if(proof===false)return
     const claim=db.take(ticket,worker,proof)
     if (!claim) return
     const {request}=claim
     let fd,err,child,watcher
     const absent=reason=>{
-      if (!existsSync(files.absent)) persist(files.absent,reason)
+      if (!existsSync(files.absent)) {
+        mkdirSync(files.cwd,{recursive:true,mode:0o700})
+        persist(files.absent,reason)
+      }
       changed(ticket,'absent')
     }
     try {
+      mkdirSync(files.cwd,{recursive:true,mode:0o700})
       persist(files.schema,JSON.stringify(turnSchema(request)))
-      const invocation=command(spec,files.schema,prompt(request),request)
       fd=openSync(files.stream,'wx',0o600)
       err=openSync(files.err,'wx',0o600)
       try {
-        watcher=watchOutput(files.stream,spec.client,()=>{
-          if (!stopped && !db.closed) db.signal(ticket,{type:'client-ready',id:ticket.offer})
+        watcher=watchOutput(files.stream,boundSpec.client,()=>{
+          if (!stopped && !db.closed && db.pending()?.ticket.offer===ticket.offer)
+            db.signal(ticket,{type:'client-ready',id:ticket.offer})
         },()=>changed(ticket,'output'))
       } catch { /* Child exit and the next reconciliation still read the stream. */ }
+      let invocation
+      try {
+        invocation=live
+          ? command(boundSpec,files.schema,prompt(request),{requirePin:true})
+          : command(boundSpec,files.schema,prompt(request),request)
+        check(typeof invocation?.file==='string' && isAbsolute(invocation.file),
+          'Refusing to launch non-absolute client executable')
+      } catch (e) {
+        if (isClientBlocker(e?.code)) {
+          db.blockClient(claim.ticket,{code:e.code,client:boundSpec.client,id:key()})
+          return
+        }
+        throw e
+      }
       const triggerAt=now()
-      if (triggerAt>=ticket.until || !db.claimed(claim.ticket,{metadataOnly:true})) {
+      if (stopped || triggerAt>=ticket.until || !db.claimed(claim.ticket,{metadataOnly:true})) {
         absent('cancelled')
         return
       }
       child=spawn(invocation.file,invocation.args,{shell:false,windowsHide:true,
-        stdio:['pipe',fd,err],env:privateEnv(),cwd:files.cwd})
+        stdio:['pipe',fd,err],env:membership.privateEnv(),cwd:files.cwd})
       active.set(ticket.offer,child)
       const timer=setTimeout(()=>child.kill(),Math.max(1,Math.min(2147483647,request.header.deadline-now())))
       child.on('error',()=>{if (!child.pid) absent('spawn failed')})
@@ -128,6 +213,10 @@ export function memberPort({db, root, spec, onChange, confirm, now=Date.now}, of
       child.stdin.end(invocation.stdin)
       return {type:'delivered',id:ticket.offer,triggerAt}
     } catch (e) {
+      if (isClientBlocker(e?.code)) {
+        db.blockClient(claim.ticket,{code:e.code,client:boundSpec.client,id:key()})
+        return
+      }
       if (!child?.pid) absent('launch failed')
       else throw e
     } finally {
@@ -157,26 +246,44 @@ export function memberPort({db, root, spec, onChange, confirm, now=Date.now}, of
     if (!closed && !lost && !absent && !active.has(ticket.offer) && resumed?.offer!==ticket.offer) {
       releaseWatch()
       try {
-        resumed={offer:ticket.offer,watcher:watchOutput(files.stream,spec.client,()=>{},
+        resumed={offer:ticket.offer,watcher:watchOutput(files.stream,boundSpec.client,()=>{},
           ()=>changed(ticket,'recovered-output'))}
       } catch { /* The next read still checks the durable stream. */ }
     }
     const bytes=readFileSync(files.stream)
     const text=bytes.toString('utf8')
-    const result=finalEvent(spec.client,text)
+    const result=membership.finalEvent(boundSpec.client,text)
     if (result || closed || lost || absent) releaseWatch()
     const claim=db.claimed(ticket)
     if (!claim) return null
-    const failure=kind=>({interrupted:{worker,kind,bytes}})
+    const evidence=membership.clientEvidence(boundSpec.client,text)
+    const serviceModel=typeof evidence?.serviceModel==='string' && evidence.serviceModel ?
+      evidence.serviceModel : 'unknown'
+    const threadId=typeof evidence?.threadId==='string' && evidence.threadId ?
+      evidence.threadId : null
+    const started=!!evidence?.started
+    const attempt=claim.request.header.attempt
+    const pinnedModel=boundSpec.pin?.effectiveModel
+    const failure=(kind,extra={})=>({interrupted:{worker,kind,bytes,...extra}})
     if (!result) {
       if (absent && !text.trim()) return negative
       if (!closed && !lost) return null
+      if (pinnedModel && membership.hasModelConflict(boundSpec.client,text,pinnedModel)) {
+        return failure('client-drift',{attempt,started,serviceModel,modelConflict:true,
+          ...(threadId&&{threadId})})
+      }
       let code
-      if (!text.trim() && closed) {
+      if (closed) {
         try {code=JSON.parse(readFileSync(files.done,'utf8')).code} catch { /* Preserve the interrupted stream. */ }
       }
-      const phase=terminalFailure(spec.client,text,code,code===2?readFileSync(files.err,'utf8'):'')
+      const diagnostic=existsSync(files.err) ? readFileSync(files.err,'utf8') : ''
+      const phase=membership.terminalFailure(boundSpec.client,text,code,diagnostic)
       if (phase==='not-started') return negative
+      if (phase==='model-unavailable') {
+        if (boundSpec.client==='codex')
+          return failure('model-unavailable',{attempt,started,serviceModel,...(threadId&&{threadId})})
+        return failure('failed')
+      }
       if (phase==='failed') return failure(phase)
       // With both processes gone, an unfinished isolated CLI stream cannot
       // acquire any more bytes. Preserve it before a distinct retry attempt.
@@ -185,10 +292,16 @@ export function memberPort({db, root, spec, onChange, confirm, now=Date.now}, of
       // Preserve the stream as an interruption, never as proof of non-delivery.
       return failure(claim.request.header.stage.endsWith('Check')?'probe-failed':'failed')
     }
+    if (pinnedModel && membership.hasModelConflict(boundSpec.client,text,pinnedModel)) {
+      return failure('client-drift',{attempt,started:true,serviceModel,modelConflict:true,
+        ...(threadId||result.id ? {threadId:threadId??result.id} : {})})
+    }
     try {
       const receipt=await finishTurn(claim,{source:'execution-log',id:ticket.offer,
         execution:result.id,raw:result.raw})
       receipt.original={bytes:Buffer.from(result.raw)}
+      receipt.modelEvidence={client:boundSpec.client,attempt,started,serviceModel,
+        ...(threadId&&{threadId})}
       return {receipt}
     } catch (error) {
       if (error.message==='Foreign final' && (closed || lost || claim.request.header.stage.endsWith('Check')))

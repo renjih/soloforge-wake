@@ -16,7 +16,7 @@ The official [Codex app server](https://developers.openai.com/codex/app-server/)
 
 ## Run and resume
 
-Windows PowerShell users can run the wrapper below to prefer the Codex CLI shipped with the registered desktop package. The wrapper restores the process search path. A stale standalone CLI can report a valid ChatGPT login but select a retired default model. Elsewhere use `node tools/study.mjs` with the same arguments.
+The PowerShell wrapper and `node tools/study.mjs` use the same [client binding](client-binding.md). The wrapper leaves PATH unchanged. Initial discovery prefers the registered Codex desktop package on Windows unless the private configuration explicitly selects an executable. The stored grant governs every handoff.
 
 ```powershell
 $cfg = 'C:\PrivateStudy\study.private.json'

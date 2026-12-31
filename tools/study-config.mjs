@@ -3,6 +3,8 @@ import {dirname,join,resolve,relative,isAbsolute} from 'node:path'
 import {jsonHash,requireThat as check,describe} from '../src/research/files.mjs'
 import {validId} from '../src/research/flow.mjs'
 import {openResearch} from '../src/research/controller.mjs'
+import {localClients,validateClientPin,validateClientPins} from '../src/research/client-pin.mjs'
+import * as membership from './membership.mjs'
 import {reproducible} from './reproduction.mjs'
 import {checkBindings} from './study-bindings.mjs'
 import {unpack,zipLimit} from './study-zip.mjs'
@@ -29,15 +31,26 @@ export function parseStudy(filename) {
     durationMinutes<=1440 && Number.isInteger(wrapMinutes) && wrapMinutes>=0 &&
     durationMinutes>wrapMinutes,'Use a fresh run and bounded authorization')
   check(config.funding==='included-quota-only','Unsupported membership binding')
+  check(!['pin','pins','clientPin','clientPins'].some(k=>Object.hasOwn(config,k)),
+    'Client pins cannot be supplied in study configuration')
+  check(Array.isArray(clients),'Unsupported membership binding')
+  for (const entry of clients) {
+    check(entry && typeof entry==='object' &&
+      !['pin','pins','clientPin','clientPins'].some(k=>Object.hasOwn(entry,k)),
+      'Client pins cannot be supplied in study configuration')
+    if (localClients.has(entry.client))
+      check(Object.keys(entry).every(k=>k==='client' || k==='model' || k==='executable' || k==='executableSha256'),
+        'Client pins cannot be supplied in study configuration')
+  }
   checkBindings(clients,project)
   const root=join(dirname(file),'.wake',run)
   const path=join(root,'study.wake.sqlite')
   const ref={project,run}
   const routes={host:['codex'],peer:clients.slice(1).map(s=>s.client)}
-  const binding=jsonHash(config)
+  const configHash=jsonHash(config)
   const stateFile=join(root,'changed')
   check(config.autoRepair===undefined||typeof config.autoRepair==='boolean','Invalid automatic repair selection')
-  function initial(at=Date.now()) {
+  function initial(at=Date.now(),clientPins) {
     const inputs=config.inputs??[]
     check(Array.isArray(inputs),'Invalid study inputs')
     const privateFiles=[file,...clients.filter(x=>x.client==='gemini-app')
@@ -58,8 +71,11 @@ export function parseStudy(filename) {
     })
     describe(archives)
     describe(files)
+    if (clientPins!==undefined) validateClientPins(clientPins,clients)
+    const binding=clientPins!==undefined ? jsonHash({configHash,clientPins}) : configHash
     const deadline=at+durationMinutes*60000
     const settings={brief,routes,cap,deadline,cutoff:deadline-wrapMinutes*60000,binding,
+      ...(clientPins!==undefined&&{clientPins}),
       ...(config.validation!==undefined&&{validation:config.validation}),
       autoRepair:config.autoRepair??routes.peer[0]==='gemini-email',
       ...(routes.peer[0]==='gemini-email'&&{protocol:2,pickupMs:45000,recoveryMs:30000}),
@@ -74,23 +90,57 @@ export function parseStudy(filename) {
     reproducible.init(brief,{...settings,project,run})
     return settings
   }
-  function create(authorized) {
+  async function create(authorized,{inspect=membership.inspectReady,env=process.env}={}) {
     check(authorized===run && run!=='00000000000000000000' && !existsSync(root),'Authorize exactly one new run')
-    const settings=initial()
+    initial()
+    const clientPins={}
+    for (const entry of clients) {
+      if (!localClients.has(entry.client)) continue
+      const ready=await inspect(entry,env)
+      if (!ready?.eligible) {
+        const error=Error(ready?.reason || 'Client not ready for study authorization')
+        if (ready?.code) error.code=ready.code
+        throw error
+      }
+      validateClientPin(entry.client,ready.pin,entry)
+      clientPins[entry.client]=structuredClone(ready.pin)
+    }
+    validateClientPins(clientPins,clients)
+    check(!existsSync(root),'Authorize exactly one new run')
+    const settings=initial(Date.now(),clientPins)
     mkdirSync(dirname(root),{recursive:true,mode:0o700})
     mkdirSync(root,{mode:0o700})
     const db=openResearch(path,ref,{policy:reproducible})
     try {return db.start(settings)} finally {db.close()}
   }
-  function open() {
+  function verifyGrant(db) {
+    const info=db.grant()
+    check(info.environment==='member','Study configuration changed')
+    if (info.clientPins) {
+      check(info.binding===jsonHash({configHash,clientPins:info.clientPins}),'Study configuration changed')
+      validateClientPins(info.clientPins,clients)
+      return info.clientPins
+    }
+    check(info.binding===configHash,'Study configuration changed')
+    return null
+  }
+  function open({readOnly=false}={}) {
     check(existsSync(path) && lstatSync(path).isFile() && lstatSync(path).nlink===1 &&
       !lstatSync(root).isSymbolicLink(),'Missing private run database')
-    const db=openResearch(path,ref,{policy:reproducible})
+    const db=openResearch(path,ref,{policy:reproducible,readOnly})
     try {
-      const s=db.status()
-      check(s.binding===binding && s.environment==='member','Study configuration changed')
+      verifyGrant(db)
       return db
     } catch(e) {db.close();throw e}
   }
-  return {file,root,ref,clients,stateFile,create,open,initial}
+  function savedPins() {
+    if (!existsSync(path)) return {exists:false,pins:null}
+    check(lstatSync(path).isFile() && lstatSync(path).nlink===1 &&
+      !lstatSync(root).isSymbolicLink(),'Missing private run database')
+    const db=openResearch(path,ref,{policy:reproducible,readOnly:true})
+    try {
+      return {exists:true,pins:verifyGrant(db)}
+    } finally {db.close()}
+  }
+  return {file,root,ref,clients,stateFile,create,open,savedPins,initial}
 }

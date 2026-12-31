@@ -6,30 +6,45 @@ import {immediate} from './transaction.mjs'
 export class RunStore{
   #db
   #owner
+  #readOnly
   #select
   #update
   #saveObject
   #readObject
-  constructor(path,owner,{artifacts=false}={}){
+  constructor(path,owner,{artifacts=false,readOnly=false}={}){
     this.#owner=owner
-    this.#db=new DatabaseSync(path)
-    // A research commit also flushes the original files. Give a concurrent
-    // reader time to finish that commit without weakening FULL durability.
-    this.#db.exec(`PRAGMA busy_timeout=${artifacts?6000:2000};
-      CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, entry TEXT NOT NULL)`)
-    this.#select=this.#db.prepare('SELECT entry FROM runs WHERE id=?')
-    this.#update=this.#db.prepare('UPDATE runs SET entry=? WHERE id=?')
-    if(artifacts){
-      this.#db.exec(`PRAGMA synchronous=FULL;
-      CREATE TABLE IF NOT EXISTS objects(
-        run TEXT NOT NULL, sha TEXT NOT NULL, bytes BLOB NOT NULL,
-        PRIMARY KEY(run,sha)) WITHOUT ROWID`)
-      this.#saveObject=this.#db.prepare('INSERT INTO objects VALUES (?,?,?) ON CONFLICT DO NOTHING')
-      this.#readObject=this.#db.prepare('SELECT bytes FROM objects WHERE run=? AND sha=?')
+    this.#readOnly=!!readOnly
+    this.#db=this.#readOnly?new DatabaseSync(path,{readOnly:true}):new DatabaseSync(path)
+    try{
+      if(this.#readOnly){
+        this.#db.exec(`PRAGMA busy_timeout=${artifacts?6000:2000}`)
+        this.#select=this.#db.prepare('SELECT entry FROM runs WHERE id=?')
+        if(artifacts)
+          this.#readObject=this.#db.prepare('SELECT bytes FROM objects WHERE run=? AND sha=?')
+      }else{
+        // A research commit also flushes the original files. Give a concurrent
+        // reader time to finish that commit without weakening FULL durability.
+        this.#db.exec(`PRAGMA busy_timeout=${artifacts?6000:2000};
+          CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, entry TEXT NOT NULL)`)
+        this.#select=this.#db.prepare('SELECT entry FROM runs WHERE id=?')
+        this.#update=this.#db.prepare('UPDATE runs SET entry=? WHERE id=?')
+        if(artifacts){
+          this.#db.exec(`PRAGMA synchronous=FULL;
+          CREATE TABLE IF NOT EXISTS objects(
+            run TEXT NOT NULL, sha TEXT NOT NULL, bytes BLOB NOT NULL,
+            PRIMARY KEY(run,sha)) WITHOUT ROWID`)
+          this.#saveObject=this.#db.prepare('INSERT INTO objects VALUES (?,?,?) ON CONFLICT DO NOTHING')
+          this.#readObject=this.#db.prepare('SELECT bytes FROM objects WHERE run=? AND sha=?')
+        }
+      }
+    }catch(error){
+      this.#db.close()
+      throw error
     }
   }
   close(){this.#db.close()}
   create(s,prepare){
+    if(this.#readOnly)throw Error('Read-only database')
     if(s.owner!==this.#owner)throw Error('Run type mismatch')
     return immediate(this.#db,()=>{
       prepare?.(s)
@@ -37,6 +52,7 @@ export class RunStore{
     })
   }
   saveBytes(run,sha,bytes){
+    if(this.#readOnly)throw Error('Read-only database')
     if(!this.#db.isTransaction)throw Error('Files must be committed with their record')
     this.#saveObject.run(run,sha,bytes)
   }
@@ -56,6 +72,7 @@ export class RunStore{
   }
   get(ref){return this.#read(ref).s}
   update(ref,change){
+    if(this.#readOnly)throw Error('Read-only database')
     return immediate(this.#db,()=>{
       const {s,before}=this.#read(ref),result=change(s)
       if(s.run!==ref.run||s.project!==ref.project||s.owner!==this.#owner)

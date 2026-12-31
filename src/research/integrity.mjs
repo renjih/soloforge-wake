@@ -1,9 +1,10 @@
 // Check bindings across a history. Individual file hashes alone cannot
 // identify the action or round that used a file.
 import {requireThat as check,jsonHash} from './files.mjs'
-import {checkEnvironment,finalModes,OWNER,inputManifest} from './flow.mjs'
+import {checkEnvironment,finalModes,OWNER,inputManifest,validId} from './flow.mjs'
 import {packageRetry,recheckAllowed} from './repair.mjs'
 import {fileOffer,sameFile,verifySettlement} from './settlement.mjs'
+import {clientBlockerMessage,isClientBlocker,validateClientPins,validServiceModel} from './client-pin.mjs'
 
 function amendment(j,jobs) {
   const a=j.header.amendment
@@ -106,7 +107,7 @@ function checkRecovery(s,jobs){
     history.log.push(e)
   }
   for(const [job,e] of restored)
-    check(byJob.has(job)||s.current?.id===job&&s.recheck?.job===e.target,'Orphaned restoration')
+    check(byJob.has(job)||s.current?.id===job&&(s.recheck?.job===e.target||!!s.blocker),'Orphaned restoration')
   let previous
   for(const j of jobs.values()){
     const a=j.header.amendment
@@ -157,6 +158,7 @@ function outbox(s,j,o,until,events) {
 
 export function validateLedger(s,policy,read) {
   checkEnvironment(s.environment,s.binding,policy)
+  if(s.clientPins!==undefined)validateClientPins(s.clientPins,s.routes)
   check(s.protocol===undefined||s.protocol===2,'Unknown delivery protocol')
   check(s.owner===OWNER && s.policy===policy.id && Number.isInteger(s.cap) && s.cap>0 && s.cap<=30 &&
     s.created<s.cutoff && s.cutoff<=s.deadline &&
@@ -165,8 +167,12 @@ export function validateLedger(s,policy,read) {
   check(s.mode==='COMPLETE' ? s.current===null && s.round===s.cap : s.current?.round===s.round,
     'Inconsistent completion state')
   const jobs=new Map(), executions=new Set(), receipts=new Set(), offers=new Set()
-  const mail=new Map(),captures=new Map()
+  const mail=new Map(),captures=new Map(),interruptedEvents=new Map()
   for(const e of s.log){
+    if(e.event==='INTERRUPTED'){
+      check(typeof e.job==='string' && !interruptedEvents.has(e.job),'Duplicate interruption event')
+      interruptedEvents.set(e.job,e)
+    }
     if(e.event==='SUSPECT_FILE'||e.event==='FILE_CAPTURED'){
       if(!captures.has(e.offer))captures.set(e.offer,[])
       captures.get(e.offer).push(e)
@@ -205,12 +211,64 @@ export function validateLedger(s,policy,read) {
       const t=j.execution.startedAt
       check(claim && (t===null || (t>=claim.at && t<until)),'Invalid execution timing')
     }
+    if (j.failure) {
+      const f = j.failure
+      const ie = interruptedEvents.get(j.id)
+      check(j.claim && !j.result && ie && ie.kind===f.kind &&
+        Number.isSafeInteger(ie.at) && ie.at>=j.claim.at && ie.at<s.deadline &&
+        ['failed','foreign','probe-failed','lost-client','model-unavailable','client-drift'].includes(f.kind) &&
+        typeof f.sha256==='string' && /^[a-f0-9]{64}$/.test(f.sha256) &&
+        Number.isSafeInteger(f.size) && f.size>=0,'Invalid failure record')
+      interruptedEvents.delete(j.id)
+      if (f.kind==='model-unavailable' || f.kind==='client-drift') {
+        if (f.kind==='model-unavailable') check(j.claim.route==='codex','Invalid model-unavailable failure')
+        check(j===s.current && !j.superseded && f.attempt===j.header.attempt && ie.attempt===f.attempt &&
+          typeof f.started==='boolean' && ie.started===f.started &&
+          validServiceModel(f.serviceModel) && ie.serviceModel===f.serviceModel &&
+          (f.threadId===undefined || /^[A-Za-z0-9_.-]{1,256}$/.test(f.threadId)) &&
+          ie.threadId===f.threadId && ie.modelConflict===f.modelConflict &&
+          s.blocker?.code===f.kind && s.blocker.client===j.claim.route &&
+          s.blocker.job===j.id && s.blocker.offer===j.claim.offer && s.blocker.at===ie.at,
+          'Invalid permanent client failure')
+        if (f.kind==='client-drift') {
+          const pinned=s.clientPins?.[j.claim.route]?.effectiveModel
+          check(f.size>0 && (f.modelConflict===undefined || f.modelConflict===true) && (
+            (f.serviceModel!=='unknown' && (!pinned || f.serviceModel!==pinned)) ||
+            (f.serviceModel==='unknown' && f.modelConflict===true)
+          ),'Invalid client drift evidence')
+        } else {
+          check(f.modelConflict===undefined,'Unexpected model conflict metadata')
+        }
+        if (f.started && f.threadId)
+          check(j.execution?.id===f.threadId,'Invalid failure execution')
+        if (!f.started) check(!j.execution,'Unexpected failure execution')
+      } else {
+        if (f.kind==='probe-failed') check(j.stage.endsWith('Check'),'Invalid probe failure')
+        check(j!==s.current && j.superseded==='rerun','Unretried transient failure')
+        check(['attempt','started','serviceModel','threadId','modelConflict']
+          .every(k=>f[k]===undefined && ie[k]===undefined),'Unexpected permanent metadata on transient failure')
+      }
+    }
     if (j.result) {
       resultFor(j,j.result)
       check(!receipts.has(j.result.id) && j.result.received<s.deadline &&
         (!j.execution || j.execution.id===j.result.execution) &&
         (j.finished===undefined || (j.result.received<=j.finished && j.finished<s.deadline)),
         'Invalid or reused receipt')
+      const m=j.result.modelEvidence
+      if (m!==undefined) {
+        check(m && typeof m==='object' && !Array.isArray(m) &&
+          m.client===j.claim.route && m.attempt===j.header.attempt &&
+          typeof m.started==='boolean' && validServiceModel(m.serviceModel) &&
+          (m.threadId===undefined || /^[A-Za-z0-9_.-]{1,256}$/.test(m.threadId)),
+          'Invalid model evidence')
+        if ((m.client==='codex' || m.client==='agy') && m.threadId) check(m.threadId===j.result.execution,'Mismatched thread evidence')
+        const pinned=s.clientPins?.[j.claim.route]?.effectiveModel
+        if (pinned && m.serviceModel!=='unknown')
+          check(m.serviceModel===pinned,'Observed service model does not match pinned model')
+      } else if (s.clientPins?.[j.claim.route] && j.result.source==='execution-log') {
+        check(false,'Missing model evidence')
+      }
       receipts.add(j.result.id)
     }
     if (j.execution || j.result) {
@@ -220,12 +278,56 @@ export function validateLedger(s,policy,read) {
     }
   }
   check(mail.size===0&&captures.size===0,'Unbound outbox event')
+  check(interruptedEvents.size===0,'Unbound interruption event')
+  const blockEvents=s.log.filter(e=>e.event==='CLIENT_BLOCKED')
+  check(blockEvents.length<=1,'Duplicate client blocker')
+  if (s.blocker || blockEvents.length) {
+    const b=s.blocker, e=blockEvents[0]
+    check(b && e && isClientBlocker(b.code) && b.code===e.code &&
+      b.client===e.client && [...s.routes.host,...s.routes.peer].includes(b.client) &&
+      b.job===e.job && s.current?.id===b.job && b.offer===e.offer &&
+      validId(b.id) && b.id===e.id && Number.isSafeInteger(b.at) && b.at===e.at &&
+      b.at>=s.created && b.at<s.deadline &&
+      (b.fromMode===undefined || ['ACTIVE','PAUSED','HOLD'].includes(b.fromMode)) &&
+      (b.priorHold===undefined || (typeof b.priorHold==='string' && b.priorHold.length>0)) &&
+      (s.mode==='HOLD' || (finalModes.has(s.mode) && s.mode!=='COMPLETE')) &&
+      (s.mode!=='HOLD' || s.hold===clientBlockerMessage(b.code)),
+      'Invalid client blocker')
+    if (b.offer!==undefined) check(s.current.offers.at(-1)?.id===b.offer,'Unbound client blocker offer')
+    const idx=s.log.indexOf(e)
+    if (s.current?.failure && ['model-unavailable','client-drift'].includes(s.current.failure.kind)) {
+      const prev=s.log[idx-1]
+      check(prev?.event==='INTERRUPTED' && prev.job===b.job && prev.at===b.at,'Unbound permanent failure blocker')
+    }
+    const after=s.log.slice(idx+1)
+    check(!after.some(x=>['OFFER_RESERVED','PICKUP','PENDING','ACCEPTED','PROCESSED',
+      'AUTO_RECHECK','OPERATOR_REVISION','SUPERSEDED','REPAIR_DUE','ACTIVE',
+      'READBACK','RECOVERY_DUE','RECONCILED','EXECUTION','ORIGINAL','STAGED',
+      'FILE_CAPTURED','SOURCE_CONFIRMED','SOURCE_REOPENED','REVIEW_RESTORED',
+      'INTERRUPTED','SIGNAL'].includes(x.event)),
+      'Activity after client blocker')
+  }
   verifySettlement(s,jobs,policy,read)
   if(s.protocol===2&&read)for(const e of s.log)if(e.event==='REPAIR_DUE')
     check(jsonHash(e.fault)===jsonHash(policy.repairIdentity(jobs.get(e.job),e.reason,read)),
       'Mismatch between repair and original evidence')
   if(s.autoRepair)checkRecovery(s,jobs)
-  for (const r of s.archive) resultFor(jobs.get(r.job),r)
+  for (const r of s.archive) {
+    const j=jobs.get(r.job)
+    resultFor(j,r)
+    if (r.modelEvidence!==undefined) {
+      const m=r.modelEvidence
+      check(m && typeof m==='object' && !Array.isArray(m) &&
+        m.client===j.claim.route && m.attempt===j.header.attempt &&
+        typeof m.started==='boolean' && validServiceModel(m.serviceModel) &&
+        (m.threadId===undefined || /^[A-Za-z0-9_.-]{1,256}$/.test(m.threadId)),
+        'Invalid archived model evidence')
+      if ((m.client==='codex' || m.client==='agy') && m.threadId) check(m.threadId===r.execution,'Mismatched thread evidence')
+      const pinned=s.clientPins?.[j.claim.route]?.effectiveModel
+      if (pinned && m.serviceModel!=='unknown')
+        check(m.serviceModel===pinned,'Observed service model does not match pinned model')
+    }
+  }
   for (const [actor,proof] of Object.entries(s.verified))
     check(s.jobs.some(j=>j.stage===actor+'Check' && j.finished===proof.at &&
       j.claim?.route===proof.route && j.result?.execution===proof.execution),'Invalid capability proof')

@@ -1,6 +1,7 @@
 import {key} from '../shared/key.mjs'
 import {packageRetry,recheckAllowed} from './repair.mjs'
 import {requireThat as check, requireEvidence, EvidenceError, jsonHash, packet} from './files.mjs'
+import {validateClientPins} from './client-pin.mjs'
 
 export const OWNER = 'wake-research/1'
 export const finalModes = new Set(['COMPLETE','EXPIRED','STOPPED','WRAPPED'])
@@ -27,8 +28,10 @@ export function initial(config, policy, at) {
   check(validId(policy.first) && typeof policy.id === 'string', 'Missing research policy')
   if(config.protocol===2)check(routes.peer.length===1&&policy.matchesOriginal&&policy.certify&&policy.repairIdentity,
     'File delivery requires an exclusive peer and a verifiable policy')
+  if(config.clientPins!==undefined)validateClientPins(config.clientPins,routes)
   return {owner:OWNER, policy:policy.id, project, run, cap, created:at, changed:at, deadline, cutoff,
     routes:{host:routes.host, peer:routes.peer}, environment, binding:config.binding ?? null,
+    ...(config.clientPins!==undefined&&{clientPins:structuredClone(config.clientPins)}),
     ...(config.autoRepair===true&&{autoRepair:true}),...(config.protocol&&{protocol:config.protocol}),
     pickupMs, recoveryMs, brief, round:1, revision:0, mode:'ACTIVE', work:policy.init(brief,config),
     verified:{}, jobs:[], current:null, log:[], archive:[], corrections:[]}
@@ -116,7 +119,7 @@ export function expand(job, storage) {
 // A late notice cannot initiate research after its offer was superseded.
 export function reserve(s, at) {
   const job = s.current
-  if (s.mode !== 'ACTIVE' || job.claim || at < job.due) return null
+  if (s.mode !== 'ACTIVE' || s.blocker || job.claim || at < job.due) return null
   const routes = s.routes[job.actor]
   const prior = job.offers.at(-1)
   if (prior) {
@@ -191,7 +194,7 @@ export function retryClosed(s,at,storage,policy,cause) {
 
 export function processResult(s, at, storage, policy) {
   const j = s.current, result = j?.result
-  if (s.mode !== 'ACTIVE' || !result) return false
+  if (s.mode !== 'ACTIVE' || s.blocker || !result) return false
   storage.verify(result.files)
   const data = JSON.parse(storage.read(result.dataSha).toString('utf8'))
   const record = {id:j.id, data, files:result.files, digest:result.digest}

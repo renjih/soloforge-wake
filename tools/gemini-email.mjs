@@ -2,8 +2,11 @@
 // A body contains a pointer to one owner-only input, never the blind answer.
 // No auto-forwarding, status emails, mail rules, third-party gateway or new monitor.
 import {connectedApps} from './connected-apps.mjs'
+import * as membership from './membership.mjs'
 import {finishTurn,prompt,turnSchema} from './turn-protocol.mjs'
-import {requireThat as check,sha256,verifyPacket} from '../src/research/files.mjs'
+import {jsonHash,requireThat as check,sha256,verifyPacket} from '../src/research/files.mjs'
+import {isClientBlocker,pinDrifted,validateClientPin} from '../src/research/client-pin.mjs'
+import {key} from '../src/shared/key.mjs'
 import {reportPrompt,researchNames,isZip} from './research-files.mjs'
 import {privateResponse} from './private-response.mjs'
 import {sectionPrompt} from './sections.mjs'
@@ -254,13 +257,32 @@ export function workspaceMail(spec,apps) {
   return {verify,input,submit,sent,original,close:apps.close,get closed(){return apps.closed}}
 }
 
-export function emailPort({db,spec,root,now=Date.now},offline) {
+export function emailPort({db,spec,root,codex,now=Date.now,inspect:liveInspect},offline) {
   let channel
   const live=db.status().environment==='member'
   check(live?!offline:offline?.fixture===true,'Separate test and member transports')
+  const inspectCodex=live?(liveInspect??membership.inspectReady):offline.inspect
+  const boundCodex=(()=>{
+    if(!live)return null
+    const dbPin=db.clientPins?.()?.codex
+    validateClientPin('codex',dbPin,codex)
+    if(codex?.pin!==undefined)check(jsonHash(codex.pin)===jsonHash(dbPin),'Pinned Codex mismatch')
+    return Object.freeze({
+      client:'codex',
+      ...(codex?.model!==undefined&&{model:codex.model}),
+      pin:Object.freeze({...dbPin,evidence:Object.freeze({...dbPin.evidence})})
+    })
+  })()
+  function blockIfDrift(ticket,error){
+    if(!isClientBlocker(error?.code))return false
+    channel?.close()
+    channel=null
+    db.blockClient(ticket,{code:error.code,client:error.client??(live?'codex':ticket.route),id:key()})
+    return true
+  }
   async function workspace(){
     if(!channel||channel.closed){
-      const g=live?workspaceMail(spec,await connectedApps(root)):offline
+      const g=live?workspaceMail(spec,await connectedApps(root,boundCodex)):offline
       try{await g.verify()}catch(e){g.close();throw e}
       channel=g
     }
@@ -270,8 +292,14 @@ export function emailPort({db,spec,root,now=Date.now},offline) {
     if(!ticket.protocol)return
     const prior=db.sourceFor(ticket)
     if(!prior)return
-    const g=await workspace()
-    const current=await g.original(prior.ticket,prior.earliest,prior.request)
+    let current
+    try{
+      const g=await workspace()
+      current=await g.original(prior.ticket,prior.earliest,prior.request)
+    }catch(e){
+      if(blockIfDrift(ticket,e))return false
+      throw e
+    }
     const proof=current&&{parent:prior.ticket.job,offer:ticket.offer,
       id:current.id,version:current.version,sha256:sha256(current.bytes)}
     if(sameFile(prior.captured,proof))return proof
@@ -279,13 +307,39 @@ export function emailPort({db,spec,root,now=Date.now},offline) {
     return false
   }
   async function dispatch(ticket){
-    const request=db.stage(ticket)
-    if(!request)return
-    const g=await workspace()
     const current=()=>{
       const p=db.pending()
       return p&&!p.claimed&&p.ticket.offer===ticket.offer&&now()<ticket.until?p:null
     }
+    const initial=current()
+    if(!initial||initial.staged?.sent)return
+    if(initial.staged?.attempted===undefined){
+      // Inspect Codex account and model before any new email commitment
+      // (including recovered PREPARED outbox), never between confirm and marker-dispatch.
+      if(live || typeof inspectCodex==='function'){
+        const activeCodex=live?boundCodex:codex
+        let ok
+        try{ok=await inspectCodex(activeCodex)}catch(e){
+          if(blockIfDrift(ticket,e))return
+          throw e
+        }
+        if(!ok?.eligible){
+          if(isClientBlocker(ok?.code)){
+            db.blockClient(ticket,{code:ok.code,client:'codex',id:key()})
+            return
+          }
+          return {type:initial.staged?'unknown':'auth-required',id:key()}
+        }
+        if(live ? (!ok.pin || pinDrifted(activeCodex.pin,ok.pin)) :
+            (activeCodex?.pin && ok.pin && pinDrifted(activeCodex.pin,ok.pin))){
+          db.blockClient(ticket,{code:'client-drift',client:'codex',id:key()})
+          return
+        }
+        if(!current())return
+      }
+    }
+    const request=db.stage(ticket)
+    if(!request)return
     const p=current()
     if(!p||p.staged.sent)return
     const stage=request.header.stage
@@ -294,27 +348,52 @@ export function emailPort({db,spec,root,now=Date.now},offline) {
     // After an unknown write, look for the same sent copy or the validated final.
     let id
     if(p.staged.attempted===undefined){
-      // A worker can die with a prepared input. Recheck that exact document's
-      // owner, sharing and full bytes without editing or replacing it.
-      const recovery=request.header.autoRepair||ticket.protocol?{candidate:p.staged.candidate,
-        remember:id=>db.signal(ticket,{type:'located',id})}:undefined
-      const checked=await g.input(ticket,request,p.created,current,input,recovery)
+      let g,checked
+      try{
+        g=await workspace()
+        // A worker can die with a prepared input. Recheck that exact document's
+        // owner, sharing and full bytes without editing or replacing it.
+        const recovery=request.header.autoRepair||ticket.protocol?{candidate:p.staged.candidate,
+          remember:id=>db.signal(ticket,{type:'located',id})}:undefined
+        checked=await g.input(ticket,request,p.created,current,input,recovery)
+      }catch(e){
+        if(blockIfDrift(ticket,e))return
+        throw e
+      }
       if(input)check(checked===input,'Different saved input')
       else{
         input=checked
         if(!current()||!db.signal(ticket,{type:'prepared',id:input}))return
       }
       const evidence=await confirm(ticket)
-      if(evidence===false||!current()||!db.signal(ticket,{type:'marker-dispatch',id:ticket.offer,evidence}))return
-      id=await g.submit(ticket,input,stage)
-    }else id=await g.sent(ticket,input,stage)
+      if(evidence===false)return
+      if(live){
+        try{membership.assertDispatchPin(boundCodex)}catch(e){
+          if(blockIfDrift(ticket,e))return
+          throw e
+        }
+      }
+      if(!current()||!db.signal(ticket,{type:'marker-dispatch',id:ticket.offer,evidence}))return
+      try{id=await g.submit(ticket,input,stage)}catch(e){
+        if(blockIfDrift(ticket,e))return
+        throw e
+      }
+    }else{
+      try{
+        const g=await workspace()
+        id=await g.sent(ticket,input,stage)
+      }catch(e){
+        if(blockIfDrift(ticket,e))return
+        throw e
+      }
+    }
     if(id)db.signal(ticket,{type:'sent',id})
   }
   async function read(p){
     const {ticket}=p
     if(!p.staged||p.staged.attempted===undefined){
-      await dispatch(ticket)
-      return null
+      const signal=await dispatch(ticket)
+      return signal?{signal}:null
     }
     // Coalesce duplicate notifications. The scheduled read still verifies
     // the full document and version, followed by the release check.
@@ -329,9 +408,14 @@ export function emailPort({db,spec,root,now=Date.now},offline) {
       check(body,'Invalid frozen response')
       original={id,execution:id,source:'private-file',version,bytes,evidence,...body}
     }else{
-      const g=await workspace()
-      original=await g.original(ticket,p.staged.attempted,request,
-        (type,id)=>db.signal(ticket,{type,id}))
+      try{
+        const g=await workspace()
+        original=await g.original(ticket,p.staged.attempted,request,
+          (type,id)=>db.signal(ticket,{type,id}))
+      }catch(e){
+        if(blockIfDrift(ticket,e))return null
+        throw e
+      }
     }
     if(!original){
       if(p.staged.preview)db.fileChanged(ticket)
