@@ -1,0 +1,17 @@
+{
+  "name": "soloforge-wake",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24.2.0"
+  },
+  "exports": {
+    ".": "./index.mjs",
+    "./driver": "./driver.mjs",
+    "./files": "./files.mjs",
+    "./storage": "./storage/run-store.mjs",
+    "./key": "./key.mjs",
+    "./versions": "./versions.mjs"
+  }
+}
