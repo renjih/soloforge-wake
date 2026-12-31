@@ -5,6 +5,7 @@ import {checkEnvironment,finalModes,OWNER,inputManifest,validId} from './flow.mj
 import {packageRetry,recheckAllowed} from './repair.mjs'
 import {fileOffer,sameFile,verifySettlement} from './settlement.mjs'
 import {clientBlockerMessage,isClientBlocker,validateClientPins,validServiceModel} from './client-pin.mjs'
+import {auditFindings,isMarkedFindingJob,validateFindingItems} from './audit-findings.mjs'
 
 function amendment(j,jobs) {
   const a=j.header.amendment
@@ -96,11 +97,18 @@ function checkRecovery(s,jobs){
       const target=jobs.get(e.target)
       if(limited.has(e.job))check(restored.get(e.job)?.target===e.target&&
         restored.get(e.job).at<=e.at&&e.location,'Missing restored review')
+      if(e.items!==undefined||e.candidates!==undefined){
+        check(isMarkedFindingJob(source),'Unexpected findings on unmarked job')
+        check(e.slot&&e.slot===target?.stage,'Invalid automatic revision')
+        validateFindingItems(e.items,e.candidates,e.slot,target)
+      }
       if(e.location)check(Number.isSafeInteger(e.location.line)&&e.location.line>0&&
         target?.result?.files.some(f=>f.name===e.location.name&&f.sha256===e.location.sha256),
         'Unverified revision location')
       check(target?.round===e.round&&target.finished<=e.at&&(!e.slot||e.slot===target.stage)&&
-        recheckAllowed(history,{job:e.target,slot:e.slot,location:e.location,focus:e.focus},e.at,id=>jobs.get(id)),
+        recheckAllowed(history,{job:e.target,slot:e.slot,location:e.location,focus:e.focus,
+          ...(e.items!==undefined&&{items:e.items}),
+          ...(e.candidates!==undefined&&{candidates:e.candidates})},e.at,id=>jobs.get(id)),
         'Invalid automatic revision')
     }
     byJob.set(e.job,e)
@@ -304,7 +312,7 @@ export function validateLedger(s,policy,read) {
       'AUTO_RECHECK','OPERATOR_REVISION','SUPERSEDED','REPAIR_DUE','ACTIVE',
       'READBACK','RECOVERY_DUE','RECONCILED','EXECUTION','ORIGINAL','STAGED',
       'FILE_CAPTURED','SOURCE_CONFIRMED','SOURCE_REOPENED','REVIEW_RESTORED',
-      'INTERRUPTED','SIGNAL'].includes(x.event)),
+      'FINDINGS_CHECKED','INTERRUPTED','SIGNAL'].includes(x.event)),
       'Activity after client blocker')
   }
   verifySettlement(s,jobs,policy,read)
@@ -334,5 +342,6 @@ export function validateLedger(s,policy,read) {
   if ([...jobs.values()].some(j=>!j.stage.endsWith('Check')))
     check(s.verified.host && s.verified.peer,'Missing prior capability evidence')
   policy.audit?.(s,jobs,read)
+  auditFindings(s,jobs,policy,read)
   return jobs
 }

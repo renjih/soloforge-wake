@@ -642,9 +642,19 @@ export function openResearch(path, {project, run}, {policy, now = Date.now, read
   function autoRecheck() {
     return update((s,at)=>{
       if (s.blocker || s.mode!=='HOLD' || !s.recheck || at>=s.cutoff) return false
+      const lookup=id=>expand(s.jobs.find(x=>x.id===id),storage)
+      if (!recheckAllowed(s,s.recheck,at,lookup)) {
+        delete s.recheck
+        if (s.autoRepair && !s.log.some(e=>e.job===s.current?.id&&e.event==='RECOVERY_LIMIT'))
+          trace(s,at,'RECOVERY_LIMIT',{round:s.round,stage:s.current.stage})
+        return false
+      }
+      const batch=Array.isArray(s.recheck.items)&&s.recheck.items.length>0
       trace(s,at,'AUTO_RECHECK',{target:s.recheck.job,round:s.round,...(s.recheck.slot&&{slot:s.recheck.slot}),
         ...(s.recheck.location&&{location:s.recheck.location}),
-        ...(s.recheck.focus&&{focus:s.recheck.focus})})
+        ...(s.recheck.focus&&{focus:s.recheck.focus}),
+        ...(batch&&{items:structuredClone(s.recheck.items),
+          ...(Number.isSafeInteger(s.recheck.candidates)&&{candidates:s.recheck.candidates})})})
       return reviseCurrent(s,at,{...s.recheck,kind:'revision'})
     })
   }

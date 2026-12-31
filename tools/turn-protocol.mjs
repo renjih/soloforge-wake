@@ -1,6 +1,33 @@
 import {requireThat as check, verifyPacket, describe} from '../src/research/files.mjs'
 import {privateResponse} from './private-response.mjs'
-import {focuses,referral,reviewerGuide,targets} from './repair-guidance.mjs'
+import {isReservedResearchPath} from './public-claims.mjs'
+import {focuses,isMarkedReferral,referral,reviewerGuide,targets} from './repair-guidance.mjs'
+
+const isPlainObject=v=>!!v&&typeof v==='object'&&!Array.isArray(v)
+const envelopeKeys=new Set(['challenge','hold','data','files'])
+function allowedDataKeys(header){
+  const {details}=header
+  const keys=new Set(details.requiredFields??[])
+  if(details.verdicts)keys.add('verdict')
+  if(header.autoRepair&&targets(header).length){keys.add('focus');keys.add('anchor')}
+  if(details.route?.required)keys.add('route')
+  return keys
+}
+function checkRouteStrict(header,route){
+  const routeKeys=new Set(header.details.route.required.concat(header.stage==='decide'?['response']:[]))
+  check(isPlainObject(route)&&Object.keys(route).every(k=>
+    routeKeys.has(k)&&typeof route[k]==='string'),'Invalid route field')
+}
+function checkFilesStrict(files,success){
+  check(Array.isArray(files),'Incomplete final envelope')
+  for(const f of files){
+    check(isPlainObject(f),'Invalid submission file')
+    const keys=Object.keys(f)
+    check(keys.length===2&&keys.includes('name')&&(keys.includes('text')||keys.includes('base64')),
+      'Invalid submission file metadata')
+    check(typeof f.name==='string'&&!isReservedResearchPath(f.name,{success}),'Invalid reserved research file')
+  }
+}
 
 const string = {type:'string'}
 function object(properties) {
@@ -45,18 +72,40 @@ export function prompt(request,{privateSave}={}) {
 }
 
 function validateData(request, value) {
-  const {header:{details,stage,challenge}}=request
+  const {header}=request
+  const {details,stage,challenge}=header
+  const marked=isMarkedReferral(header)
+  check(isPlainObject(value),'Incomplete final envelope')
   check(value.challenge === challenge, 'Challenge mismatch')
+  if (marked) check(Object.keys(value).every(k=>envelopeKeys.has(k)), 'Invalid envelope fields')
   if (typeof value.hold === 'string' && value.hold.trim()) {
+    if (marked) {
+      if (value.data !== undefined) {
+        const allowed=allowedDataKeys(header)
+        check(isPlainObject(value.data)&&Object.keys(value.data).every(k=>
+          allowed.has(k)&&(k==='route'||typeof value.data[k]==='string')),
+          'Invalid research field')
+        if (Object.hasOwn(value.data,'route')) checkRouteStrict(header,value.data.route)
+      }
+      if (value.files !== undefined) checkFilesStrict(value.files, false)
+    }
     describe(value.files??[])
     return {data:referral(request,value)??{hold:value.hold},files:value.files ?? []}
   }
-  check(value.hold === '' && value.data && typeof value.data === 'object' &&
+  check(value.hold === '' && isPlainObject(value.data) &&
     Array.isArray(value.files), 'Incomplete final envelope')
   if (stage.endsWith('Check')) return {data:{challenge}, files:[]}
   const {data,files}=value
   check(!Object.hasOwn(data,'hold') && !Object.hasOwn(data,'verification') && !Object.hasOwn(data,'recheck'),
     'Invalid reserved research field')
+  if (marked) {
+    const allowed=allowedDataKeys(header)
+    check(Object.keys(data).every(k=>allowed.has(k)), 'Invalid research field')
+    if (Object.hasOwn(data,'focus')) check(data.focus==='none', 'Invalid research field')
+    if (Object.hasOwn(data,'anchor')) check(data.anchor==='', 'Invalid research field')
+    if (Object.hasOwn(data,'route')) checkRouteStrict(header,data.route)
+    checkFilesStrict(files, true)
+  }
   const text=v=>typeof v==='string' && !!v.trim()
   check(details.requiredFields.every(k=>text(data[k])), 'Missing review fields')
   if (details.verdicts) check(details.verdicts.includes(data.verdict),'Invalid verdict')

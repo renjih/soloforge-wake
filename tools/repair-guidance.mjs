@@ -1,5 +1,6 @@
 import {describe,jsonHash} from '../src/research/files.mjs'
 import {programReply,submissionFields} from '../src/autoresearch/policy.mjs'
+import {FINDINGS_FILE,isReferralPath,readFindings} from './public-claims.mjs'
 
 // The referee can point to a defect without revealing the other solution.
 // Only fixed categories, the author's own locations and public input indices
@@ -22,6 +23,8 @@ export function targets(h){
   return []
 }
 export const focuses=['none',...Object.keys(hints)]
+export const isMarkedReferral=h=>
+  h?.protocol===2&&!!h.autoRepair&&h.actor==='host'&&h.details?.findingLimit===2
 // A reviewer can point at existing public material without sending their prose.
 // Old requests have no field map and retain their original stored referral shape.
 function publicLocation(request,value,slot){
@@ -53,15 +56,45 @@ function publicLocation(request,value,slot){
 
 export function referral(request,value){
   const {header,files}=request
+  const marked=isMarkedReferral(header)
+  const referralFiles=Array.isArray(value.files)
+    ?value.files.filter(f=>isReferralPath(f?.name)):[]
+  const hasReferralFile=referralFiles.length>0
   const slot=targets(header).find(s=>value.data?.verdict==='revise-'+s)
-  if(!slot||value.hold.length>3000)return
   const report=header.stage==='review'?'review/report.md':'decision/report'
-  if(!value.files?.some(f=>f.name.startsWith(report)&&f.text?.trim()))return
+  const hasReport=Array.isArray(value.files)&&
+    value.files.some(f=>f.name.startsWith(report)&&typeof f.text==='string'&&f.text.trim())
+  if(!slot||value.hold.length>3000||!hasReport){
+    if(marked&&hasReferralFile)throw Error('Invalid public findings')
+    return
+  }
   const result={hold:value.hold,recheck:slot}
   if(!header.autoRepair)return result
-  if(header.protocol===2&&!Object.hasOwn(hints,value.data.focus))return
+  if(header.protocol===2&&!Object.hasOwn(hints,value.data?.focus)){
+    if(marked&&hasReferralFile)throw Error('Invalid public findings')
+    return
+  }
+  const root=slot==='plan'||slot==='answer'?'solution/':'review/'
+  const targetReport=root+'report.md'
+  if(marked&&hasReferralFile&&(referralFiles.length!==1||referralFiles[0].name!==FINDINGS_FILE))
+    throw Error('Invalid public findings')
+  const batch=marked?readFindings(request,value,slot):undefined
+  if(marked&&hasReferralFile&&!batch)throw Error('Invalid public findings')
+  if(batch){
+    if(!Array.isArray(batch.items)||batch.items.length<1||batch.items.length>2||
+      !batch.items.every(entry=>Object.hasOwn(hints,entry?.focus)&&
+        entry?.location?.name===targetReport&&
+        Number.isSafeInteger(entry.location.line)&&entry.location.line>=1))
+      throw Error('Invalid public findings')
+    const first=batch.items[0]
+    result.focus=first.focus
+    result.location={name:'report.md',line:first.location.line}
+    result.items=batch.items
+    result.candidates=batch.candidates
+    return result
+  }
   result.focus=Object.hasOwn(hints,value.data.focus)?value.data.focus:'proof'
-  const prefix=slot+'/'+(slot==='plan'||slot==='answer'?'solution':'review')+'/'
+  const prefix=slot+'/'+root
   const quote=value.data.anchor
   if(typeof quote==='string'&&quote.trim().length>=6&&quote.length<=240){
     for(const name of ['report.md','source/main.js']){
@@ -82,6 +115,57 @@ export function correctionRequest(work,data,repeated=false){
   const {recheck:slot,focus,location}=data
   const item=work.active[slot]
   const root=slot==='plan'||slot==='answer'?'solution/':'review/'
+  if(Object.hasOwn(data,'items')){
+    const targetReport=root+'report.md'
+    const active=Array.isArray(item?.files)?item.files.find(f=>f.name===targetReport):null
+    const valid=!!active&&Array.isArray(data.items)&&data.items.length>=1&&data.items.length<=2&&
+      data.items.every(entry=>{
+        const loc=entry?.location
+        return Object.hasOwn(hints,entry?.focus)&&!!loc&&
+          loc.name===targetReport&&Number.isSafeInteger(loc.line)&&loc.line>=1&&
+          typeof loc.sha256==='string'&&/^[a-f0-9]{64}$/.test(loc.sha256)&&
+          active.sha256===loc.sha256
+      })
+    if(!valid){
+      const safeFocus=Object.hasOwn(hints,focus)?focus:'proof'
+      return correctionRequest(work,{recheck:slot,focus:safeFocus},repeated)
+    }
+    const verifiedItems=data.items
+    const first=verifiedItems[0]
+    const candidates=Number.isSafeInteger(data.candidates)&&data.candidates>=verifiedItems.length
+      ?data.candidates:verifiedItems.length
+    const guidance=verifiedItems.length===1
+      ?[hints[first.focus]+' Inspect your own report.md near line '+first.location.line+'.']
+      :verifiedItems.map(entry=>
+        'Inspect your own report.md near line '+entry.location.line+'. '+hints[entry.focus])
+    const hasAccounting=verifiedItems.some(entry=>entry.focus==='accounting')
+    const hasQuant=verifiedItems.some(entry=>['accounting','complexity','measurement','implementation'].includes(entry.focus))
+    const reason=[
+      verifiedItems.length===1
+        ?'A review identified a correctable issue in your own '+slot+'.'
+        :'A review identified '+verifiedItems.length+' correctable issues in your own '+slot+'.',
+      ...guidance,
+      verifiedItems.length===1
+        ?'Address the cited passage directly. Check it and every later use of its rule against an independent counterexample. Explain the change or substantiate a rebuttal in the report. Editing unrelated text does not resolve this issue.'
+        :'Address each cited passage directly. Check each and every later use of its rule against an independent counterexample. Explain each change or substantiate a rebuttal in the report. Editing unrelated text does not resolve these issues.',
+      ...(hasAccounting?['Compare complete balances before and after each operation, including repeated operations. Check whether equal outcomes can leave different residual quantities.']:[]),
+      repeated?'The existing draft has already been revised. Independently challenge each assertion in the indicated passage and related sections. Construct a minimal counterexample or use a different verification method. Check that the issue is resolved everywhere it occurs.':'Check independently before revising.',
+      ...(repeated&&hasQuant?[
+        'Audit the executed code, not a hypothetical full scan. For nested loops, count how many iterations reach each conditional operation and sum over the whole run. Check setup and outer-loop work when an inner loop executes zero times. State only bounds you can justify. Include a small checked example. Keep unrelated working results intact.'
+      ]:[]),
+      'Do not infer the preferred result. Preserve the question, cases and original experimental design. Identify the change and its justification in your report. Correct only demonstrated errors. Keep historical predictions and state any corrected conclusions separately.',
+      'Check any claim introduced by the amendment itself. Supply the entire corrected package without previous host-generated logs. If the problem is not resolvable, report a hold.'
+    ].join(' ')
+    return {
+      job:item.id,
+      slot,
+      focus:first.focus,
+      reason,
+      location:{name:targetReport,line:first.location.line,sha256:active.sha256},
+      items:verifiedItems,
+      candidates
+    }
+  }
   const located=location&&item.files.find(f=>f.name===root+location.name)
   const column=location?.column?', column '+location.column:''
   const place=location?' Inspect your own '+location.name+' near line '+location.line+column+'.':''
@@ -119,6 +203,9 @@ export function reviewerGuide(header){
     ...(header.details.correctionFields?[
       'You may start hold with FIELD=answer.conclusion CASE=0 on its own line. Substitute the actual target and a field from details.correctionFields. Use only a zero-based index in the public plan/question/cases.json. Omit CASE if there is no suitable public counterexample. Never include private examples.'
     ]:[]),
+    ...(isMarkedReferral(header)?[
+      'When referring a single target for up to 2 verifiable public report defects, you may optionally attach referral/findings.json containing a JSON array of 1 to 2 {"focus":"...","anchor":"..."} objects matching unique claim lines in that target report, with the first item repeating data.focus and data.anchor. Supported public claim categories are accounting (conservation totals), complexity (setup scan work bounds), and ties (early-exit stop conditions). Omit referral/findings.json and use focus none with an empty anchor on pass or other non-referral responses.'
+    ]:[]),
     'For a specific measured count on a public case, choose focus measurement. Attach witness/measure.js as a pure function expression mapping the public cases array to nonnegative integer counts, and witness/claim.json with exactly {"index":0,"value":42} using the actual zero-based case and count. The structured claim is authoritative. In hold describe the issue and refer to that claim without restating the count. The host will rerun it before any referral. For a qualitative complexity issue use focus complexity, supply a proof, and omit unsupported exact counts. Check claims of tightness, preprocessing, early exits and empty inputs. Resolve immaterial wording in your review. Refer only a demonstrated defect that affects the evidence.',
     'A correction requests work and cannot approve a result. Do not request a correction for an access, safety, authorization or scope issue or an unresolved scientific dispute. For those use dispute with hold. For normal results or disputes, use focus none and anchor empty. Treat the original prediction as historical, and assess its correction separately.'
   ]
@@ -153,6 +240,7 @@ export function repairIdentity(j,reason,read){
     if(r.reusable===true){
       const {files}=JSON.parse(raw)
       const names=/review measurement/.test(reason)?/^witness\//:
+        /^Invalid public review claim$/.test(reason)?/^review\/report\.md$/:
         /^Invalid JSON in /.test(reason)?/\.json$/:
         /^Program |^Reproduction (?:failed on withheld|is not consistent)/.test(reason)?
           /\/source\/main\.js$/:/\/(source\/main\.js|data\/expected\.json)$/

@@ -6,7 +6,8 @@ import {verifyOutputs,verifyMeasurement,validateReference} from './verifier.mjs'
 export {evaluate} from './verifier.mjs'
 import {recordedTurn,repairReason} from './turn-protocol.mjs'
 import {extendedRead} from './sections.mjs'
-import {correctionRequest,repairAdvice,repairIdentity,targets} from './repair-guidance.mjs'
+import {correctionRequest,isMarkedReferral,repairAdvice,repairIdentity,targets} from './repair-guidance.mjs'
+import {assessFindings,assertPublicReview} from './public-claims.mjs'
 
 const stages = {plan:'solution',answer:'solution',review:'review',reverse:'review'}
 export const privateCases='solution/data/holdout.json'
@@ -48,6 +49,8 @@ export function reproduce(request, response, reference) {
   const program=textFile(files,root+'source/main.js')
   const expectedPath=root+'data/expected.json'
   const expected=parseFile(textFile(files,expectedPath),expectedPath)
+  if(stage==='review'&&isMarkedReferral(request.header)&&data.verdict==='pass')
+    assertPublicReview(files)
   const privateRun=request.header.protocol===2
   if(privateRun&&!reference&&stage==='plan')reference=parseFile(textFile(files,privateCases),privateCases)
   const {actual,output,withheld}=verifyOutputs(program,cases,expected,privateRun?{reference}:null)
@@ -91,7 +94,7 @@ function decisionSummary(state) {
 }
 
 export const reproducible = Object.freeze({
-  ...autoResearch, id:'autoresearch/quickjs-1',edition:2,extendedRead,repairAdvice,repairIdentity,reject,
+  ...autoResearch, id:'autoresearch/quickjs-1',edition:2,extendedRead,repairAdvice,repairIdentity,reject,assessFindings,
   init(brief,config={}){
     const state=autoResearch.init(brief,config)
     if(config.protocol!==2)return state
@@ -164,6 +167,9 @@ export const reproducible = Object.freeze({
       if (slots.length)
         job.details.correctionFields=Object.fromEntries(slots.map(slot=>[slot,submissionFields(slot)]))
     }
+    if (state.withheld && autoRepair && include('findingLimit') &&
+      targets({stage,actor:job.actor,details:job.details,autoRepair}).length)
+      job.details.findingLimit=2
     if (stage==='decide' && include('hostSummary')) job.details.hostSummary=decisionSummary(state)
     return job
   },

@@ -12,6 +12,8 @@ import {validateLedger} from '../src/research/integrity.mjs'
 import {inputManifest} from '../src/research/flow.mjs'
 import {reproducible,reproduce} from './reproduction.mjs'
 import {recordedTurn} from './turn-protocol.mjs'
+import {isMarkedReferral} from './repair-guidance.mjs'
+import {assertPublicReview} from './public-claims.mjs'
 
 export function verifyExport(folder,{continuation}={}) {
   const root=resolve(folder)
@@ -73,13 +75,16 @@ export function verifyExport(folder,{continuation}={}) {
         // Do not replay arbitrary failures such as timeouts. A deterministic
         // parse error, syntax location or differing prediction is testable.
         if(submitted.repair)check(submitted.repair===r.repair,'Changed envelope diagnosis')
-        else if(/^Program failed .*Check syntax|^Reproduction disagrees/.test(r.repair))
+        else if(/^Program failed .*Check syntax|^Reproduction disagrees|^Invalid public (?:review claim|findings)$/.test(r.repair))
           check(policy.certify(request,submitted).repair===r.repair,'Unreproducible rejection')
       }
     } else {
       const files=verification ? r.files.slice(0,-1):r.files
       if(j.header.autoRepair&&submitted.data.recheck&&policy.certify)
         check(!policy.certify(request,submitted).repair,'Unverified review measurement')
+      if(policy===reproducible&&j.stage==='review'&&isMarkedReferral(j.header)&&
+        (r===j.result||verification)&&!submitted.data.hold&&submitted.data.verdict==='pass')
+        assertPublicReview(submitted.files)
       check(!submitted.repair && equal(data,submitted.data) && equal(files,describe(submitted.files)) &&
         (!verification || verification.log===r.files.at(-1)?.sha256),'Original does not match stored evidence')
     }
@@ -99,6 +104,18 @@ export function verifyExport(folder,{continuation}={}) {
     if (j.result) {
       inspect(j.result)
       compareOriginal(j,request)
+      if (policy===reproducible && j.stage==='review' && isMarkedReferral(j.header)) {
+        if (!j.result.repair) {
+          const data=JSON.parse(bytes(j.result.dataSha))
+          if (!data.hold && data.verdict==='pass') {
+            const files=materialize(j.result.files).filter(f=>!f.name.endsWith('/log/wake-verification.json'))
+            assertPublicReview(files)
+          }
+        } else if (!j.result.original && j.result.repair==='Invalid public review claim') {
+          const saved=JSON.parse(bytes(j.result.files[0].sha256))
+          check(policy.certify(request,saved).repair===j.result.repair,'Unreproducible rejection')
+        }
+      }
     }
     if (j.failure) check(bytes(j.failure.sha256).length===j.failure.size,'Missing failed stream')
   }

@@ -67,6 +67,12 @@ function revisionKey(stage,{data,files}){
   return jsonHash([fields,material.sort(([a],[b])=>a<b?-1:a>b?1:0)])
 }
 
+function repeatsRevision(state,stage,record){
+  const seen=state?.revisions?.[stage]
+  return Boolean(seen?.length && required[stage]?.every(k=>hasText(record?.data?.[k])) &&
+    Array.isArray(record?.files) && seen.includes(revisionKey(stage,record)))
+}
+
 function dataFor(state, stage, n, cap, brief, inputs) {
   const row = state.active
   const sequence=n+offset(state)
@@ -155,7 +161,7 @@ function consume(state, stage, n, cap, record) {
         'Missing response to the peer route')
     }
   }
-  if(state.revisions?.[stage]?.includes(revisionKey(stage,record)))
+  if(repeatsRevision(state,stage,record))
     return {hold:'This revision repeats an earlier submission. The objection remains unresolved.'}
   const issue=state.contested
   if(issue?.stage===stage&&data.verdict!=='dispute'){
@@ -186,6 +192,7 @@ function consume(state, stage, n, cap, record) {
 
 export const autoResearch = Object.freeze({
   id: 'autoresearch/1', first: 'plan',
+  repeatsRevision,
   projectRound(state,n){return state.history?offset(state)+n:undefined},
   init(brief,{history,project,run}={}) {
     validate(brief, ['objective','baseline','acceptance'])

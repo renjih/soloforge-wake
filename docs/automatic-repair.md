@@ -28,6 +28,8 @@ A file carrying a reserved code block opener in the updated text format requires
 
 ## Correcting a substantive error
 
+A marked protocol 2 request can also carry [up to two verified public findings](public-findings.md) for one author and snapshot. One combined notice spends one allowance unit for each distinct verified issue.
+
 The forward reviewer can use `revise-plan` or `revise-answer`. The final adjudicator can also use `revise-review` or `revise-reverse`. Supply the report, a specific defect in `hold`, and a `focus` from the assigned schema. An optional `anchor` is a short, exact quotation from the target's own report or program. Only a validated local position and a fixed category are used to point the author to the defect. The blind solver receives only its own draft and public evidence. If the anchor cannot be verified, the location is omitted.
 
 A unanimous recommendation with a single outlying reproduced output can trigger an independent recheck. It never chooses a winner. Genuine disagreement stays on hold. A host correction preserves the public task, controls and historical prediction so a valid blind result can be retained. A revised blind answer invalidates the two reviews and final decision. A revised reverse review invalidates the final decision. The full approval gates always apply.
@@ -48,11 +50,11 @@ The verifier validates the claim, runs the witness on the complete controls and 
 | 1 replacement | Each capability probe |
 | 2 format corrections | Per stage in the same round |
 | 2 verification corrections | Per stage in the same round |
-| 2 ordinary targeted revisions | Per affected research stage in the same round |
+| 2 ordinary targeted issue units | Per affected research stage in the same round |
 | Further targeted revision | Only for a new focus, with a verified location in a file different from every previously referred version, within the same total allowance |
-| 6 combined automatic actions | Per round, including probe repairs |
+| 6 combined automatic units | Per round, including probe repairs and each verified item |
 
-The six-action ceiling covers all categories together. A repeated fault on the same evidence cannot spend a second allowance just because the challenge changed. A fresh scientific referral needs a changed target when its category and verified location repeat. Normal dependent reviews can require additional member calls. A limit, stop or deadline never approves incomplete work. Older grants retain their recorded limits.
+The six-unit ceiling covers all categories together. A repeated fault on the same evidence cannot spend a second allowance just because the challenge changed. A fresh scientific referral needs a changed target when its category and verified location repeat. Normal dependent reviews can require additional member calls. A limit, stop or deadline never approves incomplete work. Older grants retain their recorded limits.
 
 On an authorized resume from an earlier repair-enabled build, a hold caused by the former per-author limit can be reconstructed once from the verified host review and changed file. This creates a `REVIEW_RESTORED` record. It cannot change the cutoff, total allowance, active question or original scope. It does not turn an ordinary objection into permission.
 

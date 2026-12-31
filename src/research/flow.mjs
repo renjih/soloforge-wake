@@ -2,6 +2,7 @@ import {key} from '../shared/key.mjs'
 import {packageRetry,recheckAllowed} from './repair.mjs'
 import {requireThat as check, requireEvidence, EvidenceError, jsonHash, packet} from './files.mjs'
 import {validateClientPins} from './client-pin.mjs'
+import {evaluation} from './findings.mjs'
 
 export const OWNER = 'wake-research/1'
 export const finalModes = new Set(['COMPLETE','EXPIRED','STOPPED','WRAPPED'])
@@ -211,9 +212,22 @@ export function processResult(s, at, storage, policy) {
         }
       } else {
         check(s.verified.host && s.verified.peer, 'Both capabilities must be proven')
-        const draft=structuredClone(s.work)
-        ;({next,advance,hold,recheck} = policy.consume(draft, j.stage, s.round, s.cap, record,j.header))
-        s.work=draft
+        const checked = evaluation(s.log, j, policy, storage.read, data)
+        if (checked) {
+          trace(s, at, 'FINDINGS_CHECKED', checked)
+          if (checked.statuses.some(x => x.state !== 'closed')) {
+            hold = policy.repeatsRevision?.(s.work, j.stage, record)
+              ? 'This revision repeats an earlier submission. The objection remains unresolved.'
+              : checked.statuses.some(x => x.state === 'open')
+                ? 'The revision leaves one or more verified issues unresolved.'
+                : 'The revision introduces a new verified issue.'
+          }
+        }
+        if (!hold) {
+          const draft=structuredClone(s.work)
+          ;({next,advance,hold,recheck} = policy.consume(draft, j.stage, s.round, s.cap, record,j.header))
+          s.work=draft
+        }
       }
     } catch (error) {
       if (!(error instanceof EvidenceError)) throw error
