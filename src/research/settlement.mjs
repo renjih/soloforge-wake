@@ -1,4 +1,5 @@
 import {requireThat as check} from './files.mjs'
+import {verifyTiming} from './verify-timing.mjs'
 
 // Neither a parseable document nor a damaged footer proves that editing
 // stopped. The quiet interval only admits a candidate for a second read.
@@ -7,18 +8,58 @@ export const quietMs=defect=>defect?75000:30000
 // Older grants encoded file delivery implicitly in one route name.
 export const fileOffer=(h,route)=>h.protocol===2?h.actor==='peer':h.autoRepair&&route==='gemini-email'
 export const sameFile=(a,b)=>!!a&&!!b&&a.id===b.id&&a.version===b.version&&a.sha256===b.sha256
-
-export function observe(s,at,until,observation,storage,bytes){
-  const j=s.current,p=j.offers.at(-1).staged
-  const prior=p.preview
-  if(!sameFile(prior,observation)||prior.defect!==observation.defect){
-    storage.write(bytes)
-    p.preview={...observation,at}
-    s.log.push({event:'FILE_OBSERVED',job:j.id,...p.preview})
+export const samePreview=(a,b)=>!a&&!b||sameFile(a,b)&&a.at===b.at&&
+  a.defect===b.defect&&Boolean(a.editing)===Boolean(b.editing)&&
+  a.due===b.due&&a.readStartedAt===b.readStartedAt&&a.readCompletedAt===b.readCompletedAt
+const marked=s=>s.protocol===2&&s.settlementVersion===1
+export const candidateDue=(s,j=s.current)=>{
+  const p=j?.offers.at(-1)?.staged
+  if(!marked(s)||!p?.preview||p.capture)return null
+  return Math.min(j.newWork?s.cutoff:s.deadline,p.preview.due)
+}
+const validWindow=(start,end,lo,hi)=>
+  Number.isSafeInteger(lo)&&Number.isSafeInteger(hi)&&
+  Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&start>=lo&&end>=start&&end<=hi
+const validPriorPreview=(prior,attempted,start)=>
+  validWindow(prior.readStartedAt,prior.readCompletedAt,attempted,prior.at)&&
+  start>=prior.at&&
+  Number.isSafeInteger(prior.due)&&prior.due===prior.at+quietMs(prior.defect||prior.editing)
+function lastResetAt(log,job,offer){
+  for(let i=log.length-1;i>=0;i--){
+    const e=log[i]
+    if(e.event==='FILE_RESET'&&e.job===job&&e.offer===offer)return e.at
   }
-  const due=p.preview.at+quietMs(observation.defect||observation.editing)
+  return null
+}
+
+export function observe(s,at,until,observation,storage,bytes,timing,expected){
+  const j=s.current,o=j.offers.at(-1),p=o.staged
+  const prior=p.preview
+  const isMarked=marked(s)
+  const start=timing?.readStartedAt,end=timing?.readCompletedAt
+  if(isMarked&&!validWindow(start,end,p.attempted,at))return false
+  if(isMarked){
+    if(prior){if(!validPriorPreview(prior,p.attempted,start))return false}
+    else{
+      const resetAt=lastResetAt(s.log,j.id,o.id)
+      if(resetAt!==null&&!(start>=resetAt))return false
+    }
+  }
+  if(expected!==undefined&&!samePreview(prior,expected))return false
+  const changed=!sameFile(prior,observation)||prior.defect!==observation.defect||
+    Boolean(prior.editing)!==Boolean(observation.editing)
+  if(changed){
+    const due=at+quietMs(observation.defect||observation.editing)
+    if(isMarked&&!Number.isSafeInteger(due))return false
+    storage.write(bytes)
+    p.preview={...observation,at,...(isMarked&&{readStartedAt:start,readCompletedAt:end,due})}
+    s.log.push({event:'FILE_OBSERVED',job:j.id,...p.preview})
+    j.due=Math.min(until,due)
+    return false
+  }
+  const due=isMarked?prior.due:prior.at+quietMs(observation.defect||observation.editing)
   j.due=Math.min(until,due)
-  if(at<due)return false
+  if((isMarked?start:at)<due)return false
   // Only this unresolved offer can be restored. There is no claim, token
   // or external send for its successor at the checkpoint.
   // The checkpoint lives for just one transition. Do not leave a copy
@@ -27,9 +68,10 @@ export function observe(s,at,until,observation,storage,bytes){
   return true
 }
 
-export function resetPreview(s,at){
+export function resetPreview(s,at,expected){
   const j=s.current,o=j.offers.at(-1)
   if(!o?.staged?.preview||o.staged.capture)return false
+  if(expected!==undefined&&!samePreview(o.staged.preview,expected))return false
   delete o.staged.preview
   s.log.push({at,event:'FILE_RESET',job:j.id,offer:o.id})
   j.due=Math.min(s.deadline,at+15000)
@@ -44,11 +86,16 @@ export function needsCheck(s){
 // worker or crosses the point of no resend for a private dispatch.
 export function release(s,at,proof){
   if(!needsCheck(s))return
-  const prev=s.jobs.at(-1)
+  const prev=s.jobs.at(-1),o=s.current.offers.at(-1)
   const c=prev.offers.at(-1).staged.capture
-  check(prev.id===s.guard.job&&proof?.offer===s.current.offers.at(-1).id&&
+  check(prev.id===s.guard.job&&proof?.offer===o.id&&
     sameFile(c,proof)&&proof.parent===prev.id,'Release requires fresh source readback')
-  s.log.push({event:'SOURCE_CONFIRMED',at,job:s.current.id,...proof})
+  const isMarked=marked(s)
+  const start=proof.sourceReadStartedAt,end=proof.sourceReadCompletedAt
+  if(isMarked)check(validWindow(start,end,Math.max(c.at,o.created),at),'Release requires valid source readback timing')
+  s.log.push({event:'SOURCE_CONFIRMED',at,job:s.current.id,parent:proof.parent,offer:proof.offer,
+    id:proof.id,version:proof.version,sha256:proof.sha256,
+    ...(isMarked&&{sourceReadStartedAt:start,sourceReadCompletedAt:end})})
   delete s.guard
 }
 
@@ -74,62 +121,5 @@ export function reopen(s,at){
 }
 
 export function verifySettlement(s,jobs,policy,read){
-  if(s.protocol!==2)return
-  const observations=new Map()
-  let pending
-  const settled=e=>{
-    const first=observations.get(e.offer)
-    return sameFile(e,first)&&first.defect===e.defect&&first.size===e.size&&
-      e.at-first.at>=quietMs(e.defect||first.editing)
-  }
-  for(const [i,e] of s.log.entries()){
-    const j=jobs.get(e.job),o=j?.offers.find(o=>o.id===e.offer)
-    if(e.event==='PICKUP'||e.type==='marker-dispatch')
-      check(!pending||pending.job===e.job,'Missing release fence')
-    if(e.event==='FILE_OBSERVED'){
-      check(o?.staged&&e.at>=o.staged.attempted&&e.at<(j.newWork?s.cutoff:s.deadline)&&
-        typeof e.version==='string'&&e.version&&typeof e.id==='string'&&e.id&&
-        /^[a-f0-9]{64}$/.test(e.sha256)&&Number.isSafeInteger(e.size)&&e.size>0,
-        'Invalid file observation')
-      if(read&&policy.extendedRead)check(!!e.editing===policy.extendedRead(j.header,read(e.sha256)),
-        'Wrong observation window')
-      observations.set(e.offer,e)
-    }
-    if(e.event==='FILE_RESET'){
-      check(o&&observations.delete(e.offer),'Invalid candidate reset')
-    }
-    if(e.event==='FILE_CAPTURED'){
-      check(!pending&&o&&settled(e),'Unsettled source')
-      pending=e
-    }
-    if(e.event==='SOURCE_REOPENED'){
-      const c=e.withdrawn?.[0]
-      check(!pending&&c?.event==='FILE_CAPTURED'&&c.job===e.job&&settled(c)&&
-        e.withdrawn.some(x=>x.event==='OFFER_RESERVED'&&x.offer===e.abandoned)&&
-        !e.withdrawn.some(x=>x.event==='ACCEPTED'||x.event==='SOURCE_CONFIRMED'||
-          x.job!==e.job&&(x.type==='marker-dispatch'||x.event==='PICKUP'||x.type==='sent')),
-        'Invalid source withdrawal')
-    }
-    if(e.event==='SOURCE_CONFIRMED'){
-      // The confirmation and the next pickup or dispatch share one commit.
-      // Matching timestamps elsewhere in the ledger are insufficient.
-      const next=s.log[i+1]
-      check(o&&pending&&pending.job===e.parent&&e.parent!==e.job&&sameFile(pending,e)&&
-        pending.at<=e.at&&next?.job===e.job&&next.offer===e.offer&&next.at===e.at&&
-        (o.staged?next.event==='SIGNAL'&&next.type==='marker-dispatch'&&e.at===o.staged.attempted:
-          next.event==='PICKUP'),
-        'Unbound source confirmation')
-      pending=undefined
-    }
-  }
-  for(const j of jobs.values())for(const o of j.offers){
-    const first=observations.get(o.id),p=o.staged
-    check(first?sameFile(p?.preview,first)&&p.preview.at===first.at&&p.preview.defect===first.defect&&
-      p.preview.offer===o.id&&p.preview.size===first.size&&p.preview.editing===first.editing:
-      !p?.preview,'Wrong provisional file')
-  }
-  const g=s.guard
-  check(g?pending?.job===g.job&&g.job===g.current.id&&!g.current.claim&&
-    g.current.digest===jobs.get(g.job)?.digest&&pending===s.log[g.index]:!pending,
-    'Missing release fence')
+  verifyTiming(s,jobs,policy,read,{quietMs,sameFile})
 }

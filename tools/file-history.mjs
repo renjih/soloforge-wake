@@ -1,13 +1,47 @@
 // Report observable file and execution milestones. Provider model start time
 // cannot be inferred from a task acknowledgment or a file creation time.
 import {requireThat as check} from '../src/research/files.mjs'
+import {fileOffer} from '../src/research/settlement.mjs'
 import {researchNames} from './research-files.mjs'
 import {groupOffers,selectedOffer} from './offer-history.mjs'
 
+const stampAt=x=>Number.isSafeInteger(x)?x:null
 const duration=(a,b)=>Number.isSafeInteger(a)&&Number.isSafeInteger(b)&&b>=a?b-a:null
+
+function settlementRow(observed,preview,capture,confirmed){
+  const firstObservedAt=stampAt(observed[0]?.at??preview?.at)
+  const latestObservedAt=stampAt(observed.at(-1)?.at??preview?.at)
+  const due=stampAt(capture?.due??preview?.due)
+  const rereadStartedAt=stampAt(capture?.rereadStartedAt)
+  const rereadCompletedAt=stampAt(capture?.rereadCompletedAt)
+  const capturedAt=stampAt(capture?.at)
+  const sourceReadStartedAt=stampAt(confirmed?.sourceReadStartedAt)
+  const sourceReadCompletedAt=stampAt(confirmed?.sourceReadCompletedAt)
+  const releasedAt=stampAt(confirmed?.at)
+  return {
+    firstObservedAt,latestObservedAt,due,
+    rereadStartedAt,rereadCompletedAt,capturedAt,
+    sourceReadStartedAt,sourceReadCompletedAt,releasedAt,
+    lateMs:duration(due,rereadStartedAt),
+    providerReadMs:duration(rereadStartedAt,rereadCompletedAt),
+    sourceReadMs:duration(sourceReadStartedAt,sourceReadCompletedAt)
+  }
+}
+
 export function fileHistory(s){
   const rows=[],jobs=[...s.jobs,s.current].filter(Boolean)
   const {signals,history}=groupOffers(s)
+  const marked=s.protocol===2&&s.settlementVersion===1
+  const confirmedByParent=new Map(),observedByOffer=new Map()
+  for(const e of s.log){
+    if(e.event==='SOURCE_CONFIRMED'&&!confirmedByParent.has(e.parent))confirmedByParent.set(e.parent,e)
+    if(e.event==='FILE_OBSERVED'&&e.offer){
+      const key=e.job+'\0'+e.offer
+      let list=observedByOffer.get(key)
+      if(!list)observedByOffer.set(key,list=[])
+      list.push(e)
+    }
+  }
   for(const [index,job] of jobs.entries()){
     const offer=selectedOffer(job)
     if(!offer?.staged)continue
@@ -37,6 +71,7 @@ export function fileHistory(s){
       ?selectedOffer(next)?.triggerAt??null:null
     const seen=stamp('artifact')
     const {capture,preview}=offer.staged
+    const confirmed=confirmedByParent.get(job.id)
     const suspect=offer.staged.suspect??(preview?.defect?preview:null)
     const repair=next?.header.amendment?.kind==='repair'&&next.header.amendment.job===job.id?next:null
     const resent=repair?signals(repair,selectedOffer(repair)).find(e=>e.type==='sent')?.at??null:null
@@ -45,7 +80,10 @@ export function fileHistory(s){
         capture?'CAPTURED':suspect?'RECHECKING':
         preview?'PROVISIONAL':seen?'WAITING_FOR_SEAL':stamp('sent')?'SENT':'PENDING',
       ...(preview&&{observed:preview.at,stableMs:duration(preview.at,capture?.at),
-        sourceConfirmed:s.log.find(e=>e.event==='SOURCE_CONFIRMED'&&e.parent===job.id)?.at??null}),
+        sourceConfirmed:confirmed?.at??null}),
+      ...(marked&&fileOffer(job.header,offer.route)&&{
+        settlement:settlementRow(observedByOffer.get(job.id+'\0'+offer.id)??[],preview,capture,confirmed)
+      }),
       ...(s.autoRepair&&{
         attempt:job.header.attempt,revision:job.header.revision,
         suspect:suspect?.at??null,captured:capture?.at??null,defect:capture?.defect??null,

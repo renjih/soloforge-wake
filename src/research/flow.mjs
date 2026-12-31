@@ -3,6 +3,7 @@ import {packageRetry,recheckAllowed} from './repair.mjs'
 import {requireThat as check, requireEvidence, EvidenceError, jsonHash, packet} from './files.mjs'
 import {validateClientPins} from './client-pin.mjs'
 import {evaluation} from './findings.mjs'
+import {candidateDue,quietMs} from './settlement.mjs'
 
 export const OWNER = 'wake-research/1'
 export const finalModes = new Set(['COMPLETE','EXPIRED','STOPPED','WRAPPED'])
@@ -171,12 +172,20 @@ export function scheduleRecovery(s, at, cause, immediate=false) {
   // A new Doc can be empty on creation. If a previously scheduled read was
   // very early, allow one check after the writer has had time to finish.
   const staged=j.offers.at(-1)?.staged
-  if(cause==='uncertain'&&staged?.candidate&&staged.attempted===undefined&&at-staged.at<60000)
-    j.due=Math.min(j.due,at+10000)
-  else if(cause==='uncertain'&&staged?.writingAt!==undefined&&at-staged.writingAt<180000)
-    j.due=Math.min(j.due,at+15000)
-  else if(cause==='uncertain'&&staged?.seenAt!==undefined&&at-staged.seenAt<15000)
-    j.due=Math.min(j.due,at+20000)
+  const previewDue=candidateDue(s)
+  if(previewDue!==null&&at<previewDue)j.due=previewDue
+  else{
+    if(cause==='uncertain'&&staged?.candidate&&staged.attempted===undefined&&at-staged.at<60000)
+      j.due=Math.min(j.due,at+10000)
+    else if(cause==='uncertain'&&staged?.writingAt!==undefined&&at-staged.writingAt<180000)
+      j.due=Math.min(j.due,at+15000)
+    else if(cause==='uncertain'&&staged?.seenAt!==undefined&&at-staged.seenAt<15000)
+      j.due=Math.min(j.due,at+20000)
+    if(s.protocol===2&&!s.settlementVersion&&staged?.preview&&!staged.capture){
+      const due=staged.preview.at+quietMs(staged.preview.defect||staged.preview.editing)
+      j.due=Math.max(j.due,Math.min(j.newWork?s.cutoff:s.deadline,due))
+    }
+  }
   trace(s, at, 'RECOVERY_DUE', {cause, due:j.due})
 }
 

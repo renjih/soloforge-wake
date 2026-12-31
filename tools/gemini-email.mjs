@@ -288,28 +288,41 @@ export function emailPort({db,spec,root,codex,now=Date.now,inspect:liveInspect},
     }
     return channel
   }
+  const sameTicket=(a,b)=>!!a&&!!b&&a.offer===b.offer&&a.job===b.job&&
+    a.route===b.route&&a.digest===b.digest&&a.token===b.token
+  const previewBlocked=p=>!p.claimed&&!!p.staged?.preview&&!p.staged.capture&&
+    now()<Math.max(p.due,p.staged.preview.due??p.due)
   async function confirm(ticket){
     if(!ticket.protocol)return
     const prior=db.sourceFor(ticket)
     if(!prior)return
-    let current
+    let fresh,current,sourceReadStartedAt,sourceReadCompletedAt
     try{
       const g=await workspace()
-      current=await g.original(prior.ticket,prior.earliest,prior.request)
+      fresh=db.sourceFor(ticket)
+      if(!fresh||!sameTicket(fresh.ticket,prior.ticket)||
+        !sameFile(fresh.captured,prior.captured)||now()>=ticket.until)return false
+      sourceReadStartedAt=now()
+      current=await g.original(fresh.ticket,fresh.earliest,fresh.request)
+      sourceReadCompletedAt=now()
     }catch(e){
       if(blockIfDrift(ticket,e))return false
       throw e
     }
-    const proof=current&&{parent:prior.ticket.job,offer:ticket.offer,
-      id:current.id,version:current.version,sha256:sha256(current.bytes)}
-    if(sameFile(prior.captured,proof))return proof
-    db.fileChanged(ticket,prior.ticket.job)
+    const after=db.sourceFor(ticket)
+    if(!after||!sameTicket(after.ticket,fresh.ticket)||
+      !sameFile(after.captured,fresh.captured)||now()>=ticket.until)return false
+    const proof=current&&{parent:fresh.ticket.job,offer:ticket.offer,
+      id:current.id,version:current.version,sha256:sha256(current.bytes),
+      sourceReadStartedAt,sourceReadCompletedAt}
+    if(sameFile(fresh.captured,proof))return proof
+    db.fileChanged(ticket,fresh.ticket.job)
     return false
   }
   async function dispatch(ticket){
     const current=()=>{
       const p=db.pending()
-      return p&&!p.claimed&&p.ticket.offer===ticket.offer&&now()<ticket.until?p:null
+      return p&&!p.claimed&&sameTicket(p.ticket,ticket)&&now()<p.ticket.until?p:null
     }
     const initial=current()
     if(!initial||initial.staged?.sent)return
@@ -341,7 +354,7 @@ export function emailPort({db,spec,root,codex,now=Date.now,inspect:liveInspect},
     const request=db.stage(ticket)
     if(!request)return
     const p=current()
-    if(!p||p.staged.sent)return
+    if(!p?.staged||p.staged.sent)return
     const stage=request.header.stage
     let input=p.staged.input
     // Persist the point of no automatic resend BEFORE the external write.
@@ -390,6 +403,7 @@ export function emailPort({db,spec,root,codex,now=Date.now,inspect:liveInspect},
     if(id)db.signal(ticket,{type:'sent',id})
   }
   async function read(p){
+    if(!p)return null
     const {ticket}=p
     if(!p.staged||p.staged.attempted===undefined){
       const signal=await dispatch(ticket)
@@ -397,11 +411,11 @@ export function emailPort({db,spec,root,codex,now=Date.now,inspect:liveInspect},
     }
     // Coalesce duplicate notifications. The scheduled read still verifies
     // the full document and version, followed by the release check.
-    if(p.staged.preview&&!p.staged.capture&&now()<p.due)return null
+    if(previewBlocked(p))return null
     const request=p.claimed?db.claimed(ticket)?.request:db.stage(ticket)
     if(!request)return null
     const captured=p.staged.capture
-    let original
+    let original,timing,observedPreview
     if(captured){
       const {id,sha256,version,evidence}=captured,bytes=db.bytes(sha256)
       const body=privateResponse(bytes,ticket.offer,request.header,version.startsWith('study-file/'),request)
@@ -410,21 +424,34 @@ export function emailPort({db,spec,root,codex,now=Date.now,inspect:liveInspect},
     }else{
       try{
         const g=await workspace()
+        p=db.pending()
+        if(!p||!sameTicket(p.ticket,ticket)||(!p.claimed&&now()>=p.ticket.until)||
+          !p.staged||p.staged.attempted===undefined||p.staged.capture)return null
+        if(previewBlocked(p))return null
+        observedPreview=p.staged.preview??null
+        const readStartedAt=now()
         original=await g.original(ticket,p.staged.attempted,request,
           (type,id)=>db.signal(ticket,{type,id}))
+        const readCompletedAt=now()
+        timing={readStartedAt,readCompletedAt}
       }catch(e){
         if(blockIfDrift(ticket,e))return null
         throw e
       }
     }
     if(!original){
-      if(p.staged.preview)db.fileChanged(ticket)
-      if(!p.staged.sent&&!p.claimed)await dispatch(ticket)
+      if(observedPreview)db.fileChanged(ticket,undefined,observedPreview)
+      const latest=db.pending()
+      if(latest&&sameTicket(latest.ticket,ticket)&&latest.staged&&!latest.staged.sent&&
+        !latest.claimed&&now()<latest.ticket.until)await dispatch(ticket)
       return null
     }
     const receipt=await finishTurn({request},original)
     receipt.original={bytes:original.bytes,version:original.version}
-    if((ticket.protocol||request.header.autoRepair)&&!captured&&!db.captureFile(ticket,receipt,original.evidence))return null
+    if((ticket.protocol||request.header.autoRepair)&&!captured&&
+      !db.captureFile(ticket,receipt,original.evidence,timing,observedPreview))return null
+    p=db.pending()
+    if(!p||!sameTicket(p.ticket,ticket)||!p.staged||(!p.claimed&&now()>=p.ticket.until))return null
     if(original.evidence){
       const pinned=p.staged.verified
       if(pinned)check(pinned.id===original.id&&pinned.sha256===original.evidence.sha256,

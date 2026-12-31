@@ -6,7 +6,7 @@ import {OWNER, initial, finalModes, mode, trace, enqueue, wire, reserve, notice,
 import {summarize} from './metrics.mjs'
 import {validateLedger} from './integrity.mjs'
 import {recheckAllowed} from './repair.mjs'
-import {fileOffer,needsCheck,observe,release,reopen,resetPreview,sameFile} from './settlement.mjs'
+import {candidateDue,fileOffer,needsCheck,observe,quietMs,release,reopen,resetPreview,sameFile,samePreview} from './settlement.mjs'
 import {clientBlockerMessage,isClientBlocker,validServiceModel} from './client-pin.mjs'
 
 const time = (x, lo, hi) => Number.isSafeInteger(x) && x >= lo && x <= hi
@@ -45,6 +45,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now, read
   function start(config) {
     check(!readOnly, 'Read-only research database')
     const at = now(), s = initial({...config,...ref}, policy, at)
+    if (s.protocol === 2) s.settlementVersion = 1
     db.create(s, () => {
       s.inputs = storage.put(config.files ?? [])
       if(config.archives?.length)s.inputArchives=storage.put(config.archives)
@@ -189,13 +190,14 @@ export function openResearch(path, {project, run}, {policy, now = Date.now, read
       }
       if (type==='client-ready') o.clientReadyAt ??= at
       if(['artifact','writing','verified-file'].includes(type)&&o.staged?.attempted===undefined)return false
+      const holdDue=candidateDue(s)!==null
       if(type==='artifact'&&o.staged.seenAt===undefined){
         o.staged.seenAt=at
-        j.due=Math.min(j.due,at+20000)
+        if(!holdDue)j.due=Math.min(j.due,at+20000)
       }
       if(type==='writing'&&o.staged.seenAt!==undefined&&!o.staged.writingAt){
         o.staged.writingAt=at
-        j.due=Math.min(j.due,at+15000)
+        if(!holdDue)j.due=Math.min(j.due,at+15000)
       }
       if(type==='verified-file')check(typeof evidence?.name==='string'&&evidence.name.length<=255&&
         Number.isSafeInteger(evidence.modified)&&/^[a-f0-9]{64}$/.test(evidence.sha256),'Invalid artifact record')
@@ -238,10 +240,10 @@ export function openResearch(path, {project, run}, {policy, now = Date.now, read
     return {ticket:notice({...s,current:j}),request:wire(j,storage),earliest:o.staged.attempted,
       captured:o.staged.capture}
   }
-  function fileChanged(ticket,parent){
+  function fileChanged(ticket,parent,expected){
     return update((s,at)=>{
       if(s.mode!=='ACTIVE'||s.blocker||!matches(s,ticket)||s.current.claim)return false
-      if(!parent)return resetPreview(s,at)
+      if(!parent)return resetPreview(s,at,expected)
       if(s.guard?.job!==parent)return false
       reopen(s,at)
       return true
@@ -249,7 +251,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now, read
   }
   // A provisional read cannot be claimed. Both valid and invalid versions
   // must survive a fresh read and a separate gate at downstream release.
-  function captureFile(ticket,receipt,evidence) {
+  function captureFile(ticket,receipt,evidence,timing,expected) {
     const request=stage(ticket)
     if(!request||!fileOffer(request.header,ticket.route))return false
     const {id,source,execution,original}=receipt
@@ -259,6 +261,7 @@ export function openResearch(path, {project, run}, {policy, now = Date.now, read
     const {bytes,version}=original,hash=sha256(bytes)
     check(!evidence||evidence.sha256===hash,'Wrong captured bytes')
     const snapshot=read(),prior=snapshot.current?.offers.at(-1)?.staged?.preview
+    if(expected!==undefined&&!samePreview(prior,expected))return false
     // The first read classifies the candidate. Admission reruns the
     // verifier. An unchanged positive preview needs no third execution.
     const repeated=sameFile(prior,{id,version,sha256:hash})&&!prior.defect
@@ -270,9 +273,9 @@ export function openResearch(path, {project, run}, {policy, now = Date.now, read
       if(p?.attempted===undefined||p.capture)return false
       const fields={offer:ticket.offer,id,sha256:hash,version,size:bytes.length}
       if(s.protocol===2){
-          const editing=policy.extendedRead?.(j.header,bytes)
-          const candidate={...fields,...(editing&&{editing}),...(problem&&{defect:problem})}
-          if(!observe(s,at,ticket.until,candidate,storage,bytes))return false
+        const editing=Boolean(policy.extendedRead?.(j.header,bytes))
+        const candidate={...fields,...(editing&&{editing:true}),...(problem&&{defect:problem})}
+        if(!observe(s,at,ticket.until,candidate,storage,bytes,timing,expected))return false
       }else if(problem){
         const prev=p.suspect
         if(!prev||prev.id!==id||prev.sha256!==hash||prev.version!==version||prev.reason!==problem){
@@ -283,10 +286,16 @@ export function openResearch(path, {project, run}, {policy, now = Date.now, read
         if(at<p.suspect.at+15000)return false
       }
       storage.write(bytes)
+      const extra=s.protocol===2&&s.settlementVersion===1?{
+        rereadStartedAt:timing.readStartedAt,
+        rereadCompletedAt:timing.readCompletedAt,
+        due:p.preview.due,
+        ...(p.preview.editing&&{editing:true})
+      }:{}
       p.capture={id,version,sha256:hash,size:bytes.length,at,...(evidence&&{evidence}),
-        ...(problem&&{defect:problem})}
+        ...(problem&&{defect:problem}),...extra}
       j.due=at
-      trace(s,at,'FILE_CAPTURED',{...fields,...(problem&&{defect:problem})})
+      trace(s,at,'FILE_CAPTURED',{...fields,...(problem&&{defect:problem}),...extra})
       return true
     })
   }
@@ -458,7 +467,13 @@ export function openResearch(path, {project, run}, {policy, now = Date.now, read
       else if (action === 'resume' && s.mode === 'PAUSED') {
         check(!s.blocker, 'Client blocker prevents resume under this grant')
         s.mode = 'ACTIVE'
-        s.current.due = at
+        const j=s.current,p=j?.offers.at(-1)?.staged
+        const cd=candidateDue(s)
+        if(cd!==null)j.due=Math.max(at,cd)
+        else if(s.protocol===2&&p?.preview&&!p.capture){
+          const due=p.preview.at+quietMs(p.preview.defect||p.preview.editing)
+          j.due=Math.max(at,Math.min(j.newWork?s.cutoff:s.deadline,due))
+        }else if(j)j.due = at
       } else throw Error('Invalid transition')
       trace(s,at,s.mode)
       return s.mode

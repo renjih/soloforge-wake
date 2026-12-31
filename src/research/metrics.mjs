@@ -9,6 +9,36 @@ export function distribution(numbers) {
     p95Ms:n ? values[Math.ceil(n*0.95)-1] : null, maxMs:values.at(-1) ?? null}
 }
 
+const duration = (a, b) => Number.isSafeInteger(a) && Number.isSafeInteger(b) && b >= a ? b - a : null
+
+function settlementMetrics(s) {
+  let captures = 0, confirmed = 0, reopened = 0, unknownStarts = 0, earlyStarts = 0
+  const late = [], providerRead = [], sourceRead = []
+  for (const item of s.log) {
+    if (item.event === 'FILE_CAPTURED') {
+      captures++
+      const {rereadStartedAt: start, rereadCompletedAt: end, due} = item
+      if (!Number.isSafeInteger(start) || !Number.isSafeInteger(due)) unknownStarts++
+      else if (start < due) earlyStarts++
+      else late.push(start - due)
+      const readMs = duration(start, end)
+      if (readMs !== null) providerRead.push(readMs)
+    } else if (item.event === 'SOURCE_CONFIRMED') {
+      confirmed++
+      const readMs = duration(item.sourceReadStartedAt, item.sourceReadCompletedAt)
+      if (readMs !== null) sourceRead.push(readMs)
+    } else if (item.event === 'SOURCE_REOPENED') {
+      reopened++
+    }
+  }
+  return {
+    captures, confirmed, reopened, unknownStarts, earlyStarts,
+    lateMs: distribution(late),
+    providerReadMs: distribution(providerRead),
+    sourceReadMs: distribution(sourceRead)
+  }
+}
+
 function wakeSamples() {
   return Object.fromEntries(['normal','recovery'].map(k=>[k,{values:[],unknown:0,unanswered:0}]))
 }
@@ -70,7 +100,8 @@ export function metrics(s, counts, terminal, jobs=s.current ? [...s.jobs,s.curre
   return {communications:notifications + results, notifications, pickups, executions, results,
     observations,clientObservation,markerToPickup,timedStarts,latencyByActor,
     interruptions:s.log.filter(x=>x.event==='INTERRUPTED').length,
-    ...counts, latency, corrections:s.corrections.length, quarantined:s.archive.length}
+    ...counts, latency, corrections:s.corrections.length, quarantined:s.archive.length,
+    ...(s.protocol===2 && s.settlementVersion===1 && {settlement:settlementMetrics(s)})}
 }
 
 export function summarize(s, policy, at) {
