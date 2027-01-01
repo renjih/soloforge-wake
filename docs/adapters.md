@@ -4,6 +4,8 @@
 
 ## 接入条件
 
+普通会员聊天可用[前台窗口接入](foreground.md)。下表介绍本地命令和事件通道。
+
 | 接口 | 如何指定目标 | 如何识别回传 |
 | --- | --- | --- |
 | [Codex App Server](https://developers.openai.com/codex/app-server/) | 已登录 ChatGPT 的本地 Codex，以 thread/resume 选择 UUID | 发出正文前核对线程，只接收本轮已完成的最终答复 |
@@ -12,7 +14,7 @@
 | [ChatGPT Work](https://agentrelay.com/blog/connect-chatgpt-to-agent-relay) | 已绑定事件订阅的 Relay 收件端 | 由宿主传入与对端和原消息号一致的回复 |
 | [Grok Bot](https://agentrelay.com/blog/connect-grok-bot-to-agent-relay) | 已绑定唤醒 Routine 的 Relay 收件端 | 同上 |
 
-这些入口分别面向本地客户端和指定的事件收件端。不支持按网页标签、姓名猜测账号或向任意普通网页对话推送。ChatGPT 和 Grok 共用 Relay 传输，宿主负责在调用前确认绑定的对端产品和会话。没有对应绑定时，请保持该接口关闭。
+表中的接口分别面向本地客户端和指定的事件收件端。不支持按网页标签、姓名猜测账号或向任意普通网页对话推送。ChatGPT 和 Grok 共用 Relay 传输，宿主负责在调用前确认绑定的对端产品和会话。没有对应绑定时，请保持该接口关闭。
 
 ## 本地命令
 

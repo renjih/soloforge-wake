@@ -1,4 +1,5 @@
 import {messageText,check} from './shared.mjs'
+export {foreground} from './foreground.mjs'
 export {local} from './local.mjs'
 export {chatgpt,grok} from './relay.mjs'
 

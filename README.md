@@ -23,6 +23,8 @@ link.left.send('你好', [{name: 'a.txt', text: '保留换行\n'}])
 
 ## 可选的 AI 会话接口
 
+[前台会员会话](docs/foreground.md) 可通过已授权的宿主向已打开的 ChatGPT 网页、Claude 桌面和 Grok 网页发送单行唤醒消息，核对原会话中的实际回复。需要中文界面和可操作的前台窗口。
+
 [接入说明与双向示例](docs/adapters.md) 包含 Codex、Gemini、Claude Code 的本地会话和 ChatGPT Work、Grok Bot 的已绑定 Relay 对端。仅支持文字。后两种需要宿主提供现有的连接与事件源。使用前核对会话和会员用量设置。运行 npm test 进行离线检查，测试不会向真实账号发送消息。
 
 [计量说明](docs/measurement.md) · [贡献说明](CONTRIBUTING.md)
