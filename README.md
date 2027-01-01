@@ -1,26 +1,30 @@
 # SoloForge Wake
 
-**原话和附件完整送到，对方一有回复就立即回传。**
+把原话和附件送到指定会话，收到回复后按原消息编号传回。
 
-[拆分版源码](split/) · [双向传话入口](split/wake/index.mjs) · [接入说明](split/README.md)
+Node.js 24.2 或更新版本，无第三方运行依赖。普通传话入口为 [src/index.mjs](src/index.mjs)。旧的 split/wake/index.mjs 路径仍可使用。
 
-使用普通传话功能只需要 [`split/wake/`](split/wake/) 和 Node.js 24.2 或更新版本。宿主负责连接实际客户端。Wake 保留原文、换行和附件，按原消息编号转交每条回复。收件回执只表示对端信箱收到完整内容。
+```js
+import {connect} from './src/index.mjs'
 
-| 模块 | 职责 |
-| --- | --- |
-| [Wake](split/wake/) | 传递原文和附件，接收回执，按事件回传回复 |
-| [Connectors](split/connectors/) | 连接客户端、邮件与文件通道 |
-| [AutoResearch](split/autoresearch/) | 按需启用研究流程，独立处理复算、评审、返修和裁决 |
-| [Legacy](split/legacy/) | 保留早期算术接力接口 |
+const link = connect(
+  {onMessage: console.log, onReply(message) {
+    console.log(message.inReplyTo, message.text)
+    link.close()
+  }},
+  {onMessage(message, reply) { reply(message.text, message.files) }}
+)
+link.left.send('你好', [{name: 'a.txt', text: '保留换行\n'}])
+```
 
-拆分版已做静态语法和引用核对。实际客户端联调及端到端时延尚未验证。
+`onDelivered` 表示对端信箱收到完整内容。只有收到实际回复才触发 `onReply`。不推断人工阅读、客户端执行或业务完成。适配器应保留正文、顺序和关联编号。
 
-## 原融合版
+使用 `openWake(port, options)` 接入独立可信的一对一 MessagePort。默认信箱仅在内存中存在。按需为每个对端分别指定私有 SQLite `path`。持久信箱会保存原话与附件。不要共享或复用不同对端的数据库。可用 `status(id)`、`read(id)`、`pending()`、`unread()` 查看消息，`retry(id)` 用原编号向对端信箱再次投递。`redeliver(id)` 会重新调用本地处理器，若外部执行结果未知，应先人工确认，防止重复触发。完成后调用 `close()`。
 
-> **原融合版 `797a3a6` · 错误的融合方向。AI 惹的祸。**
->
-> 旧版把研究任务的评审、复算、返修和裁决与传话流程耦合在一起。Wake 的职责是完整传递原话和附件，收到回复就立即回传。研究决策由 AutoResearch 独立负责。
+## 可选的 AI 会话接口
 
-仓库根目录的 `src/`、`tools/`、`test/` 和 `package.json` 保留原有行为。使用新版请从 [`split/`](split/) 进入。
+[接入说明与双向示例](docs/adapters.md) 包含 Codex、Gemini、Claude Code 的本地会话和 ChatGPT Work、Grok Bot 的已绑定 Relay 对端。仅支持文字。后两种需要宿主提供现有的连接与事件源。使用前核对会话和会员用量设置。运行 npm test 进行离线检查，测试不会向真实账号发送消息。
 
-[原版说明](README.legacy.md) · [原版源码](https://github.com/renjih/soloforge-wake/tree/797a3a6e70ffb29ff3596a17869b1a25c974892f) · [原版注释](https://github.com/renjih/soloforge-wake/commit/cc02be681ae390ec615260c0960d7f7cee6222e6)
+[计量说明](docs/measurement.md) · [贡献说明](CONTRIBUTING.md)
+
+旧的融合版、研究工具、接力示范和历史测试仍可从 [b92ecbb](https://github.com/renjih/soloforge-wake/tree/b92ecbb494961dd6e89e8b6d8ead538307ced483) 获取。旧研究数据无需转换，旧入口请使用匹配的研究工具。此版本不运行研究工作流。

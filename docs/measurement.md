@@ -1,28 +1,18 @@
-# Measuring a handoff
+# 如何记录一次通信
 
-Record elapsed seconds from one common origin. If the clients use different clocks, reconcile their offsets or mark cross-client intervals unknown. Keep the same run and round together. Use local aliases for identifiers.
+用随机编号发送一条不含私密信息的短句，要求指定测试对端原样回传。调换发送端再试。分别记录单向和往返结果，使用本地代号替代账号、会话、消息 ID。超时、重试、人工操作和重复消息都应计入尝试次数。
 
-| Marker | Observation |
+| 时标 | 直接证据 |
 | --- | --- |
-| A | The request is recorded in the DM history |
-| B | The peer first reads it |
-| C | The result is recorded in the DM history |
-| D | The receiving thread starts processing the reply |
-| E | The thread calls its first tool |
-| F | The receiving thread issues its verified final answer |
+| A 发出 | 本端开始向指定目标传递原文 |
+| B 提交 | 通道受理请求，返回消息号 |
+| C 收件 | 对端信箱确认收到完整消息 |
+| D 唤醒 | 目标会话明确记录该轮启动 |
+| E 回复 | 目标会话产生可与原消息关联的回复 |
+| F 回传 | 原发送端收到匹配的回复 |
 
-Round trip = F − A. Return time = F − C. Time before the first tool on the return path = E − C. Split this into C → D and D → E only when a thread start is observable. Missing markers stay unknown. A long interval does not identify a provider's internal cause.
+同一时间基准下，F − A 是往返时间，D − A 是到会话启动的时间，F − E 是回传时间。缺少时标时保留未知。消息提交、信箱收件、唤醒和回复是不同证据。收件不能证明人已阅读。超时也不能证明对端没有执行。
 
-For example, ask Gemini to double 17. Verify 34 in ChatGPT. Add one, ask Gemini to double 35 and check for 70. Count manual triggers, approvals, duplicate actions, incorrect answers and timeouts separately. If a trial requires manual help, label it assisted. Report all attempts alongside completed rounds.
+本地信箱的 onDelivered 对应 C。Relay 的 send 返回值只对应 B。目标客户端返回正文与会话号，或已绑定的 Relay 对端发来关联回复，才有回复证据。调用返回所花时间可能包括进程启动、账号检查、排队、生成及传输，不能据此估算某个阶段。
 
-## Shareable report
-
-```text
-Revision and client types
-Mode (simulation / assisted / unattended)
-Attempts, verified rounds and longest uninterrupted sequence
-Round number, A, B, C, D, E, F in seconds or unknown
-First missing marker and observed failure
-Manual interventions and duplicate actions
-Test listeners stopped and temporary resources removed
-```
+分别报告模拟、人工辅助和自动运行。示例测试使用合成数据。不要在公共记录中存放原始正文、地址、凭据或真实会话号。

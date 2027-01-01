@@ -1,11 +1,5 @@
-# Contributing
+# 贡献说明
 
-A useful report tells us exactly where a handoff stopped. Include the revision, client types, number of attempts, expected result, observed result and any manual intervention. Use the [measurement guide](docs/measurement.md) for timings.
+在仓库根目录运行 `npm test`。默认测试仅使用本地消息端口、临时文件和模拟客户端，不联系任何真实账号。应用适配器和核心分开测试。
 
-Use synthetic examples. Replace identities with A and B and timestamps with offsets from the start of the run. Remove addresses, account and workspace identifiers, signed URLs, tokens, private task text and raw provider logs. Do not post credentials or security-sensitive details in public issues.
-
-Keep changes focused on one behavior. For an adapter change, include an offline example of the event and its expected outcome. Report which checks ran locally and which required live accounts. Live tests should be opt-in and confined to accounts you control.
-
-Use the pinned modules with Node.js 24.24.0 or an equivalent tested build. Run `npm test`, `npm run replay`, `npm run drill`, `npm run app-drill` and `npm run rehearse` from the checkout. A recovery regression should identify the interruption, verify the original action and check a subsequent round. Confirm that simulation leaves every member evidence count at zero. Include no provider calls in a default test command.
-
-Keep research decisions in an AutoResearch policy. The transport handles authentication, exclusive pickup, readback and handoff. See the [controller contract](docs/research-api.md) and [maintenance guide](docs/operations.md).
+保留原文、回复关联和重复投递保护。请将项目规则放在使用通信功能的应用中。日志、示例和测试仅使用合成内容和代号。不要提交凭据、私信、账号标识、真实会话号或本地信箱。真实试验只使用已授权的自有测试对端。报告中区分信箱收件、会话处理和实际回复，缺失时标保留未知。
