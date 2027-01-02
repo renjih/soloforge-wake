@@ -1,8 +1,8 @@
 import {createHash,randomBytes} from 'node:crypto'
-import {chatgpt,claudeRelay,grok} from './relay.mjs'
+import {direct} from './direct.mjs'
+import {relayTransport} from './relay.mjs'
 import {check,sessionId} from './shared.mjs'
 
-const clients = {chatgpt,claude:claudeRelay,grok}
 const hash = (...parts) => createHash('sha256').update(JSON.stringify(parts)).digest('hex')
 const isCode = text => typeof text === 'string' && /^WAKE-[A-F0-9]{10,32}$/.test(text)
 
@@ -29,11 +29,18 @@ function journal(path,self,peer) {
 
 // Run a bounded, bidirectional wake test on one explicitly bound route.
 // Only random wake codes may cross the boundary. Replies are terminal.
-export function background({provider,self,peer,endpoint,path,callTool,subscribe,
+export function background({provider,self,peer,endpoint,path,transport,callTool,subscribe,
   durationMs=300000,timeoutMs=60000,maxMessages=4,onState=()=>{}}) {
-  check(typeof provider === 'string' && Object.hasOwn(clients,provider),'Unknown background provider')
+  if (transport === undefined) {
+    check(['chatgpt','claude','grok'].includes(provider),'Unknown background provider')
+    check(typeof subscribe === 'function','Bind an event source')
+    transport = relayTransport({self,peer,callTool,subscribe})
+  } else {
+    check(callTool === undefined && subscribe === undefined,'Choose one transport')
+    if (provider === undefined) provider = 'direct'
+  }
   check(typeof path === 'string' && path && path !== ':memory:','Private journal path required')
-  check(typeof subscribe === 'function' && typeof callTool === 'function','Bind an event source')
+  check(typeof transport?.subscribe === 'function' && typeof transport.send === 'function','Bind a transport')
   check(Number.isInteger(maxMessages) && maxMessages > 0 && maxMessages <= 100,'Invalid message limit')
   check(Number.isInteger(durationMs) && durationMs > 0 && durationMs <= 3600000,'Invalid duration')
   check(typeof endpoint?.turn === 'function' && ['codex','gemini','claude'].includes(endpoint.provider),
@@ -43,7 +50,10 @@ export function background({provider,self,peer,endpoint,path,callTool,subscribe,
   const deadline = performance.now()+durationMs
   const finished = Promise.withResolvers()
   const stopping = Promise.withResolvers()
-  let stopSource,timer,closed=false,active=0,used=0,tail=Promise.resolve()
+  let stopSource,timer,closed=false,active=0,used=0
+  // Waiting for the remote reply must not block an incoming request.
+  const queues = {in:Promise.resolve(),out:Promise.resolve()}
+  let localTurns = Promise.resolve()
   function note(state,direction) {
     try { onState({provider,state,direction}) } catch {}
   }
@@ -72,7 +82,7 @@ export function background({provider,self,peer,endpoint,path,callTool,subscribe,
     if (!key) return Promise.resolve(false)
     used++
     active++
-    const run = tail.then(async()=>{
+    const run = queues[direction].then(async()=>{
       try {
         if (!live()) {db.mark(key,'expired');return false}
         note('started',direction)
@@ -92,10 +102,15 @@ export function background({provider,self,peer,endpoint,path,callTool,subscribe,
         else drain()
       }
     })
-    tail = run.catch(()=>{})
+    queues[direction] = run.catch(()=>{})
     return run
   }
-  async function deliver(code) {
+  function deliver(code) {
+    const turn = localTurns.then(()=>echo(code))
+    localTurns = turn.catch(()=>{})
+    return turn
+  }
+  async function echo(code) {
     check(live() && endpoint.provider === client && endpoint.session === session,'Session unavailable')
     const result = await endpoint.turn(code)
     check(live() && endpoint.session === session && result.session === session &&
@@ -104,7 +119,7 @@ export function background({provider,self,peer,endpoint,path,callTool,subscribe,
       'Unconfirmed local echo')
     return result.text
   }
-  const link = clients[provider]({self,peer,callTool,timeoutMs,
+  const link = direct({self,peer,provider,timeoutMs,send:packet=>transport.send(packet),
     onMessage:(m,reply)=>execute('in',m.id,m.text,async()=>{
       const value = await deliver(m.text)
       check(live(),'Expired')
@@ -113,14 +128,15 @@ export function background({provider,self,peer,endpoint,path,callTool,subscribe,
   })
   const db = journal(path,self,peer)
   const receive = async event=>{
-    if (!live() || !isCode(event?.data?.text)) return false
+    if (!live() || !isCode(event?.text)) return false
     try {return await link.receive(event)}
     catch {note('rejected');return false}
   }
   try {
-    stopSource = subscribe(receive)
+    stopSource = transport.subscribe(receive,close)
     check(typeof stopSource === 'function','Expected synchronous unsubscribe handle')
-    timer = setTimeout(close,durationMs)
+    if (closed) stopSource()
+    else timer = setTimeout(close,durationMs)
   } catch(error) {void close();throw error}
   function probe() {
     const code = 'WAKE-'+randomBytes(8).toString('hex').toUpperCase()

@@ -2,7 +2,8 @@ import {messageText,check} from './shared.mjs'
 export {foreground} from './foreground.mjs'
 export {local} from './local.mjs'
 export {background} from './background.mjs'
-export {chatgpt,grok,claudeRelay} from './relay.mjs'
+export {direct,duplexTransport,portTransport,socketTransport} from './direct.mjs'
+export {chatgpt,grok,claudeRelay,relayTransport} from './relay.mjs'
 
 // One requested turn and one actual response back. Never keep an AI loop running.
 export async function exchange(from,to,text,files) {

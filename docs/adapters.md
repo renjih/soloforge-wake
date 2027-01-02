@@ -52,6 +52,10 @@ const result = await exchange(a,b,'请只回复收到')
 
 在本地信箱中，可以用 `{onMessage:receiver(b),onReply:handleReply}` 作为对端配置。receiver 从本地信箱取出文本并通过原消息号回复。接到已有回复时不会再唤醒会话。并发消息由宿主排队或显式处理拒绝。
 
+## 通信通道
+
+[直接通信示例](transports.md) 提供本机端口、进程管道、WebSocket 和自定义服务的接入方式。这些路径都可以独立运行。下面是已绑定 Agent Relay 的用法。
+
 ## 已绑定的事件通道
 
 ```js

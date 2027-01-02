@@ -4,23 +4,28 @@ import {randomUUID} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 import {isAbsolute} from 'node:path'
 import {createInterface} from 'node:readline'
-import {background,local} from '../adapters/index.mjs'
+import {background,local,duplexTransport} from '../adapters/index.mjs'
 import {check,parse,sessionId} from '../adapters/shared.mjs'
 
 function main(config) {
-  const {provider,self,peer,client,path,durationMs,maxMessages,timeoutMs} = config
+  const {self,peer,client,path,durationMs,maxMessages,timeoutMs,transport='relay'} = config
+  check(transport === 'relay' || transport === 'stdio','Unknown transport')
+  const native = transport === 'stdio'
+  const provider = config.provider ?? (native ? 'direct' : undefined)
   check(isAbsolute(path),'Supply an absolute path to a private journal')
   sessionId(client?.session)
   check(!client.create,'Requires an existing client session')
   const endpoint=local(client)
   const requests=new Map()
+  const probes=new Set()
   const input=createInterface({input:process.stdin,crlfDelay:Infinity,terminal:false})
   const write=value=>process.stdout.write(JSON.stringify(value)+'\n')
   let receive
-  const route=background({
-    provider,self,peer,path,endpoint,durationMs,timeoutMs,maxMessages,
-    subscribe(onEvent){receive=onEvent;return ()=>{receive=undefined}},
-    onState:event=>write({type:'state',...event}),
+  function subscribe(onEvent){receive=onEvent;return ()=>{receive=undefined}}
+  const binding=native ? {
+    transport:duplexTransport({subscribe,post:message=>write({type:'message',message})})
+  } : {
+    subscribe,
     callTool(name,args) {
       check(name === 'send_relay_message','Unexpected request')
       const id=randomUUID(), ticket=Promise.withResolvers()
@@ -28,6 +33,10 @@ function main(config) {
       write({type:'request',name,id,args})
       return ticket.promise.finally(()=>requests.delete(id))
     }
+  }
+  const route=background({
+    provider,self,peer,path,endpoint,durationMs,timeoutMs,maxMessages,...binding,
+    onState:event=>write({type:'state',...event})
   })
   function stop(){void route.close()}
   process.once('SIGINT',stop)
@@ -41,14 +50,20 @@ function main(config) {
       const msg=parse(line)
       if (msg.type==='stop') return stop()
       if (msg.type==='probe') {
-        void route.probe().then(ok=>write({type:'probe-result',ok})).catch(stop)
+        const probe=route.probe().then(ok=>write({type:'probe-result',ok})).catch(stop)
+        probes.add(probe)
+        void probe.then(()=>probes.delete(probe))
         return
       }
-      if (msg.type==='event') {
+      if (native && msg.type==='message') {
+        void receive(msg.message).catch(stop)
+        return
+      }
+      if (!native && msg.type==='event') {
         void receive(msg.event).catch(stop)
         return
       }
-      if (msg.type==='receipt') {
+      if (!native && msg.type==='receipt') {
         const pending=requests.get(msg.id)
         if (pending) pending.resolve(msg.receipt)
         return
@@ -57,10 +72,11 @@ function main(config) {
     } catch { write({type:'rejected'}) }
   })
   write({type:'ready',provider})
-  route.finished.then(()=>{
+  route.finished.then(async()=>{
     input.close()
     process.stdin.destroy()
     for (const ticket of requests.values()) ticket.reject(Error('Shutdown'))
+    await Promise.all(probes)
     write({type:'closed'})
   })
 }
