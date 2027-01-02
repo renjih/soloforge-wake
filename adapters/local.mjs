@@ -30,7 +30,7 @@ async function gemini({client,session,text,model}) {
 }
 
 async function claude({client,session,text,model}) {
-  const auth = parse(await client.run(['auth','status','--json']))
+  const auth = parse(await client.run(['auth','status']))
   check(auth?.loggedIn === true && auth.authMethod === 'claude.ai' &&
     ['pro','max','team','enterprise'].includes(auth.subscriptionType),'Existing Claude subscription required')
   const output = await client.run(['-p','--output-format','json','--tools','',
